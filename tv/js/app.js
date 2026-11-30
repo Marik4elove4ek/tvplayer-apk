@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.69';
+  const VERSION = '0.70';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -1911,18 +1911,25 @@ const DvbSub = (() => {
     box.innerHTML = '';
     $('sched-title').textContent = dispName(c);
     if (!n) box.textContent = t('no_epg_channel');
-    else [n.cur, ...Epg.list(c).filter(p => p.s >= n.cur.e).slice(0, 6)].forEach((p, i) => {
-      const el = document.createElement('div');
-      el.className = 'sched-item focusable' + (i === 0 ? ' live' : '');
+    else {
+      // Второй OK на видео — окно «О передаче», как в Android (Марк, 30.11): время, название и описание того, что идёт
+      // сейчас; список следующих передач здесь не показываем — он открывается строкой «Программа передач»
+      const p = n.cur, el = document.createElement('div');
+      el.className = 'sched-item focusable live';
       el.tabIndex = 0;
       el.innerHTML = '<div class="si-time"></div><div class="si-title"></div><div class="si-desc"></div>';
       el.querySelector('.si-time').textContent = hm(p.s);
       el.querySelector('.si-title').textContent = p.t;
-      const d = el.querySelector('.si-desc');
-      if (i === 0) d.textContent = p.d || t('info_no_desc'); else d.classList.add('hidden');
-      el.onclick = () => { d.textContent = p.d || t('info_no_desc'); d.classList.toggle('hidden'); };
+      el.querySelector('.si-desc').textContent = hm(p.s) + ' – ' + hm(p.e) + '\n' + (p.d || t('info_no_desc'));
       box.appendChild(el);
-    });
+      const all = document.createElement('div');
+      all.className = 'sched-item focusable';
+      all.tabIndex = 0;
+      all.innerHTML = '<div class="si-time"></div><div class="si-title"></div>';
+      all.querySelector('.si-title').textContent = t('schedule_title');
+      all.onclick = () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); openSchedule(c, playerScope); };
+      box.appendChild(all);
+    }
     // Двойной OK на видео: программа посередине экрана (а не сбоку)
     $('sched').classList.add('center');
     $('sched').classList.remove('hidden');
@@ -2793,6 +2800,7 @@ const DvbSub = (() => {
     dvb.tok++;
     clearInterval(dvb.poll); clearInterval(dvb.tick);
     dvb.c = null; dvb.q = []; dvb.d = [];
+    if (dvb.dbg) dvb.dbg.style.display = 'none';
     dvbHide();
   }
   function dvbDraw(f) {
@@ -2894,7 +2902,8 @@ const DvbSub = (() => {
         if (!noted && Date.now() - t0 > 25000) {
           noted = true;
           const li = Player.liveInfo(), now = dvbNow();
-          Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nDVB subs: tracks ' + info.subs.length + ', pictures ' + frames + ', mode ' + dvb.mode +
+          // ПРОБА (0.70): строка идёт в видимый журнал (addLog), чтобы Марк мог её сфотографировать; после подгонки времени — убрать
+          Store.addLog(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nDVB subs: tracks ' + info.subs.length + ', pictures ' + frames + ', mode ' + dvb.mode +
             ', ct ' + li.ct + ', live [' + li.live + '], edge ' + dvb.edge.toFixed(1) + ', now ' + now.toFixed(1) + ', behind ' + (dvb.edge - now).toFixed(1) +
             ' s, seg ' + (vref ? Math.round(vref.pts / 90) + '@' + vref.t.toFixed(1) : '-') + ', target ' + dvb.target);
         }
@@ -2916,6 +2925,15 @@ const DvbSub = (() => {
         else if (dvb.shown) dvb.clearAt = Math.min(dvb.clearAt, Math.max(now, dvb.shown + 2.5));
       }
       if (dvb.shown && now >= dvb.clearAt) dvbHide();
+      // ПРОБА (0.70): первые 3 минуты в левом верхнем углу — числа для подгонки времени (сфотографировать экран); потом убрать
+      if (!dvb.dbg) { dvb.dbg = document.createElement('div'); dvb.dbg.style.cssText = 'position:absolute;left:40px;top:40px;font-size:22px;line-height:1.3;color:#fff;background:rgba(0,0,0,.6);padding:6px 10px;white-space:pre;pointer-events:none;direction:ltr'; $('subs').parentNode.insertBefore(dvb.dbg, $('subs')); }
+      if (Date.now() - t0 < 180000) {
+        const li = Player.liveInfo(), nx = dvb.q[0];
+        dvb.dbg.style.display = '';
+        dvb.dbg.textContent = 'mode ' + dvb.mode + '  ct ' + (li.ct / 1000).toFixed(1) + '  live [' + li.live + ']\nbehind ' + (dvb.edge - now).toFixed(1) + ' s  target ' + dvb.target + '  open ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s' +
+          '\nedge ' + new Date(dvb.edge * 1000).toISOString().slice(11, 21) + '  screen ' + new Date(now * 1000).toISOString().slice(11, 21) + '  clock ' + new Date().toISOString().slice(11, 21) +
+          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.d.length ? dvb.d.map(x => (x - dvb.d[0]).toFixed(1)).slice(-6).join(' ') : '-');
+      } else dvb.dbg.style.display = 'none';
     }, 200);
   }
   Player.on('playing', () => { const c = shown[cur]; if (c && dvbCan(c) && dvb.c !== c) dvbBegin(c); });
