@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.62';
+  const VERSION = '0.63';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -2290,6 +2290,32 @@
   // Перед первым включением такого канала смотрим его список и сразу включаем браузерный плеер (hls.js),
   // не дожидаясь, пока родной споткнётся
   const seqChecked = new Map();   // адрес канала → true (номер кусочка слишком большой) / false
+  // Каналы, у которых звуковые дорожки идут отдельными списками (TERRA, .sci-fi, .red HD…): родной плеер Samsung
+  // при смене дорожки на таком канале закрывает всю программу. Дорожку на них меняет запасной плеер (hls.js)
+  const altAudio = new Set();
+  // Дорожка, которую выбрал зритель (или язык из настроек) для канала, переведённого ради неё на запасной плеер:
+  // держится, пока идёт этот канал (в том числе после переподключения)
+  let manualAudio = null;
+  function audioViaWeb(c, tr, i) {
+    manualAudio = { c, lang: tr.lang || '', i };
+    setWeb(c, true);
+    reconnects = [];
+    Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\naudio track → hls.js');
+    cancelPending();
+    $('pl-spinner').classList.remove('hidden');
+    startTagged(c, streamUrl(c), { web: true });
+  }
+  // Смена звуковой дорожки: i — номер в Player.audioTracks(); auto — выбор по языку из настроек (не зрителем)
+  function setAudioTrack(i, auto) {
+    const c = shown[cur], list = Player.audioTracks();
+    if (c && !vod && !arch && split < 0 && Player.av && !Player.usingWeb() && altAudio.has(c.url) && list[i] && !list[i].on) {
+      if (!webFailed.has(favKey(c))) { audioViaWeb(c, list[i], i); return; }
+      // Запасной плеер этот канал не открывает: сам язык из настроек не ставим (родной плеер на смене дорожки
+      // закрыл бы программу); зритель выбрал дорожку сам — пробуем родным плеером, сторож запишет, если что
+      if (auto) return;
+    }
+    Player.setAudio(i);
+  }
   // Что за поток HLS: big — номер кусочка не помещается в 32 бита; audio — адрес одного качества у радио
   // «только звук» с несколькими качествами. Родной плеер Samsung, переключаясь между качествами звука, замирает
   // (известная ошибка), поэтому таким станциям даём один поток — самый качественный — и переключаться ему не между чем
@@ -2300,6 +2326,8 @@
       return { text: await r.text(), url: r.url || u };
     };
     let r = await get(url), audio = null;
+    // alt — звуковые дорожки идут отдельными списками (#EXT-X-MEDIA TYPE=AUDIO … URI=…), их две или больше
+    const alt = (r.text.match(/#EXT-X-MEDIA:[^\n]*TYPE=AUDIO[^\n]*URI=/g) || []).length >= 2;
     if (/#EXT-X-STREAM-INF/.test(r.text)) {
       const lines = r.text.split(/\r?\n/), vars = [];
       lines.forEach((l, i) => {
@@ -2307,14 +2335,14 @@
         const uri = lines.slice(i + 1).find(x => x && !x.startsWith('#'));
         if (uri) vars.push({ bw: +((/[^-]BANDWIDTH=(\d+)/.exec(l) || [])[1] || 0), audio: /CODECS="[^"]*mp4a/i.test(l) && !/avc|hvc|hev|vp0?9|av01/i.test(l) && !/RESOLUTION=/i.test(l), uri: uri.trim() });
       });
-      if (!vars.length) return { big: false, audio: null };
+      if (!vars.length) return { big: false, audio: null, alt };
       const best = vars.slice().sort((x, y) => y.bw - x.bw)[0];
       const vurl = new URL(best.uri, r.url).href;
       if (vars.every(v => v.audio)) audio = vurl;
       r = await get(vurl);
     }
     const m = /#EXT-X-MEDIA-SEQUENCE:\s*(\d+)/.exec(r.text);
-    return { big: !!m && (m[1].length > 10 || Number(m[1]) > 2147483647), audio };
+    return { big: !!m && (m[1].length > 10 || Number(m[1]) > 2147483647), audio, alt };
   }
   // Станции, которым один поток не помог (всё равно замерли), — им остаётся запасной плеер
   function noVariant() { try { return JSON.parse(localStorage.getItem('lupo.noVariant') || '[]'); } catch (e) { return []; } }
@@ -2331,6 +2359,7 @@
     Player.stop();   // пока проверяется поток нового канала, старый не играет (и его обрывы не записываются на новый)
     hlsKind(url).catch(() => ({ big: false, audio: null })).then(k => {
       if (my !== startToken) return;
+      if (k.alt) altAudio.add(c.url);
       // Поток с номером сеанса в адресе (hlssid — hostingradio.ru: Like FM, DFM, Рекорд, Energy, Жара FM…): сеанс
       // открыт нашей проверкой, и родной плеер Samsung по такому адресу получает отказ (в журнале
       // «PLAYER_ERROR_CONNECTION_FAILED (one variant)», потом всё равно запасной плеер — лишние секунды при запуске).
@@ -2447,7 +2476,18 @@
       if (i.ch > 0 && !i.w && !i.h) { Radio.show(c, dispName(c)); if (!$('guide').classList.contains('hidden')) Radio.visible(false); }
     }, 4000);
   });
-  Player.on('tracks', () => { autoAudio(); autoSubs(); });
+  Player.on('tracks', () => {
+    // Канал переведён на запасной плеер ради выбранной дорожки — ставим её (по языку, иначе по номеру), а не язык из настроек
+    if (manualAudio && manualAudio.c === shown[cur] && Player.usingWeb()) {
+      const list = Player.audioTracks();
+      let j = manualAudio.lang ? list.findIndex(x => code(x.lang) === code(manualAudio.lang)) : -1;
+      if (j < 0 && manualAudio.i < list.length) j = manualAudio.i;
+      if (j >= 0 && !list[j].on) Player.setAudio(j);
+      autoSubs();
+      return;
+    }
+    autoAudio(); autoSubs();
+  });
 
   const unlocked = timedSet();   // каналы, для которых PIN уже введён (действует 10 минут)
   // Канал под PIN-кодом (сам или его папка), и PIN в этот раз ещё не вводили
@@ -2471,7 +2511,7 @@
     const next = (i + shown.length) % shown.length;
     if (!a || !a.from) { clearTimeout(seekTimer); pendingSeek = 0; }
     // Другой канал — счёт обрывов и слежение за подгрузкой начинаются заново
-    if (shown[next] !== playingCh) { reconnects = []; clearTimeout(stallTimer); }
+    if (shown[next] !== playingCh) { reconnects = []; clearTimeout(stallTimer); manualAudio = null; }
     if (next !== cur) prev = cur;
     cur = next;
     jumped = false;
@@ -2999,7 +3039,7 @@
     if (!want) return;
     const list = Player.audioTracks();
     const i = list.findIndex(a => code(a.lang) === code(want));
-    if (i >= 0 && !list[i].on) Player.setAudio(i);
+    if (i >= 0 && !list[i].on) setAudioTrack(i, true);
   }
   function autoSubs() {
     const want = Store.subs();
@@ -3010,7 +3050,7 @@
     const list = Player.audioTracks();
     if (!list.length) { toast(t('no_tracks')); playerScope(); return; }
     if (list.length === 1) { toast(t('one_track')); playerScope(); return; }
-    pick(t('audio_track'), list.map((a, i) => ({ label: trackLabel(a, i), on: a.on })), i => { Player.setAudio(i); playerScope(); }, playerScope);
+    pick(t('audio_track'), list.map((a, i) => ({ label: trackLabel(a, i), on: a.on })), i => { setAudioTrack(i); playerScope(); }, playerScope);
   }
   function openSubsMenu() {
     const list = Player.subTracks();
@@ -3489,7 +3529,7 @@
       if (toWeb) { const l = webList(); l.push(died.k); try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { } }
       else crashHold = true;
       const d = new Date(died.t || Date.now());
-      Store.addLog(d.toLocaleDateString(LANG) + ' ' + hm(d) + ' — ' + (died.n || '') + '\n' + (died.e === 'web' ? 'hls.js' : 'AVPlay') + ': the TV closed the app while the channel was opening' + (toWeb ? ' → hls.js' : '') + (died.u ? '\n' + died.u : ''));
+      Store.addLog(d.toLocaleDateString(LANG) + ' ' + hm(d) + ' — ' + (died.n || '') + '\n' + (died.e === 'web' ? 'hls.js' : 'AVPlay') + (died.w === 'track' ? ': the TV closed the app while switching the audio track or subtitles' : ': the TV closed the app while the channel was opening') + (toWeb ? ' → hls.js' : '') + (died.u ? '\n' + died.u : ''));
     }
     openGuide(lastPl, null, !crashHold && last && last.pl === lastPl.id);
   });

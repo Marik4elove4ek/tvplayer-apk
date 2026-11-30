@@ -47,6 +47,17 @@ const Player = (() => {
   try { died = JSON.parse(localStorage.getItem(MARK) || 'null'); localStorage.removeItem(MARK); } catch (e) { died = null; }
   function markWrite() { try { if (markCur) localStorage.setItem(MARK, JSON.stringify(markCur)); else localStorage.removeItem(MARK); } catch (e) { } }
   function mark(o) { clearTimeout(markT); markCur = o || null; markWrite(); }
+  // Смена звуковой дорожки или субтитров в родном плеере Samsung: телевизор может закрыть программу и на ней
+  // (на HLS с отдельными звуковыми списками — закрывает). На 15 секунд отметка снова «открываю» (w: 'track'),
+  // чтобы такой вылет попал в журнал и канал дальше шёл через запасной плеер
+  function guard() {
+    if (!markCur) return;
+    clearTimeout(markT);
+    markCur.ph = 'open'; markCur.w = 'track'; markCur.t = Date.now();
+    markWrite();
+    const my = token;
+    markT = setTimeout(() => { if (my === token && markCur) { markCur.ph = 'play'; delete markCur.w; markWrite(); } }, 15000);
+  }
   // Канал, который сейчас включат ({k — ключ канала, n — название}): для отметки сторожа
   function setTag(x) { nextTag = x || null; }
   on('playing', () => {
@@ -290,7 +301,7 @@ const Player = (() => {
     return [...Array(at.length).keys()].map(i => ({ lang: at[i].language, name: at[i].label, on: at[i].enabled }));
   }
   function setAudio(i) {
-    if (av && !engineWeb) { const x = avList('AUDIO')[i]; if (x) try { av.setSelectTrack('AUDIO', x.index); } catch (e) { emit('error', 'AVPlay audio: ' + (e.message || e)); } return; }
+    if (av && !engineWeb) { const x = avList('AUDIO')[i]; if (x) try { guard(); av.setSelectTrack('AUDIO', x.index); } catch (e) { emit('error', 'AVPlay audio: ' + (e.message || e)); } return; }
     if (hls) { hls.audioTrack = i; return; }
     const at = video.audioTracks;
     if (at) for (let j = 0; j < at.length; j++) at[j].enabled = j === i;
@@ -305,7 +316,7 @@ const Player = (() => {
     if (av && !engineWeb) {
       const x = avList('TEXT')[i];
       avSub = x ? x.index : -1;
-      try { if (x) { av.setSelectTrack('TEXT', x.index); av.setSilentSubtitle(false); } else av.setSilentSubtitle(true); } catch (e) { }
+      try { if (x) { guard(); av.setSelectTrack('TEXT', x.index); av.setSilentSubtitle(false); } else av.setSilentSubtitle(true); } catch (e) { }
       if (!x) showSub('');
       return;
     }
