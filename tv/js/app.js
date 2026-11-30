@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.65';
+  const VERSION = '0.66';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -2208,7 +2208,7 @@
   }
   // Плеер заняли чем-то другим (фильм, «Смотреть рядом», другой плейлист, запасной движок): отложенное включение
   // канала (повтор через 7 с, проверка потока, слежение за подгрузкой) отменяется, иначе оно включит канал поверх
-  function cancelPending() { clearTimeout(retryTimer); clearTimeout(stallTimer); clearTimeout(webTrialT); webTrialC = null; startToken++; }
+  function cancelPending() { clearTimeout(retryTimer); clearTimeout(stallTimer); clearInterval(webTrialT); webTrialC = null; startToken++; }
   // Канал не пошёл за 7 с (бывает при запуске программы) — включаем его ещё раз сами
   // Медленный канал, который плеер ещё открывает, не трогаем: ждём до 20 с и только тогда включаем заново
   function armRetry(c, url, late) {
@@ -2267,29 +2267,30 @@
   }
   // Включение канала с отметкой для сторожа вылетов (player.js): какой канал сейчас открывается
   function startTagged(c, url, opts) { Player.setTag({ k: favKey(c), n: c.name }); Player.start(url, opts); webTrial(c, !!(opts && opts.web)); }
-  // Испытание запасного плеера на телевизоре: канал включён через hls.js — через 10 и 30 секунд смотрим, идёт ли показ
-  // (время показа ушло вперёд хотя бы на 5 секунд). Не идёт (браузер телевизора не играет такой поток и при этом
-  // может не сообщить об ошибке — канал «крутится» без конца) — канал возвращается родному плееру
+  // Испытание запасного плеера на телевизоре: канал включён через hls.js — 30 секунд раз в секунду смотрим время
+  // показа и считаем секунды, когда оно шло ровно (за секунду ушло вперёд на 0,4–1,6 с). Скачки (подталкивание
+  // к живому краю, переподключение) ровным показом не считаются. Набралось меньше 8 ровных секунд — браузер
+  // телевизора этот поток не играет (так бывает и без сообщения об ошибке: картинка есть в списке, звук MPEG-2
+  // не идёт, канал «крутится» без конца) — канал возвращается родному плееру
   let webTrialT = null, webTrialC = null;
   function webTrial(c, web) {
     // Тот же канал открыт заново (переподключение) — испытание продолжается, а не начинается сначала
     if (web && webTrialC === c) return;
-    clearTimeout(webTrialT);
+    clearInterval(webTrialT);
     webTrialC = null;
     if (!web || !Player.native || webFailed.has(favKey(c))) return;   // уже возвращали в этом запуске — второй раз не испытываем
     webTrialC = c;
-    let p0 = 0;
-    const step = n => {
-      webTrialT = setTimeout(() => {
-        if (vod || arch || split >= 0 || shown[cur] !== c || !Player.usingWeb() || !webEngine(c)) { webTrialC = null; return; }
-        const p = Player.pos();
-        if (n === 0) { p0 = p; step(1); return; }
-        webTrialC = null;
-        if (p - p0 >= 5000) return;
-        webCant(c, 'no steady playback in 30 s');
-      }, n === 0 ? 10000 : 20000);
-    };
-    step(0);
+    let n = 0, smooth = 0, last = Player.pos();
+    webTrialT = setInterval(() => {
+      if (vod || arch || split >= 0 || shown[cur] !== c || !webEngine(c)) { clearInterval(webTrialT); webTrialC = null; return; }
+      const p = Player.usingWeb() ? Player.pos() : last, d = p - last;
+      last = p;
+      if (d >= 400 && d <= 1600) smooth++;
+      if (++n < 30 && smooth < 8) return;
+      clearInterval(webTrialT);
+      webTrialC = null;
+      if (smooth < 8) webCant(c, 'no steady playback in 30 s (' + smooth + ' s)');
+    }, 1000);
   }
   // Запасной плеер канал не играет — канал возвращается родному плееру (до выхода из программы hls.js для него не пробуем)
   function webCant(c, msg) {
