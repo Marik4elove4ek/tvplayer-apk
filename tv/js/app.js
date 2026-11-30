@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.71';
+  const VERSION = '0.72';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -2783,7 +2783,7 @@ const DvbSub = (() => {
   // эфира сейчас на экране, узнаём у плеера: av.getCurrentTime() и окно эфира GET_LIVE_DURATION («начало|конец»):
   // конец окна — это конец списка кусков, отсюда сдвиг D между часами плеера и временем эфира (медиана замеров).
   // Если плеер окно не сообщает — считаем, что экран отстаёт от конца списка на три куска (так плееры начинают эфир).
-  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map(), segs: [], votes: {}, D: null, Dv: 0, win: '' };
+  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map(), D: null };
   const dvbCount = new Map();   // адрес канала → сколько дорожек субтитров-картинок в потоке (0 — нет)
   function chSub() { try { return JSON.parse(localStorage.getItem('lupo.chSub') || '{}') || {}; } catch (e) { return {}; } }
   function saveChSub(c, i) {
@@ -2841,39 +2841,10 @@ const DvbSub = (() => {
   // Какое место эфира (секунды) сейчас на экране
   function dvbNow() {
     const li = Player.liveInfo(), m = /(-?\d+)\D+(-?\d+)/.exec(li.live || '');
-    if (m && +m[2] > +m[1] && dvb.edge) {
-      // Окно плеера «начало|конец» — это его список кусков на его собственных часах (те же часы, что у ct). Ширина окна
-      // (сумма длительностей кусков) почти всегда разная, поэтому по ней находим те же куски в нашем списке — и получаем
-      // сдвиг D между часами плеера и временем эфира точно, а не «плюс-минус кусок» (в 0.69–0.70 субтитры из-за этого
-      // спешили на несколько секунд). D постоянен, пока канал не открыт заново: каждое новое окно голосует за свой D,
-      // берём тот, за который голосов больше всего
-      const nowMs = Date.now();
-      if (nowMs - (dvb.dAt || 0) >= 1000) { dvb.dAt = nowMs; dvb.d.push(dvb.edge - (+m[2]) / 1000); if (dvb.d.length > 31) dvb.d.shift(); }
-      // Окно сверяем один раз; если нужных кусков в нашей ленте ещё нет (наш список обновится через пару секунд) — повторяем
-      if (li.live !== dvb.win) { dvb.win = li.live; dvb.winDone = false; }
-      if (!dvb.winDone) {
-        const ws = +m[1] / 1000, w = (+m[2] - +m[1]) / 1000, segs = dvb.segs;
-        for (let i = 0; i < segs.length; i++) {
-          let sum = 0;
-          for (let j = i; j < segs.length && sum < w + 0.03; j++) {
-            sum += segs[j].dur;
-            if (Math.abs(sum - w) <= 0.03) { const k = (segs[i].start - ws).toFixed(2); dvb.votes[k] = (dvb.votes[k] || 0) + 1; dvb.winDone = true; }
-          }
-        }
-        // Оценка «по концу окна» (конец окна плеера = конец нашего списка; ошибается на кусок туда-сюда) — нужна, когда
-        // все куски одной длины и по ширине окна совпадений несколько с равным числом голосов: берём ближайшее к ней
-        const med = dvb.d.length ? dvb.d.slice().sort((x, y) => x - y)[dvb.d.length >> 1] : 0;
-        let best = null;
-        Object.keys(dvb.votes).forEach(k => {
-          if (best === null || dvb.votes[k] > dvb.votes[best] || (dvb.votes[k] === dvb.votes[best] && Math.abs(+k - med) < Math.abs(+best - med))) best = k;
-        });
-        if (best !== null) { dvb.D = +best; dvb.Dv = dvb.votes[best]; }
-      }
-      if (dvb.D !== null) { dvb.mode = 'live'; return dvb.D + li.ct / 1000; }
-      // Пока совпадения нет (первые секунды) — по концу окна: конец окна плеера = конец нашего списка
-      dvb.mode = 'edge';
-      return dvb.edge - (+m[2]) / 1000 + li.ct / 1000;
-    }
+    // Окно плеера «начало|конец» — его список кусков на его собственных часах (те же часы, что у ct; проверено на
+    // телевизоре Марка 30.11: плеер начинает с первого куска списка, окно шириной в 4 куска). Сдвиг D между часами
+    // плеера и временем эфира меряем в dvbBegin сразу после чтения нашего списка (см. там) — здесь только пользуемся
+    if (m && +m[2] > +m[1] && dvb.D !== null) { dvb.mode = 'live'; return dvb.D + li.ct / 1000; }
     dvb.mode = 'lag';
     return dvb.edge ? dvb.edge + (Date.now() - dvb.edgeAt) / 1000 - 3 * (dvb.target || 6) : -1;
   }
@@ -2882,7 +2853,7 @@ const DvbSub = (() => {
     const want = dvbWant(c);
     if (want < 0 || !dvbCan(c) || dvbCount.get(c.url) === 0) return;
     const my = dvb.tok;
-    dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.segs = []; dvb.votes = {}; dvb.D = null; dvb.Dv = 0; dvb.win = '';
+    dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.D = null; dvb.d = [];
     const seen = new Set(), t0 = Date.now();
     let media = null, info = null, dem = null, dec = null, busy = false, noted = false, vref = null, frames = 0;
     const step = async () => {
@@ -2897,9 +2868,12 @@ const DvbSub = (() => {
         dvb.target = +((/#EXT-X-TARGETDURATION:\s*(\d+)/.exec(text) || [])[1] || 6);
         const last = list[list.length - 1];
         dvb.edge = last.start + last.dur; dvb.edgeAt = Date.now();
-        // Наша лента кусков (время эфира и длительность) — по ней ищем окно плеера (dvbNow)
-        list.forEach(s => { if (!dvb.segs.length || s.start > dvb.segs[dvb.segs.length - 1].start + 0.01) dvb.segs.push({ start: s.start, dur: s.dur }); });
-        if (dvb.segs.length > 60) dvb.segs.splice(0, dvb.segs.length - 60);
+        // Сдвиг D = конец нашего списка − конец окна плеера. Наш список только что прочитан, а окно плеера — из его
+        // последнего чтения, то есть не новее нашего: разность либо равна настоящему D, либо больше на кусок-другой
+        // (плеер ещё не видел новый кусок). Поэтому настоящий D — НАИМЕНЬШИЙ из замеров. (В 0.69–0.71 брали медиану
+        // и «голосование по ширине окна» — при кусках одной длины они ошибались на целый кусок, субтитры спешили.)
+        const lw = /(-?\d+)\D+(-?\d+)/.exec(Player.liveInfo().live || '');
+        if (lw && +lw[2] > +lw[1]) { const d = +(dvb.edge - (+lw[2]) / 1000).toFixed(2); dvb.d.push(d); if (dvb.D === null || d < dvb.D) dvb.D = d; }
         // Берём все куски из списка: экран отстаёт от конца списка, и субтитры к тому, что сейчас на экране, — в старых кусках
         for (const s of list) {
           if (seen.has(s.key)) continue;
@@ -2962,7 +2936,7 @@ const DvbSub = (() => {
         dvb.dbg.style.display = '';
         dvb.dbg.textContent = 'mode ' + dvb.mode + '  ct ' + (li.ct / 1000).toFixed(1) + '  live [' + li.live + ']\nbehind ' + (dvb.edge - now).toFixed(1) + ' s  target ' + dvb.target + '  open ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s' +
           '\nedge ' + new Date(dvb.edge * 1000).toISOString().slice(11, 21) + '  screen ' + new Date(now * 1000).toISOString().slice(11, 21) + '  clock ' + new Date().toISOString().slice(11, 21) +
-          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.D === null ? '-' : (dvb.D % 1000).toFixed(2)) + '  votes ' + dvb.Dv + '/' + Object.keys(dvb.votes).length;
+          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.D === null ? '-' : (dvb.D % 1000).toFixed(2)) + '  n ' + dvb.d.length + '  last ' + dvb.d.slice(-5).map(x => (x - dvb.D).toFixed(1)).join(' ');
       } else dvb.dbg.style.display = 'none';
     }, 200);
   }
@@ -3668,9 +3642,12 @@ const DvbSub = (() => {
     // Дорожка, которую зритель сам выбрал на этом канале (в том числе без названия языка — «Дорожка 2»), главнее языка из настроек
     const mine = !vod && shown[cur] ? chAudio()[favKey(shown[cur])] : null;
     if (mine) {
-      let j = mine.l ? list.findIndex(a => code(a.lang) === code(mine.l)) : -1;
-      if (j < 0 && !mine.l && mine.i < list.length && !list[mine.i].lang) j = mine.i;
-      if (j < 0 && !mine.l && mine.i < list.length && mine.n === list.length) j = mine.i;
+      // Сначала — то же место в списке, если у дорожки там та же метка языка (у «Дорожка 2» метка бывает не пустой,
+      // а непонятной и одинаковой у обеих дорожек — поиск по метке находил первую, выбор «не запоминался»);
+      // потом — по понятному языку; потом — по номеру, если дорожек столько же
+      let j = mine.i < list.length && (list[mine.i].lang || '') === mine.l ? mine.i : -1;
+      if (j < 0 && mine.l && langName(mine.l)) j = list.findIndex(a => code(a.lang) === code(mine.l));
+      if (j < 0 && mine.i < list.length && mine.n === list.length) j = mine.i;
       if (j >= 0) { if (!list[j].on) setAudioTrack(j, true); return; }
     }
     const want = Store.audio();
