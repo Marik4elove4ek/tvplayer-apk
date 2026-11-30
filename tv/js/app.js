@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.66';
+  const VERSION = '0.67';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -327,8 +327,9 @@
         j => { Store.saveBuffer(Object.keys(buf)[j]); applyLook(); openSettings('buf'); }, again('buf'))],
       // На Samsung громкость выравнивает сам телевизор (Звук → Автогромкость), поэтому строки там нет
       // На Samsung звук выводит сам телевизор — строка объясняет, где включить «Автогромкость»
-      Player.native ? ['vol', t('st_volume_level'), t('legal_open'), () => doc(t('st_volume_level'), t(Player.lg ? 'volume_lg_note' : 'volume_tv_note'), again('vol'))]
-        : ['vol', t('st_volume_level'), t(Store.leveler() ? 'on' : 'off'), () => { Store.saveLeveler(!Store.leveler()); applyLook(); openSettings('vol'); }],
+      // Samsung (Марк, 30.11): выравнивания в программе там нет — строки в настройках тоже нет
+      ...(Player.native && !Player.lg ? [] : [Player.native ? ['vol', t('st_volume_level'), t('legal_open'), () => doc(t('st_volume_level'), t(Player.lg ? 'volume_lg_note' : 'volume_tv_note'), again('vol'))]
+        : ['vol', t('st_volume_level'), t(Store.leveler() ? 'on' : 'off'), () => { Store.saveLeveler(!Store.leveler()); applyLook(); openSettings('vol'); }]]),
       ['parental', t('st_parental'), t(Store.parental() ? 'on' : 'off'), () => chooseParental(again('parental'))],
       ['backup', t('set_backup'), t('st_backup_value'), () => pick(t('set_backup'), [{ label: t('backup_save') }, { label: t('backup_restore') }],
         // LG не даёт программам доступ к файлам — честно говорим об этом, а не «сохраняем» в никуда
@@ -2390,13 +2391,148 @@
     const m = /#EXT-X-MEDIA-SEQUENCE:\s*(\d+)/.exec(r.text);
     return { big: !!m && (m[1].length > 10 || Number(m[1]) > 2147483647), audio, alt };
   }
+  // ---------- Что внутри потока (телевизор Samsung): звук и субтитры-картинки ----------
+  // Из первого куска эфира читаем описание потока MPEG-TS (таблица PMT): какой в нём звук и есть ли субтитры DVB
+  // (картинками — так идут субтитры на иврите у каналов yes). Возвращает { audio: [типы], dvb: число дорожек } или null
+  function tsPmt(u) {
+    let pmtPid = -1;
+    for (let p = 0; p + 188 <= u.length; p += 188) {
+      if (u[p] !== 0x47) return null;
+      const pid = ((u[p + 1] & 0x1f) << 8) | u[p + 2], afc = (u[p + 3] >> 4) & 3;
+      let o = p + 4;
+      if (afc & 2) o += 1 + u[o];
+      if (!(afc & 1) || !(u[p + 1] & 0x40) || o >= p + 180) continue;
+      o += 1 + u[o];
+      const sl = ((u[o + 1] & 0x0f) << 8) | u[o + 2], end = Math.min(o + 3 + sl - 4, p + 188);
+      if (pid === 0 && pmtPid < 0) {
+        for (let k = o + 8; k + 4 <= end; k += 4) if ((u[k] << 8) | u[k + 1]) { pmtPid = ((u[k + 2] & 0x1f) << 8) | u[k + 3]; break; }
+      } else if (pid === pmtPid && u[o] === 2) {
+        const r = { audio: [], dvb: 0 };
+        let k = o + 12 + (((u[o + 10] & 0x0f) << 8) | u[o + 11]);
+        while (k + 5 <= end) {
+          const st = u[k], il = ((u[k + 3] & 0x0f) << 8) | u[k + 4];
+          let ac3 = false, dvb = false;
+          for (let d = k + 5; d + 2 <= Math.min(k + 5 + il, end); d += 2 + u[d + 1]) { if (u[d] === 0x59) dvb = true; if (u[d] === 0x6a || u[d] === 0x7a) ac3 = true; }
+          if (st === 3 || st === 4 || st === 0x0f || st === 0x11 || st === 0x81 || st === 0x87) r.audio.push(st);
+          else if (st === 6 && ac3) r.audio.push(0x81);
+          else if (st === 6 && dvb) r.dvb++;
+          k += 5 + il;
+        }
+        return r;
+      }
+    }
+    return null;
+  }
+  // Начало куска эфира (до 130 КБ): сервер может не понимать «дай только начало» — тогда читаем и обрываем сами
+  async function headBytes(url, max) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=0-' + (max - 1) }, signal: ctl.signal });
+      if (!r.ok) return null;
+      if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer()).subarray(0, max);
+      const rd = r.body.getReader(), parts = [];
+      let n = 0;
+      while (n < max) { const x = await rd.read(); if (x.done) break; parts.push(x.value); n += x.value.length; }
+      const u = new Uint8Array(n);
+      let o = 0;
+      parts.forEach(x => { u.set(x, o); o += x.length; });
+      return u.subarray(0, max);
+    } catch (e) { return null; } finally { clearTimeout(tm); ctl.abort(); }
+  }
+  // Список канала → лучший вариант → список кусков. Возвращает { media: адрес списка кусков, seg: адрес свежего куска }
+  async function hlsParts(url) {
+    const get = async u => {
+      const r = await Promise.race([fetch(u, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))]);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return { text: await r.text(), url: r.url || u };
+    };
+    let r = await get(url);
+    if (/#EXT-X-STREAM-INF/.test(r.text)) {
+      const lines = r.text.split(/\r?\n/), vars = [];
+      lines.forEach((l, i) => {
+        if (!l.startsWith('#EXT-X-STREAM-INF')) return;
+        const uri = lines.slice(i + 1).find(x => x && !x.startsWith('#'));
+        if (uri) vars.push({ bw: +((/[^-]BANDWIDTH=(\d+)/.exec(l) || [])[1] || 0), uri: uri.trim() });
+      });
+      if (!vars.length) return null;
+      r = await get(new URL(vars.sort((x, y) => y.bw - x.bw)[0].uri, r.url).href);
+    }
+    const segs = r.text.split(/\r?\n/).filter(x => x.trim() && !x.startsWith('#'));
+    if (!segs.length) return null;
+    return { media: r.url, seg: new URL(segs[Math.max(0, segs.length - 2)].trim(), r.url).href };
+  }
+  // Проверка канала идёт в фоне, показ не задерживает; один раз на канал за запуск программы.
+  //  • Звук MPEG-1/2 (так у TERRA, .sci-fi): запасной плеер (hls.js) его не играет и об ошибке молчит. Такой канал
+  //    запасному плееру не отдаём вообще (lupo.noWeb) — нет 30 секунд ожидания «испытания» (Марк, 30.11)
+  //  • Субтитры DVB внутри потока (yes): плеер телевизора в HLS их не показывает. Если в настройках выбран язык
+  //    субтитров — пробуем открыть тот же канал сплошным потоком MPEG-TS (см. dvbStart)
+  const streamInfo = new Map();   // адрес канала → { audio, dvb } | null
+  const dvbTs = new Map();        // адрес канала → 'ok' (открываем сплошным потоком) | 'no' (не вышло — до выхода из программы не пробуем)
+  let dvbOn = null;               // канал, который сейчас идёт сплошным потоком ради субтитров
+  function probeStream(c, url, my) {
+    if (!Player.av || arch || !/m3u8/i.test(url) || streamInfo.has(c.url)) return;
+    streamInfo.set(c.url, null);
+    hlsParts(url).then(p => p && headBytes(p.seg, 131072)).then(u => {
+      const info = u && tsPmt(u);
+      if (!info) return;
+      streamInfo.set(c.url, info);
+      const mpa = info.audio.length > 0 && info.audio.every(x => x === 3 || x === 4);
+      if (mpa && !noWeb(c)) {
+        if (webEngine(c) && Player.usingWeb() && shown[cur] === c && my === startToken) webCant(c, 'MPEG audio in the stream (IncompatibleCodecs)');
+        else { setNoWeb(c); if (webEngine(c)) setWeb(c, false); }
+        return;
+      }
+      if (info.dvb && Store.subs() && !dvbTs.has(c.url) && !webEngine(c) && my === startToken && shown[cur] === c && !vod && split < 0) {
+        dvbTs.set(c.url, 'ok');
+        Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nDVB subtitles in the stream (' + info.dvb + ') → MPEG-TS');
+        startChannel(c, streamUrl(c));
+      }
+    }).catch(() => { });
+  }
+  // Адрес того же канала сплошным потоком MPEG-TS. Серверы Flussonic (адрес списка кусков «…/tracks-…/mono.m3u8»)
+  // отдают его по «…/tracks-…/mpegts»; проверяем, что сервер действительно отвечает потоком, а не страницей
+  async function tsUrlOf(url) {
+    const p = await hlsParts(url);
+    if (!p) return null;
+    const m = /^(.*\/tracks-[^\/?]+)\/[^\/?]+\.m3u8(\?.*)?$/.exec(p.media);
+    if (!m) return null;
+    const ts = m[1] + '/mpegts' + (m[2] || '');
+    const u = await headBytes(ts, 1880);
+    return u && u.length >= 188 && u[0] === 0x47 ? ts : null;
+  }
+  function dvbStart(c, url, my) {
+    Player.stop();
+    tsUrlOf(url).catch(() => null).then(ts => {
+      if (my !== startToken) return;
+      if (!ts) { dvbFail(c, 'no MPEG-TS address'); return; }
+      dvbOn = c;
+      startTagged(c, ts);
+      // Через 12 с показа записываем, какие дорожки телевизор увидел в сплошном потоке; субтитров нет — возвращаем обычный показ
+      setTimeout(() => {
+        if (my !== startToken || dvbOn !== c) return;
+        const n = Player.subTracks().length;
+        Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nMPEG-TS: tracks ' + Player.trackTypes() + '; subtitles ' + n);
+        if (!n) dvbFail(c, 'the TV shows no subtitle tracks');
+      }, 12000);
+    });
+  }
+  function dvbFail(c, why) {
+    dvbTs.set(c.url, 'no');
+    dvbOn = null;
+    Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nMPEG-TS: ' + why + ' → HLS');
+    if (shown[cur] === c && !vod && split < 0) startChannel(c, streamUrl(c));
+  }
   // Станции, которым один поток не помог (всё равно замерли), — им остаётся запасной плеер
   function noVariant() { try { return JSON.parse(localStorage.getItem('lupo.noVariant') || '[]'); } catch (e) { return []; } }
   let startToken = 0, onVariant = null;
   function startChannel(c, url) {
     const my = ++startToken;
     onVariant = null;
+    dvbOn = null;
     const skipVariant = noVariant().includes(favKey(c));
+    // Канал с субтитрами-картинками, выбран язык субтитров — открываем сплошным потоком (плеер телевизора)
+    if (Player.av && !arch && /m3u8/i.test(url) && dvbTs.get(c.url) === 'ok' && Store.subs() && !webEngine(c)) { dvbStart(c, url, my); return; }
+    probeStream(c, url, my);
     // Станция, которая уже хорошо идёт через запасной плеер, так через него и идёт — ничего не меняем
     if (!Player.av || arch || !/m3u8/i.test(url) || webEngine(c) || seqChecked.get(c.url) === 'plain') {
       startTagged(c, url, { web: webEngine(c) });
@@ -2435,6 +2571,8 @@
     if (!c || vod || split >= 0) return;
     const now = Date.now();
     reconnects = reconnects.filter(x => now - x < 60000);
+    // Сплошной поток ради субтитров замер второй раз за минуту — возвращаем обычный показ
+    if (reconnects.length >= 1 && dvbOn === c) { reconnects = []; dvbFail(c, why); return; }
     if (reconnects.length >= 1 && toWebEngine(c, why)) return;
     if (reconnects.length >= 3) { reconnects = []; return playError(why + ' (3×)'); }
     reconnects.push(now);
@@ -2487,6 +2625,7 @@
     }
     if (screen !== 'player' || cur < 0) return;
     const c = shown[cur];
+    if (c && dvbOn === c) { dvbFail(c, msg); return; }
     // Родной плеер не открыл канал — пробуем запасной движок; запасной тоже не смог — забываем его для канала
     if (c && split < 0 && toWebEngine(c, msg)) return;
     if (c && webEngine(c) && Player.usingWeb() && (!Player.everPlayed() || WEB_CANT.test(msg))) {
@@ -3085,7 +3224,9 @@
   }
   function autoSubs() {
     const want = Store.subs();
-    const i = want ? Player.subTracks().findIndex(s => code(s.lang) === code(want)) : -1;
+    let i = want ? Player.subTracks().findIndex(s => code(s.lang) === code(want)) : -1;
+    // Канал открыт сплошным потоком ради субтитров-картинок: язык у таких дорожек часто не назван — берём первую
+    if (want && i < 0 && dvbOn && dvbOn === shown[cur] && Player.subTracks().length) i = 0;
     Player.setSub(i);
   }
   function openAudioMenu() {
