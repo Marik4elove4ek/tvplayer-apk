@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.61';
+  const VERSION = '0.62';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -408,7 +408,7 @@
     } catch (e) { return false; }
   }
   // Настройки для копии: всё, кроме того, что относится только к этому телевизору (выбор плеера для каналов и т. п.)
-  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists)$/;
+  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen)$/;
   function backupKeys() { const o = autoKeys(); Object.keys(o).forEach(k => { if (DEVICE_KEYS.test(k)) delete o[k]; }); return o; }
   async function saveBackup() {
     try {
@@ -718,7 +718,7 @@
         setChannels(fresh);
         const li = lastIndex();
         if (wantAuto && li >= 0 && screen === 'player' && !needsPin(shown[li])) { wantAuto = false; play(li); }
-        else if (!$('guide').classList.contains('hidden')) { gi = Math.max(0, li); renderGuide(); if (jumped ? !Player.isPlaying() : (cur < 0 || !Player.isPlaying())) previewInGuide(gi); }
+        else if (!$('guide').classList.contains('hidden')) { gi = Math.max(0, li); renderGuide(); if (!crashHold && (jumped ? !Player.isPlaying() : (cur < 0 || !Player.isPlaying()))) previewInGuide(gi); }
       }
       else { channels = noAdult(fresh.channels); setShown(inGroup(group)); Epg.open(pl.id, fresh.epg || [], channels); }
     } catch (e) {
@@ -728,6 +728,9 @@
   const plLoading = new Set();
   // Номер канала, на котором остановились в прошлый раз (в открытой папке), или −1
   let wantAuto = false;
+  // Телевизор закрыл программу на канале, и запасного способа для него нет: при этом запуске канал сам не включается
+  // (ни на весь экран, ни в окошке телепрограммы), пока зритель сам не выберет канал — иначе вылет повторялся бы по кругу
+  let crashHold = false;
   function lastIndex() {
     const last = Store.last();
     if (!last || !pl || last.pl !== pl.id || !last.name) return -1;
@@ -787,7 +790,7 @@
     renderGuide();
     guideScope();
     // Ничего не играет (первый запуск, переустановка) — канал под курсором сразу идёт в окне видео
-    if ((jumped ? !Player.isPlaying() : (cur < 0 || !Player.isPlaying())) && shown.length) previewInGuide(gi);
+    if (!crashHold && (jumped ? !Player.isPlaying() : (cur < 0 || !Player.isPlaying())) && shown.length) previewInGuide(gi);
   }
   function closeGuide() {
     Radio.visible(true);
@@ -2262,6 +2265,8 @@
     if (on) l.push(favKey(c));
     try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { }
   }
+  // Включение канала с отметкой для сторожа вылетов (player.js): какой канал сейчас открывается
+  function startTagged(c, url, opts) { Player.setTag({ k: favKey(c), n: c.name }); Player.start(url, opts); }
   const webFailed = new Set();   // каналы, которые запасной плеер не открыл (до выхода из программы к нему не возвращаемся)
   function toWebEngine(c, why) {
     // Станция шла одним потоком и всё равно замерла — этот способ для неё больше не пробуем
@@ -2270,14 +2275,14 @@
       const l = noVariant().filter(k => k !== favKey(c)); l.push(favKey(c));
       try { localStorage.setItem('lupo.noVariant', JSON.stringify(l.slice(-300))); } catch (e) { }
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\n' + why + ' (one variant)');
-      if (webEngine(c)) { reconnects = []; cancelPending(); Player.start(streamUrl(c), { web: true }); return true; }
+      if (webEngine(c)) { reconnects = []; cancelPending(); startTagged(c, streamUrl(c), { web: true }); return true; }
     }
     if (!Player.native || webEngine(c) || arch || webFailed.has(favKey(c))) return false;
     setWeb(c, true);
     reconnects = [];
     Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\n' + why + ' → hls.js');
     cancelPending();
-    Player.start(streamUrl(c), { web: true });
+    startTagged(c, streamUrl(c), { web: true });
     return true;
   }
   // Родной плеер Samsung читает номер кусочка эфира (EXT-X-MEDIA-SEQUENCE) как 32-битное число. У многих
@@ -2320,7 +2325,7 @@
     const skipVariant = noVariant().includes(favKey(c));
     // Станция, которая уже хорошо идёт через запасной плеер, так через него и идёт — ничего не меняем
     if (!Player.av || arch || !/m3u8/i.test(url) || webEngine(c) || seqChecked.get(c.url) === 'plain') {
-      Player.start(url, { web: webEngine(c) });
+      startTagged(c, url, { web: webEngine(c) });
       return;
     }
     Player.stop();   // пока проверяется поток нового канала, старый не играет (и его обрывы не записываются на новый)
@@ -2333,13 +2338,13 @@
       if (k.audio && /[?&]hlssid=/i.test(k.audio) && !webEngine(c)) {
         setWeb(c, true);
         Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nsession stream → hls.js');
-        Player.start(url, { web: true });
+        startTagged(c, url, { web: true });
         return;
       }
       if (k.audio && !skipVariant) {
         // Радио: один поток в родном плеере
         onVariant = c;
-        Player.start(k.audio);
+        startTagged(c, k.audio);
         return;
       }
       if (!k.audio && !k.big) seqChecked.set(c.url, 'plain');   // обычный канал — больше не проверяем
@@ -2347,7 +2352,7 @@
         setWeb(c, true);
         Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nmedia sequence → hls.js');
       }
-      Player.start(url, { web: webEngine(c) });
+      startTagged(c, url, { web: webEngine(c) });
     });
   }
   function reconnect(why) {
@@ -2415,7 +2420,7 @@
       webFailed.add(favKey(c));
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nhls.js: ' + msg + ' → AVPlay');
       cancelPending();
-      Player.start(streamUrl(c));
+      startTagged(c, streamUrl(c));
       return;
     }
     toast(t('play_error'));
@@ -2459,6 +2464,7 @@
       const back = Nav.state();
       return checkPin(() => { unlocked.add(favKey(want)); unlockedGroups.add(groupKey(want.group, want._pl)); play(i, a); }, back);
     }
+    crashHold = false;
     closeSide();
     // a — передача из архива {p, from}; без него — прямой эфир
     arch = a ? { p: a.p, from: a.from || a.p.s } : null;
@@ -3474,7 +3480,18 @@
     const last = Store.last();
     const lastPl = last && on.find(p => p.id === last.pl) || on[0];
     if (!lastPl) return openPlaylists();
-    openGuide(lastPl, null, last && last.pl === lastPl.id);
+    // Сторож вылетов: в прошлый раз телевизор закрыл программу, пока открывался канал. Записываем это в журнал.
+    // Канал открывал родной плеер Samsung — дальше канал идёт через запасной плеер (hls.js), как при «замер»/ошибке.
+    // Запасного способа нет (вылет уже на запасном плеере, фильм) — канал при запуске сам не включается
+    const died = Player.died();
+    if (died && died.ph === 'open') {
+      const toWeb = died.e === 'av' && !!died.k && !webList().includes(died.k);
+      if (toWeb) { const l = webList(); l.push(died.k); try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { } }
+      else crashHold = true;
+      const d = new Date(died.t || Date.now());
+      Store.addLog(d.toLocaleDateString(LANG) + ' ' + hm(d) + ' — ' + (died.n || '') + '\n' + (died.e === 'web' ? 'hls.js' : 'AVPlay') + ': the TV closed the app while the channel was opening' + (toWeb ? ' → hls.js' : '') + (died.u ? '\n' + died.u : ''));
+    }
+    openGuide(lastPl, null, !crashHold && last && last.pl === lastPl.id);
   });
   window.LUPO_OK = true;   // программа запустилась (boot.js проверяет это для скачанных версий)
 })();

@@ -32,10 +32,34 @@ const Player = (() => {
   }
 
   // Поток не открылся или оборвался с ошибкой: плеер больше не считается играющим
-  function fail(msg) { playing = false; opening = false; emit('error', msg); }
+  function fail(msg) { playing = false; opening = false; mark(null); emit('error', msg); }
   function emit(name, arg) { (handlers[name] || []).forEach(f => { try { f(arg); } catch (e) { } }); }
   function on(name, f) { (handlers[name] = handlers[name] || []).push(f); }
   function showSub(text) { subBox.textContent = text || ''; subBox.classList.toggle('hidden', !text); }
+
+  // Сторож вылетов (Samsung): телевизор иногда закрывает программу целиком, когда его плеер открывает поток
+  // (в журнал при этом ничего не попадает — программа не успевает). Пока канал открывается и первые 30 секунд
+  // показа, в памяти телевизора лежит отметка «открываю такой-то канал»; при обычной остановке, ошибке плеера
+  // и когда программу спрятали, она стирается. Отметка осталась к следующему запуску — значит, программу закрыл
+  // телевизор именно на этом канале: программа пишет это в журнал и больше не включает канал тем же способом
+  const MARK = 'lupo.avOpen';
+  let died = null, markCur = null, markT = null, nextTag = null;
+  try { died = JSON.parse(localStorage.getItem(MARK) || 'null'); localStorage.removeItem(MARK); } catch (e) { died = null; }
+  function markWrite() { try { if (markCur) localStorage.setItem(MARK, JSON.stringify(markCur)); else localStorage.removeItem(MARK); } catch (e) { } }
+  function mark(o) { clearTimeout(markT); markCur = o || null; markWrite(); }
+  // Канал, который сейчас включат ({k — ключ канала, n — название}): для отметки сторожа
+  function setTag(x) { nextTag = x || null; }
+  on('playing', () => {
+    if (!markCur || markCur.ph !== 'open') return;
+    const my = token;
+    clearTimeout(markT);
+    markT = setTimeout(() => { if (my === token && markCur) { markCur.ph = 'play'; markWrite(); } }, 30000);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!markCur) return;
+    if (document.hidden) { try { localStorage.removeItem(MARK); } catch (e) { } }
+    else if (playing) { markCur.ph = 'play'; markWrite(); }
+  });
 
   // Буфер из настроек: сколько секунд набрать до начала показа
   const BUF = { small: 2, medium: 4, large: 8 };
@@ -46,6 +70,7 @@ const Player = (() => {
     playing = false;
     opening = false;
     avBuf = false;
+    mark(null);
     showSub('');
     splitStop();
     if (av) { try { av.stop(); } catch (e) { } try { av.close(); } catch (e) { } }
@@ -98,6 +123,8 @@ const Player = (() => {
   }
   let realKbps = 0;
   function start(url, opts) {
+    const tag = nextTag;
+    nextTag = null;
     if (tooMany(url)) { stop(); playing = false; emit('giveup', url); return; }
     stop();
     realKbps = 0;
@@ -106,6 +133,7 @@ const Player = (() => {
     paused = false;
     everPlayed = false;
     engineWeb = !!(opts && opts.web) || !(av || lg);
+    if (av) mark({ u: curUrl, k: tag ? tag.k : '', n: tag ? tag.n : '', e: engineWeb ? 'web' : 'av', ph: 'open', t: Date.now() });
     if (av && !engineWeb) return startAv(url, my);
     if (lg && !engineWeb) {
       video.src = url;
@@ -455,5 +483,5 @@ const Player = (() => {
     }
   }
 
-  return { hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();
