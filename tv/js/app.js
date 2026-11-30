@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.72';
+  const VERSION = '0.73';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -2783,7 +2783,7 @@ const DvbSub = (() => {
   // эфира сейчас на экране, узнаём у плеера: av.getCurrentTime() и окно эфира GET_LIVE_DURATION («начало|конец»):
   // конец окна — это конец списка кусков, отсюда сдвиг D между часами плеера и временем эфира (медиана замеров).
   // Если плеер окно не сообщает — считаем, что экран отстаёт от конца списка на три куска (так плееры начинают эфир).
-  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map(), D: null };
+  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map(), D: null, wait: [] };
   const dvbCount = new Map();   // адрес канала → сколько дорожек субтитров-картинок в потоке (0 — нет)
   function chSub() { try { return JSON.parse(localStorage.getItem('lupo.chSub') || '{}') || {}; } catch (e) { return {}; } }
   function saveChSub(c, i) {
@@ -2801,9 +2801,23 @@ const DvbSub = (() => {
   function dvbStop() {
     dvb.tok++;
     clearInterval(dvb.poll); clearInterval(dvb.tick);
-    dvb.c = null; dvb.q = []; dvb.d = [];
-    if (dvb.dbg) dvb.dbg.style.display = 'none';
+    dvb.c = null; dvb.q = []; dvb.d = []; dvb.wait = [];
     dvbHide();
+  }
+  // Сколько секунд держать фразу: ширина текста на картинке → примерное число букв (буква ≈ половина высоты строки),
+  // около 14 букв в секунду, от 1,5 до 7 с — то же правило, что в Android (DvbPageFix.readingTimeUs)
+  function dvbRead(f) {
+    let letters = 0;
+    f.rects.forEach(r => {
+      let left = r.w, right = -1;
+      for (let y = 0; y < r.h; y += 2) {
+        const row = y * r.w * 4;
+        for (let x = 0; x < left; x++) if (r.data[row + x * 4 + 3] > 40) { left = x; break; }
+        for (let x = r.w - 1; x > right; x--) if (r.data[row + x * 4 + 3] > 40) { right = x; break; }
+      }
+      if (right >= left) letters += (right - left + 1) / (Math.max(r.h, 20) * 0.5);
+    });
+    return Math.min(Math.max(1 + letters / 14, 1.5), 7, f.timeout > 0 ? Math.max(f.timeout, 1.5) : 7);
   }
   function dvbDraw(f) {
     if (!dvb.canvas) {
@@ -2854,8 +2868,8 @@ const DvbSub = (() => {
     if (want < 0 || !dvbCan(c) || dvbCount.get(c.url) === 0) return;
     const my = dvb.tok;
     dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.D = null; dvb.d = [];
-    const seen = new Set(), t0 = Date.now();
-    let media = null, info = null, dem = null, dec = null, busy = false, noted = false, vref = null, frames = 0;
+    const seen = new Set(), tries = new Map();
+    let media = null, info = null, dem = null, dec = null, busy = false, vref = null;
     const step = async () => {
       if (busy || my !== dvb.tok) return;
       busy = true;
@@ -2877,12 +2891,12 @@ const DvbSub = (() => {
         // Берём все куски из списка: экран отстаёт от конца списка, и субтитры к тому, что сейчас на экране, — в старых кусках
         for (const s of list) {
           if (seen.has(s.key)) continue;
+          // Кусок не скачался — пробуем ещё при следующих чтениях списка (до трёх раз), а не теряем его субтитры
+          let u = null;
+          try { const sr = await fetch(s.url, { cache: 'no-store' }); if (sr.ok) u = new Uint8Array(await sr.arrayBuffer()); } catch (e) { }
+          if (my !== dvb.tok) return;
+          if (!u) { const n = (tries.get(s.key) || 0) + 1; tries.set(s.key, n); if (n >= 3) seen.add(s.key); break; }
           seen.add(s.key);
-          const sr = await fetch(s.url, { cache: 'no-store' });
-          if (my !== dvb.tok) return;
-          if (!sr.ok) continue;
-          const u = new Uint8Array(await sr.arrayBuffer());
-          if (my !== dvb.tok) return;
           if (!info) {
             info = DvbSub.pmt(u);
             if (!info) continue;
@@ -2898,18 +2912,9 @@ const DvbSub = (() => {
             if (pes.pts < 0) return;
             let dt = (pes.pts - vref.pts) / 90000;
             if (dt > 47000) dt -= 95443.7; else if (dt < -47000) dt += 95443.7;   // счётчик времени потока пошёл по кругу
-            dec.feed(pes.data, pes.pts).forEach(f => { dvb.q.push({ T: vref.t + dt, f }); if (f.rects.length) frames++; });
+            dec.feed(pes.data, pes.pts).forEach(f => dvb.q.push({ T: vref.t + dt, f }));
           });
           if (dvb.q.length > 200) dvb.q.splice(0, dvb.q.length - 200);
-        }
-        // Один раз, через 25 с: числа для подгонки времени — в журнал
-        if (!noted && Date.now() - t0 > 25000) {
-          noted = true;
-          const li = Player.liveInfo(), now = dvbNow();
-          // ПРОБА (0.70): строка идёт в видимый журнал (addLog), чтобы Марк мог её сфотографировать; после подгонки времени — убрать
-          Store.addLog(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nDVB subs: tracks ' + info.subs.length + ', pictures ' + frames + ', mode ' + dvb.mode +
-            ', ct ' + li.ct + ', live [' + li.live + '], edge ' + dvb.edge.toFixed(1) + ', now ' + now.toFixed(1) + ', behind ' + (dvb.edge - now).toFixed(1) +
-            ' s, seg ' + (vref ? Math.round(vref.pts / 90) + '@' + vref.t.toFixed(1) : '-') + ', target ' + dvb.target);
         }
       } catch (e) { } finally { busy = false; }
     };
@@ -2920,24 +2925,17 @@ const DvbSub = (() => {
       if (shown[cur] !== c || !dvbCan(c)) { dvbStop(); return; }
       const now = dvbNow();
       if (now < 0) return;
-      // Самая свежая картинка, время которой уже пришло; «стереть» сразу после фразы (так шлёт провайдер) —
-      // фразу держим на экране не меньше 2,5 с
-      let due = null;
-      while (dvb.q.length && dvb.q[0].T <= now) due = dvb.q.shift();
-      if (due && now - due.T < 15) {
-        if (due.f.rects.length) { dvbDraw(due.f); dvb.shown = now; dvb.clearAt = now + Math.min(Math.max(due.f.timeout || 8, 3), 12); }
-        else if (dvb.shown) dvb.clearAt = Math.min(dvb.clearAt, Math.max(now, dvb.shown + 2.5));
+      // Показ — как в Android (DvbPageFix): провайдер шлёт «стереть» сразу после фразы, поэтому «стереть» не слушаем,
+      // а держим фразу столько, сколько нужно, чтобы её прочитать (по числу букв, 1,5–7 с, не дольше, чем разрешил поток).
+      // Фразы иногда приходят пачкой (вторая через 0,2–0,7 с после первой) — чтобы первая не мелькнула и не пропала,
+      // следующая ждёт, пока текущая пробудет на экране хотя бы 1,2 с (при очереди из нескольких — 0,7 с)
+      while (dvb.q.length && dvb.q[0].T <= now) { const x = dvb.q.shift(); if (x.f.rects.length && now - x.T < 6) dvb.wait.push(x.f); }
+      if (dvb.wait.length && (!dvb.shown || now >= dvb.shown + (dvb.wait.length > 1 ? 0.7 : 1.2))) {
+        const f = dvb.wait.shift();
+        dvbDraw(f);
+        dvb.shown = now; dvb.clearAt = now + dvbRead(f);
       }
-      if (dvb.shown && now >= dvb.clearAt) dvbHide();
-      // ПРОБА (0.70): первые 3 минуты в левом верхнем углу — числа для подгонки времени (сфотографировать экран); потом убрать
-      if (!dvb.dbg) { dvb.dbg = document.createElement('div'); dvb.dbg.style.cssText = 'position:absolute;left:40px;top:40px;font-size:22px;line-height:1.3;color:#fff;background:rgba(0,0,0,.6);padding:6px 10px;white-space:pre;pointer-events:none;direction:ltr'; $('subs').parentNode.insertBefore(dvb.dbg, $('subs')); }
-      if (Date.now() - t0 < 180000) {
-        const li = Player.liveInfo(), nx = dvb.q[0];
-        dvb.dbg.style.display = '';
-        dvb.dbg.textContent = 'mode ' + dvb.mode + '  ct ' + (li.ct / 1000).toFixed(1) + '  live [' + li.live + ']\nbehind ' + (dvb.edge - now).toFixed(1) + ' s  target ' + dvb.target + '  open ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s' +
-          '\nedge ' + new Date(dvb.edge * 1000).toISOString().slice(11, 21) + '  screen ' + new Date(now * 1000).toISOString().slice(11, 21) + '  clock ' + new Date().toISOString().slice(11, 21) +
-          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.D === null ? '-' : (dvb.D % 1000).toFixed(2)) + '  n ' + dvb.d.length + '  last ' + dvb.d.slice(-5).map(x => (x - dvb.D).toFixed(1)).join(' ');
-      } else dvb.dbg.style.display = 'none';
+      if (dvb.shown && now >= dvb.clearAt && !dvb.wait.length) dvbHide();
     }, 200);
   }
   Player.on('playing', () => { const c = shown[cur]; if (c && dvbCan(c) && dvb.c !== c) dvbBegin(c); });
