@@ -498,5 +498,13 @@ const Player = (() => {
     }
   }
 
-  return { died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  // Часы плеера (мс) и окно эфира «начало|конец» — для показа субтитров-картинок в нужный момент (app.js, dvbNow)
+  function liveInfo() {
+    if (!av || engineWeb) return { ct: pos(), live: '' };
+    let ct = 0, live = '';
+    try { ct = av.getCurrentTime(); } catch (e) { }
+    try { live = String(av.getStreamingProperty('GET_LIVE_DURATION') || ''); } catch (e) { }
+    return { ct, live };
+  }
+  return { liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();
