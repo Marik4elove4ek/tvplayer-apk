@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.63';
+  const VERSION = '0.64';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -408,7 +408,7 @@
     } catch (e) { return false; }
   }
   // Настройки для копии: всё, кроме того, что относится только к этому телевизору (выбор плеера для каналов и т. п.)
-  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen)$/;
+  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen|noWeb)$/;
   function backupKeys() { const o = autoKeys(); Object.keys(o).forEach(k => { if (DEVICE_KEYS.test(k)) delete o[k]; }); return o; }
   async function saveBackup() {
     try {
@@ -2268,6 +2268,12 @@
   // Включение канала с отметкой для сторожа вылетов (player.js): какой канал сейчас открывается
   function startTagged(c, url, opts) { Player.setTag({ k: favKey(c), n: c.name }); Player.start(url, opts); }
   const webFailed = new Set();   // каналы, которые запасной плеер не открыл (до выхода из программы к нему не возвращаемся)
+  // Каналы, поток которых браузер телевизора не принимает совсем (звук MPEG-2 и т. п.): запасной плеер для них
+  // больше не пробуем — ни при «замер», ни ради смены звуковой дорожки, ни после вылета. Запоминается навсегда
+  function noWebList() { try { return JSON.parse(localStorage.getItem('lupo.noWeb') || '[]'); } catch (e) { return []; } }
+  function noWeb(c) { return !!c && noWebList().includes(favKey(c)); }
+  function setNoWeb(c) { const l = noWebList().filter(k => k !== favKey(c)); l.push(favKey(c)); try { localStorage.setItem('lupo.noWeb', JSON.stringify(l.slice(-300))); } catch (e) { } }
+  const WEB_CANT = /bufferAppend|bufferAddCodec|IncompatibleCodecs/i;
   function toWebEngine(c, why) {
     // Станция шла одним потоком и всё равно замерла — этот способ для неё больше не пробуем
     if (onVariant === c) {
@@ -2277,7 +2283,7 @@
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\n' + why + ' (one variant)');
       if (webEngine(c)) { reconnects = []; cancelPending(); startTagged(c, streamUrl(c), { web: true }); return true; }
     }
-    if (!Player.native || webEngine(c) || arch || webFailed.has(favKey(c))) return false;
+    if (!Player.native || webEngine(c) || arch || webFailed.has(favKey(c)) || noWeb(c)) return false;
     setWeb(c, true);
     reconnects = [];
     Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\n' + why + ' → hls.js');
@@ -2309,10 +2315,11 @@
   function setAudioTrack(i, auto) {
     const c = shown[cur], list = Player.audioTracks();
     if (c && !vod && !arch && split < 0 && Player.av && !Player.usingWeb() && altAudio.has(c.url) && list[i] && !list[i].on) {
-      if (!webFailed.has(favKey(c))) { audioViaWeb(c, list[i], i); return; }
-      // Запасной плеер этот канал не открывает: сам язык из настроек не ставим (родной плеер на смене дорожки
-      // закрыл бы программу); зритель выбрал дорожку сам — пробуем родным плеером, сторож запишет, если что
-      if (auto) return;
+      if (!webFailed.has(favKey(c)) && !noWeb(c)) { audioViaWeb(c, list[i], i); return; }
+      // Запасной плеер этот канал не играет, а родной плеер на смене дорожки закрыл бы программу:
+      // дорожку не трогаем; зрителю говорим, что на этом канале телевизор её не переключает
+      if (!auto) toast(t('audio_tv_cant'));
+      return;
     }
     Player.setAudio(i);
   }
@@ -2443,13 +2450,16 @@
     const c = shown[cur];
     // Родной плеер не открыл канал — пробуем запасной движок; запасной тоже не смог — забываем его для канала
     if (c && split < 0 && toWebEngine(c, msg)) return;
-    if (c && webEngine(c) && Player.usingWeb() && !Player.everPlayed()) {
+    if (c && webEngine(c) && Player.usingWeb() && (!Player.everPlayed() || WEB_CANT.test(msg))) {
       // Запасной плеер канал не открыл — возвращаем канал родному плееру
       setWeb(c, false);
       webFailed.add(favKey(c));
+      if (WEB_CANT.test(msg)) setNoWeb(c);
+      if (manualAudio && manualAudio.c === c) { manualAudio = null; toast(t('audio_tv_cant')); }
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nhls.js: ' + msg + ' → AVPlay');
       cancelPending();
-      startTagged(c, streamUrl(c));
+      // Через startChannel: он заново смотрит список канала (в том числе — отдельные ли у него звуковые списки)
+      startChannel(c, streamUrl(c));
       return;
     }
     toast(t('play_error'));
@@ -3525,7 +3535,7 @@
     // Запасного способа нет (вылет уже на запасном плеере, фильм) — канал при запуске сам не включается
     const died = Player.died();
     if (died && died.ph === 'open') {
-      const toWeb = died.e === 'av' && !!died.k && !webList().includes(died.k);
+      const toWeb = died.e === 'av' && !!died.k && !webList().includes(died.k) && !noWebList().includes(died.k);
       if (toWeb) { const l = webList(); l.push(died.k); try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { } }
       else crashHold = true;
       const d = new Date(died.t || Date.now());

@@ -166,7 +166,7 @@ const Player = (() => {
     if (isHls && window.Hls && Hls.isSupported()) {
       hls = new Hls({ liveSyncDurationCount: Math.max(2, Math.round(sec / 2)), maxBufferLength: sec * 6, enableWorker: true,
         startFragPrefetch: true, manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 6, fragLoadingMaxRetry: 8, nudgeMaxRetry: 10 });
-      let netRetries = 0;
+      let netRetries = 0, mediaRetries = 0;
       hls.on(Hls.Events.FRAG_LOADED, (ev, d) => {
         netRetries = 0;
         // Настоящий битрейт, как в Android: байты скачанного кусочка / его длительность (а не то, что заявлено в списке)
@@ -181,7 +181,11 @@ const Player = (() => {
       hls.subtitleDisplay = true;
       hls.on(Hls.Events.ERROR, (ev, d) => {
         if (!d.fatal) return;
-        if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+        // Браузер телевизора не принимает сам поток (звук MPEG-2 у TERRA, .sci-fi, 2x2…: bufferAppendError) — «починка»
+        // тут не поможет, канал крутился бы без конца: сразу ошибка, программа вернёт канал родному плееру.
+        // Остальные сбои показа чиним не больше двух раз за включение
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !/bufferAppend|bufferAddCodec|IncompatibleCodecs/i.test(d.details || '') && mediaRetries++ < 2) hls.recoverMediaError();
+        else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) fail('HLS: ' + (d.details || d.type));
         // Сеть моргнула — продолжаем загрузку сами (до пяти раз подряд), а не показываем ошибку
         else if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netRetries++ < 5) setTimeout(() => { if (my === token && hls) hls.startLoad(); }, 1000);
         else if (guessedFmt === url && !everPlayed) {
