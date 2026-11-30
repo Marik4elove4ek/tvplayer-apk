@@ -269,7 +269,7 @@
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.64';
+  const VERSION = '0.65';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -408,7 +408,7 @@
     } catch (e) { return false; }
   }
   // Настройки для копии: всё, кроме того, что относится только к этому телевизору (выбор плеера для каналов и т. п.)
-  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen|noWeb)$/;
+  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen|noWeb|noTrack)$/;
   function backupKeys() { const o = autoKeys(); Object.keys(o).forEach(k => { if (DEVICE_KEYS.test(k)) delete o[k]; }); return o; }
   async function saveBackup() {
     try {
@@ -2208,7 +2208,7 @@
   }
   // Плеер заняли чем-то другим (фильм, «Смотреть рядом», другой плейлист, запасной движок): отложенное включение
   // канала (повтор через 7 с, проверка потока, слежение за подгрузкой) отменяется, иначе оно включит канал поверх
-  function cancelPending() { clearTimeout(retryTimer); clearTimeout(stallTimer); startToken++; }
+  function cancelPending() { clearTimeout(retryTimer); clearTimeout(stallTimer); clearTimeout(webTrialT); webTrialC = null; startToken++; }
   // Канал не пошёл за 7 с (бывает при запуске программы) — включаем его ещё раз сами
   // Медленный канал, который плеер ещё открывает, не трогаем: ждём до 20 с и только тогда включаем заново
   function armRetry(c, url, late) {
@@ -2266,7 +2266,42 @@
     try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { }
   }
   // Включение канала с отметкой для сторожа вылетов (player.js): какой канал сейчас открывается
-  function startTagged(c, url, opts) { Player.setTag({ k: favKey(c), n: c.name }); Player.start(url, opts); }
+  function startTagged(c, url, opts) { Player.setTag({ k: favKey(c), n: c.name }); Player.start(url, opts); webTrial(c, !!(opts && opts.web)); }
+  // Испытание запасного плеера на телевизоре: канал включён через hls.js — через 10 и 30 секунд смотрим, идёт ли показ
+  // (время показа ушло вперёд хотя бы на 5 секунд). Не идёт (браузер телевизора не играет такой поток и при этом
+  // может не сообщить об ошибке — канал «крутится» без конца) — канал возвращается родному плееру
+  let webTrialT = null, webTrialC = null;
+  function webTrial(c, web) {
+    // Тот же канал открыт заново (переподключение) — испытание продолжается, а не начинается сначала
+    if (web && webTrialC === c) return;
+    clearTimeout(webTrialT);
+    webTrialC = null;
+    if (!web || !Player.native || webFailed.has(favKey(c))) return;   // уже возвращали в этом запуске — второй раз не испытываем
+    webTrialC = c;
+    let p0 = 0;
+    const step = n => {
+      webTrialT = setTimeout(() => {
+        if (vod || arch || split >= 0 || shown[cur] !== c || !Player.usingWeb() || !webEngine(c)) { webTrialC = null; return; }
+        const p = Player.pos();
+        if (n === 0) { p0 = p; step(1); return; }
+        webTrialC = null;
+        if (p - p0 >= 5000) return;
+        webCant(c, 'no steady playback in 30 s');
+      }, n === 0 ? 10000 : 20000);
+    };
+    step(0);
+  }
+  // Запасной плеер канал не играет — канал возвращается родному плееру (до выхода из программы hls.js для него не пробуем)
+  function webCant(c, msg) {
+    setWeb(c, false);
+    webFailed.add(favKey(c));
+    if (WEB_CANT.test(msg)) setNoWeb(c);
+    if (manualAudio && manualAudio.c === c) { manualAudio = null; toast(t('audio_tv_cant')); }
+    Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nhls.js: ' + msg + ' → AVPlay');
+    cancelPending();
+    // Через startChannel: он заново смотрит список канала (в том числе — отдельные ли у него звуковые списки)
+    startChannel(c, streamUrl(c));
+  }
   const webFailed = new Set();   // каналы, которые запасной плеер не открыл (до выхода из программы к нему не возвращаемся)
   // Каналы, поток которых браузер телевизора не принимает совсем (звук MPEG-2 и т. п.): запасной плеер для них
   // больше не пробуем — ни при «замер», ни ради смены звуковой дорожки, ни после вылета. Запоминается навсегда
@@ -2274,6 +2309,9 @@
   function noWeb(c) { return !!c && noWebList().includes(favKey(c)); }
   function setNoWeb(c) { const l = noWebList().filter(k => k !== favKey(c)); l.push(favKey(c)); try { localStorage.setItem('lupo.noWeb', JSON.stringify(l.slice(-300))); } catch (e) { } }
   const WEB_CANT = /bufferAppend|bufferAddCodec|IncompatibleCodecs/i;
+  // Каналы, на которых телевизор закрыл программу при смене звуковой дорожки или субтитров родным плеером:
+  // родным плеером дорожку на них больше не меняем (запоминается навсегда)
+  function noTrackList() { try { return JSON.parse(localStorage.getItem('lupo.noTrack') || '[]'); } catch (e) { return []; } }
   function toWebEngine(c, why) {
     // Станция шла одним потоком и всё равно замерла — этот способ для неё больше не пробуем
     if (onVariant === c) {
@@ -2314,7 +2352,7 @@
   // Смена звуковой дорожки: i — номер в Player.audioTracks(); auto — выбор по языку из настроек (не зрителем)
   function setAudioTrack(i, auto) {
     const c = shown[cur], list = Player.audioTracks();
-    if (c && !vod && !arch && split < 0 && Player.av && !Player.usingWeb() && altAudio.has(c.url) && list[i] && !list[i].on) {
+    if (c && !vod && !arch && split < 0 && Player.av && !Player.usingWeb() && (altAudio.has(c.url) || noTrackList().includes(favKey(c))) && list[i] && !list[i].on) {
       if (!webFailed.has(favKey(c)) && !noWeb(c)) { audioViaWeb(c, list[i], i); return; }
       // Запасной плеер этот канал не играет, а родной плеер на смене дорожки закрыл бы программу:
       // дорожку не трогаем; зрителю говорим, что на этом канале телевизор её не переключает
@@ -2452,14 +2490,7 @@
     if (c && split < 0 && toWebEngine(c, msg)) return;
     if (c && webEngine(c) && Player.usingWeb() && (!Player.everPlayed() || WEB_CANT.test(msg))) {
       // Запасной плеер канал не открыл — возвращаем канал родному плееру
-      setWeb(c, false);
-      webFailed.add(favKey(c));
-      if (WEB_CANT.test(msg)) setNoWeb(c);
-      if (manualAudio && manualAudio.c === c) { manualAudio = null; toast(t('audio_tv_cant')); }
-      Store.addNote(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nhls.js: ' + msg + ' → AVPlay');
-      cancelPending();
-      // Через startChannel: он заново смотрит список канала (в том числе — отдельные ли у него звуковые списки)
-      startChannel(c, streamUrl(c));
+      webCant(c, msg);
       return;
     }
     toast(t('play_error'));
@@ -3535,9 +3566,12 @@
     // Запасного способа нет (вылет уже на запасном плеере, фильм) — канал при запуске сам не включается
     const died = Player.died();
     if (died && died.ph === 'open') {
-      const toWeb = died.e === 'av' && !!died.k && !webList().includes(died.k) && !noWebList().includes(died.k);
+      // Вылет при смене дорожки: канал остаётся у родного плеера (он его играет), запоминаем только «дорожку тут не менять»
+      const track = died.w === 'track' && died.e === 'av' && !!died.k;
+      if (track) { const l = noTrackList().filter(k => k !== died.k); l.push(died.k); try { localStorage.setItem('lupo.noTrack', JSON.stringify(l.slice(-300))); } catch (e) { } }
+      const toWeb = !track && died.e === 'av' && !!died.k && !webList().includes(died.k) && !noWebList().includes(died.k);
       if (toWeb) { const l = webList(); l.push(died.k); try { localStorage.setItem('lupo.webEngine', JSON.stringify(l.slice(-300))); } catch (e) { } }
-      else crashHold = true;
+      else if (!track) crashHold = true;
       const d = new Date(died.t || Date.now());
       Store.addLog(d.toLocaleDateString(LANG) + ' ' + hm(d) + ' — ' + (died.n || '') + '\n' + (died.e === 'web' ? 'hls.js' : 'AVPlay') + (died.w === 'track' ? ': the TV closed the app while switching the audio track or subtitles' : ': the TV closed the app while the channel was opening') + (toWeb ? ' → hls.js' : '') + (died.u ? '\n' + died.u : ''));
     }
