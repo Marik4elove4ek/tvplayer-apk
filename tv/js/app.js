@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.70';
+  const VERSION = '0.71';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -1921,6 +1921,8 @@ const DvbSub = (() => {
       el.querySelector('.si-time').textContent = hm(p.s);
       el.querySelector('.si-title').textContent = p.t;
       el.querySelector('.si-desc').textContent = hm(p.s) + ' – ' + hm(p.e) + '\n' + (p.d || t('info_no_desc'));
+      // Третий OK (на описании) — окно уходит (Марк, 30.11): OK — плашка, OK — описание, OK — закрыть
+      el.onclick = () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); };
       box.appendChild(el);
       const all = document.createElement('div');
       all.className = 'sched-item focusable';
@@ -2781,7 +2783,7 @@ const DvbSub = (() => {
   // эфира сейчас на экране, узнаём у плеера: av.getCurrentTime() и окно эфира GET_LIVE_DURATION («начало|конец»):
   // конец окна — это конец списка кусков, отсюда сдвиг D между часами плеера и временем эфира (медиана замеров).
   // Если плеер окно не сообщает — считаем, что экран отстаёт от конца списка на три куска (так плееры начинают эфир).
-  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map() };
+  const dvb = { c: null, tok: 0, poll: null, tick: null, q: [], d: [], canvas: null, shown: 0, clearAt: 0, tl: new Map(), segs: [], votes: {}, D: null, Dv: 0, win: '' };
   const dvbCount = new Map();   // адрес канала → сколько дорожек субтитров-картинок в потоке (0 — нет)
   function chSub() { try { return JSON.parse(localStorage.getItem('lupo.chSub') || '{}') || {}; } catch (e) { return {}; } }
   function saveChSub(c, i) {
@@ -2840,12 +2842,37 @@ const DvbSub = (() => {
   function dvbNow() {
     const li = Player.liveInfo(), m = /(-?\d+)\D+(-?\d+)/.exec(li.live || '');
     if (m && +m[2] > +m[1] && dvb.edge) {
-      // Сдвиг между часами плеера и эфиром: конец окна плеера = конец списка кусков. Замер раз в секунду, берём медиану
-      const now = Date.now();
-      if (now - (dvb.dAt || 0) >= 1000) { dvb.dAt = now; dvb.d.push(dvb.edge - (+m[2]) / 1000); if (dvb.d.length > 21) dvb.d.shift(); }
-      const s = dvb.d.slice().sort((x, y) => x - y);
-      dvb.mode = 'live';
-      return s[s.length >> 1] + li.ct / 1000;
+      // Окно плеера «начало|конец» — это его список кусков на его собственных часах (те же часы, что у ct). Ширина окна
+      // (сумма длительностей кусков) почти всегда разная, поэтому по ней находим те же куски в нашем списке — и получаем
+      // сдвиг D между часами плеера и временем эфира точно, а не «плюс-минус кусок» (в 0.69–0.70 субтитры из-за этого
+      // спешили на несколько секунд). D постоянен, пока канал не открыт заново: каждое новое окно голосует за свой D,
+      // берём тот, за который голосов больше всего
+      const nowMs = Date.now();
+      if (nowMs - (dvb.dAt || 0) >= 1000) { dvb.dAt = nowMs; dvb.d.push(dvb.edge - (+m[2]) / 1000); if (dvb.d.length > 31) dvb.d.shift(); }
+      // Окно сверяем один раз; если нужных кусков в нашей ленте ещё нет (наш список обновится через пару секунд) — повторяем
+      if (li.live !== dvb.win) { dvb.win = li.live; dvb.winDone = false; }
+      if (!dvb.winDone) {
+        const ws = +m[1] / 1000, w = (+m[2] - +m[1]) / 1000, segs = dvb.segs;
+        for (let i = 0; i < segs.length; i++) {
+          let sum = 0;
+          for (let j = i; j < segs.length && sum < w + 0.03; j++) {
+            sum += segs[j].dur;
+            if (Math.abs(sum - w) <= 0.03) { const k = (segs[i].start - ws).toFixed(2); dvb.votes[k] = (dvb.votes[k] || 0) + 1; dvb.winDone = true; }
+          }
+        }
+        // Оценка «по концу окна» (конец окна плеера = конец нашего списка; ошибается на кусок туда-сюда) — нужна, когда
+        // все куски одной длины и по ширине окна совпадений несколько с равным числом голосов: берём ближайшее к ней
+        const med = dvb.d.length ? dvb.d.slice().sort((x, y) => x - y)[dvb.d.length >> 1] : 0;
+        let best = null;
+        Object.keys(dvb.votes).forEach(k => {
+          if (best === null || dvb.votes[k] > dvb.votes[best] || (dvb.votes[k] === dvb.votes[best] && Math.abs(+k - med) < Math.abs(+best - med))) best = k;
+        });
+        if (best !== null) { dvb.D = +best; dvb.Dv = dvb.votes[best]; }
+      }
+      if (dvb.D !== null) { dvb.mode = 'live'; return dvb.D + li.ct / 1000; }
+      // Пока совпадения нет (первые секунды) — по концу окна: конец окна плеера = конец нашего списка
+      dvb.mode = 'edge';
+      return dvb.edge - (+m[2]) / 1000 + li.ct / 1000;
     }
     dvb.mode = 'lag';
     return dvb.edge ? dvb.edge + (Date.now() - dvb.edgeAt) / 1000 - 3 * (dvb.target || 6) : -1;
@@ -2855,7 +2882,7 @@ const DvbSub = (() => {
     const want = dvbWant(c);
     if (want < 0 || !dvbCan(c) || dvbCount.get(c.url) === 0) return;
     const my = dvb.tok;
-    dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = '';
+    dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.segs = []; dvb.votes = {}; dvb.D = null; dvb.Dv = 0; dvb.win = '';
     const seen = new Set(), t0 = Date.now();
     let media = null, info = null, dem = null, dec = null, busy = false, noted = false, vref = null, frames = 0;
     const step = async () => {
@@ -2870,6 +2897,9 @@ const DvbSub = (() => {
         dvb.target = +((/#EXT-X-TARGETDURATION:\s*(\d+)/.exec(text) || [])[1] || 6);
         const last = list[list.length - 1];
         dvb.edge = last.start + last.dur; dvb.edgeAt = Date.now();
+        // Наша лента кусков (время эфира и длительность) — по ней ищем окно плеера (dvbNow)
+        list.forEach(s => { if (!dvb.segs.length || s.start > dvb.segs[dvb.segs.length - 1].start + 0.01) dvb.segs.push({ start: s.start, dur: s.dur }); });
+        if (dvb.segs.length > 60) dvb.segs.splice(0, dvb.segs.length - 60);
         // Берём все куски из списка: экран отстаёт от конца списка, и субтитры к тому, что сейчас на экране, — в старых кусках
         for (const s of list) {
           if (seen.has(s.key)) continue;
@@ -2932,7 +2962,7 @@ const DvbSub = (() => {
         dvb.dbg.style.display = '';
         dvb.dbg.textContent = 'mode ' + dvb.mode + '  ct ' + (li.ct / 1000).toFixed(1) + '  live [' + li.live + ']\nbehind ' + (dvb.edge - now).toFixed(1) + ' s  target ' + dvb.target + '  open ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s' +
           '\nedge ' + new Date(dvb.edge * 1000).toISOString().slice(11, 21) + '  screen ' + new Date(now * 1000).toISOString().slice(11, 21) + '  clock ' + new Date().toISOString().slice(11, 21) +
-          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.d.length ? dvb.d.map(x => (x - dvb.d[0]).toFixed(1)).slice(-6).join(' ') : '-');
+          '\nnext sub in ' + (nx ? (nx.T - now).toFixed(1) : '-') + ' s  queue ' + dvb.q.length + '  D ' + (dvb.D === null ? '-' : (dvb.D % 1000).toFixed(2)) + '  votes ' + dvb.Dv + '/' + Object.keys(dvb.votes).length;
       } else dvb.dbg.style.display = 'none';
     }, 200);
   }
