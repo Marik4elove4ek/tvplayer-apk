@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.75';
+  const VERSION = '0.76';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -1350,6 +1350,7 @@ const DvbSub = (() => {
     }
   }
   function openDrawer() {
+    if ($('guide').classList.contains('hidden')) return;   // папки и меню живут внутри сетки каналов: без неё открывать нечего
     const box = $('dr-groups');
     drExpanded = pl ? pl.id : null;
     renderDrGroups();
@@ -2160,7 +2161,10 @@ const DvbSub = (() => {
     vodReq++;
     show('player');
     // …и открывается меню разделов с курсором на том разделе, откуда вышли («Фильмы» или «Сериалы») — Марк, 1.12
-    if (pl) { openGuide(pl, null, true); openDrawer(); menuFocus(vodKind); } else openPlaylists();
+    // (каналы открываются сеткой с окном видео, а не на весь экран: меню рисуется поверх сетки. В 0.75 здесь был вызов
+    // с автозапуском на весь экран — сетка оставалась скрытой, меню открывалось «в никуда»: маленькое видео, чёрный
+    // экран, пульт не работал)
+    if (pl) { openGuide(pl); if (!$('guide').classList.contains('hidden')) { openDrawer(); menuFocus(vodKind); } } else openPlaylists();
   }
   // Где остановились в фильме или серии (без логина и пароля — только вид и номер)
   function posKey(url) { return 'vodpos.' + (url.includes('/series/') ? 's.' : 'm.') + url.split('/').pop(); }
