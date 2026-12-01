@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.74';
+  const VERSION = '0.75';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -1356,15 +1356,19 @@ const DvbSub = (() => {
     const menu = $('dr-menu');
     menu.innerHTML = '';
     // Меню как в Android: Поиск, Фильмы, Сериалы, Обновить, Тест скорости, Настройки («Мои плейлисты» — в Настройках)
+    // «ТВ» (Марк, 1.12): раздел каналов стоит перед «Фильмы»; с него курсор уходит к папкам и каналам. При входе в меню
+    // курсор встаёт на раздел, из которого пришли: из каналов — «ТВ», из фильмов — «Фильмы», из сериалов — «Сериалы»
     [['🔍  ' + t('search_title'), () => { closeDrawer(); openSearch(); }],
-     ['🎬  ' + t('vod_movies'), () => openVod('movie')],
-     ['📺  ' + t('vod_series'), () => openVod('series')],
+     ['📡  ' + t('menu_tv'), () => { $('dr-menu').classList.add('hidden'); $('guide').classList.remove('with-menu'); shiftVideo(); Nav.focus($('dr-groups').querySelector('.grp.on') || $('dr-groups').querySelector('.grp')); }, 'tv'],
+     ['🎬  ' + t('vod_movies'), () => openVod('movie'), 'movie'],
+     ['📺  ' + t('vod_series'), () => openVod('series'), 'series'],
      ['⟳  ' + t('refresh'), () => { closeDrawer(); refreshAll(); }],
      ['⏱  ' + t('speed_test'), () => { closeDrawer(); speedTest(); }],
-     [t('settings'), () => settingsGuard(() => { closeDrawer(); closeGuide(); openSettings(0, () => openGuide(pl)); }, () => openDrawer())]].forEach(([label, act]) => {
+     [t('settings'), () => settingsGuard(() => { closeDrawer(); closeGuide(); openSettings(0, () => openGuide(pl)); }, () => openDrawer())]].forEach(([label, act, mark]) => {
       const el = document.createElement('div');
       el.className = 'grp focusable';
       el.tabIndex = 0;
+      el._m = mark || '';
       el.textContent = label;
       el.onclick = act;
       menu.appendChild(el);
@@ -1405,7 +1409,7 @@ const DvbSub = (() => {
     if (e.keyCode === 13 && el && el._g !== undefined && el.closest('#dr-groups')) {
       return holdOk(e, () => el.click(), () => groupMenu(el._g, el._pid, () => { openDrawer(); }));
     }
-    if (e.keyCode === 37 && !inMenu) { $('dr-menu').classList.remove('hidden'); $('guide').classList.add('with-menu'); shiftVideo(); Nav.focus($('dr-menu').firstChild); return true; }
+    if (e.keyCode === 37 && !inMenu) { menuFocus('tv'); return true; }
     if (e.keyCode === 39 && inMenu) { $('dr-menu').classList.add('hidden'); $('guide').classList.remove('with-menu'); shiftVideo(); Nav.focus($('dr-groups').querySelector('.grp.on') || $('dr-groups').querySelector('.grp')); return true; }
     if (e.keyCode === 39 && !inMenu) { closeDrawer(); return true; }
     return false;
@@ -1420,9 +1424,13 @@ const DvbSub = (() => {
   function drawerBack() {
     const el = document.activeElement;
     if (el && el.closest('#dr-menu')) { askExit(); return; }
+    menuFocus('tv');
+  }
+  // Открыть меню разделов с курсором на нужном разделе ('tv', 'movie', 'series')
+  function menuFocus(mark) {
     $('dr-menu').classList.remove('hidden');
     $('guide').classList.add('with-menu'); shiftVideo();
-    Nav.focus($('dr-menu').firstChild);
+    Nav.focus([...$('dr-menu').querySelectorAll('.grp')].find(x => x._m === mark) || $('dr-menu').firstChild);
   }
   function closeDrawer() {
     $('drawer').classList.add('hidden');
@@ -1943,7 +1951,17 @@ const DvbSub = (() => {
   function armPanelIdle() {
     clearTimeout(panelIdle);
     panelIdle = setTimeout(() => {
-      if (screen !== 'player' || !$('guide').classList.contains('hidden')) return;
+      if (screen !== 'player') return;
+      // Каналы и передачи, папки, меню разделов («Назад» с видео): минуту ничего не нажимали — всё убирается, видео
+      // на весь экран (Марк, 1.12). Только когда канал идёт и пульт в самих списках (не в окне поверх них)
+      if (!$('guide').classList.contains('hidden')) {
+        const sc = Nav.scope();
+        if (!vod && !arch && cur >= 0 && Player.isPlaying() && !moving && !splitPending && (sc === $('guide') || sc === $('g-tiles') || sc === $('drawer'))) {
+          if (!$('drawer').classList.contains('hidden')) closeDrawer();
+          closeGuide(); playerScope();
+        }
+        return;
+      }
       // Список закрываем, только если пульт сейчас в нём: поверх может быть открыто меню канала, PIN или
       // переименование — их нельзя оставлять на экране без пульта
       if (!$('side').classList.contains('hidden') && !moving && !splitPending && Nav.scope() === $('side')) closeSide();
@@ -2141,7 +2159,8 @@ const DvbSub = (() => {
     // Назад к каналам: снова включается последний канал
     vodReq++;
     show('player');
-    if (pl) openGuide(pl, null, true); else openPlaylists();
+    // …и открывается меню разделов с курсором на том разделе, откуда вышли («Фильмы» или «Сериалы») — Марк, 1.12
+    if (pl) { openGuide(pl, null, true); openDrawer(); menuFocus(vodKind); } else openPlaylists();
   }
   // Где остановились в фильме или серии (без логина и пароля — только вид и номер)
   function posKey(url) { return 'vodpos.' + (url.includes('/series/') ? 's.' : 'm.') + url.split('/').pop(); }
