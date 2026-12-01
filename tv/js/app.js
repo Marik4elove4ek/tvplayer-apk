@@ -548,7 +548,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.73';
+  const VERSION = '0.74';
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
   (function flexGap() {
@@ -2795,7 +2795,65 @@ const DvbSub = (() => {
     try { localStorage.setItem('lupo.chSub', JSON.stringify(m)); } catch (e) { }
   }
   // Какую дорожку показывать на канале: выбор зрителя (−1 — выключены), иначе первая, если в настройках выбран язык субтитров
-  function dvbWant(c) { const v = chSub()[favKey(c)]; return typeof v === 'number' ? v : (Store.subs() ? 0 : -1); }
+  // Без выбора зрителя: если в настройках задан язык субтитров — дорожка на этом языке (когда языки известны), иначе первая
+  function dvbWant(c) {
+    const v = chSub()[favKey(c)];
+    if (typeof v === 'number') return v;
+    if (!Store.subs()) return -1;
+    const n = dvbCount.get(c.url) || 0;
+    for (let i = 0; i < n; i++) if (dvbLang(c, i) === code(Store.subs())) return i;
+    return 0;
+  }
+  // ---------- Язык дорожки субтитров-картинок ----------
+  // Берём метку из потока (heb, rus…). У части каналов провайдер пишет вместо языка «int» (на Android в меню так и
+  // видно: «int», «int») — тогда язык определяем по самим картинкам фраз: у иврита буквы одной высоты с плотной
+  // верхней чертой, у русского — строчные буквы занимают около половины высоты строки. Пороги сняты с живых каналов
+  // yes 1.12.2026 (на каналах с правильными метками: иврит 60 из 73 фраз верно, 4 ошибочно; русский 45 из 53, 1 ошибочно);
+  // решает большинство по нескольким фразам. Найденный язык запоминается для канала (lupo.chSubLang).
+  // Другие письменности (латиница, арабская) не определяем — остаётся «Дорожка N»
+  const dvbPmtLang = new Map();   // адрес канала → метки языка из потока по дорожкам
+  function chSubLang() { try { return JSON.parse(localStorage.getItem('lupo.chSubLang') || '{}') || {}; } catch (e) { return {}; } }
+  function dvbLang(c, i) {
+    const l = code((dvbPmtLang.get(c.url) || [])[i] || '');
+    if (l && !/^(int|und|mis|mul|qaa|zxx|unk)$/.test(l)) return l;
+    return (chSubLang()[favKey(c)] || [])[i] || '';
+  }
+  function dvbSaveLang(c, i, l) {
+    const m = chSubLang(), k = favKey(c), arr = m[k] || [];
+    arr[i] = l;
+    delete m[k];
+    m[k] = arr;
+    const keys = Object.keys(m);
+    keys.slice(0, Math.max(0, keys.length - 500)).forEach(x => delete m[x]);
+    try { localStorage.setItem('lupo.chSubLang', JSON.stringify(m)); } catch (e) { }
+  }
+  // Одна строка текста (область картинки) → 'he', 'ru' или '' (непонятно)
+  function dvbScript(q) {
+    const w = q.w, h = q.h, d = q.data, rows = new Array(h).fill(0);
+    let tot = 0;
+    for (let y = 0; y < h; y++) {
+      let n = 0;
+      for (let x = 0, i = y * w * 4; x < w; x++, i += 4) if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] > 384) n++;
+      rows[y] = n; tot += n;
+    }
+    if (tot < 200) return '';
+    const mx = Math.max(...rows);
+    let t = 0, b = h - 1;
+    while (rows[t] < mx * 0.03) t++;
+    while (rows[b] < mx * 0.03) b--;
+    let ct = t, cb = b;
+    while (rows[ct] < mx * 0.5) ct++;
+    while (rows[cb] < mx * 0.5) cb--;
+    if (cb - ct < 3) return '';
+    let asc = 0, desc = 0, core = 0;
+    for (let y = t; y < ct; y++) asc += rows[y];
+    for (let y = cb + 1; y <= b; y++) desc += rows[y];
+    for (let y = ct; y <= cb; y++) core += rows[y];
+    const coreH = (cb - ct + 1) / (b - t + 1), top2 = (rows[ct] + rows[ct + 1]) / 2 / (core / (cb - ct + 1));
+    if (coreH > 0.66 && top2 > 1.45) return 'he';
+    if (coreH >= 0.45 && coreH <= 0.7 && top2 < 1.5 && asc / tot < 0.14 && desc / tot < 0.12) return 'ru';
+    return '';
+  }
   function dvbCan(c) { return !!c && Player.av && !Player.usingWeb() && !vod && !arch && split < 0 && /m3u8/i.test(c.url) && onVariant !== c; }
   function dvbHide() { if (dvb.canvas) dvb.canvas.style.display = 'none'; dvb.shown = 0; dvb.clearAt = 0; }
   function dvbStop() {
@@ -2869,7 +2927,7 @@ const DvbSub = (() => {
     const my = dvb.tok;
     dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.D = null; dvb.d = [];
     const seen = new Set(), tries = new Map();
-    let media = null, info = null, dem = null, dec = null, busy = false, vref = null;
+    let media = null, info = null, dem = null, dec = null, busy = false, vref = null, sel = 0, votes = [], relang = false;
     const step = async () => {
       if (busy || my !== dvb.tok) return;
       busy = true;
@@ -2901,19 +2959,34 @@ const DvbSub = (() => {
             info = DvbSub.pmt(u);
             if (!info) continue;
             dvbCount.set(c.url, info.subs.length);
+            dvbPmtLang.set(c.url, info.subs.map(x => x.lang));
             if (!info.subs.length) { dvbStop(); return; }
-            const tr = info.subs[Math.min(want, info.subs.length - 1)];
-            dem = DvbSub.demuxer(tr.pid); dec = DvbSub.decoder();
+            // Языки стали известны, а зритель дорожку сам не выбирал — возможно, нужна не первая, а на языке из настроек
+            if (dvbWant(c) !== want) { dvbBegin(c); return; }
+            sel = Math.min(want, info.subs.length - 1);
+            dem = info.subs.map(x => DvbSub.demuxer(x.pid)); dec = info.subs.map(() => DvbSub.decoder());
+            votes = info.subs.map((x, i) => (dvbLang(c, i) ? null : { he: 0, ru: 0, n: 0 }));
           }
           const vp = DvbSub.firstPts(u, info.video);
           if (vp >= 0) vref = { pts: vp, t: s.start };
           if (!vref) continue;
-          dem.push(u).forEach(pes => {
+          dem.forEach((dm, k) => dm.push(u).forEach(pes => {
             if (pes.pts < 0) return;
             let dt = (pes.pts - vref.pts) / 90000;
             if (dt > 47000) dt -= 95443.7; else if (dt < -47000) dt += 95443.7;   // счётчик времени потока пошёл по кругу
-            dec.feed(pes.data, pes.pts).forEach(f => dvb.q.push({ T: vref.t + dt, f }));
-          });
+            dec[k].feed(pes.data, pes.pts).forEach(f => {
+              if (k === sel) dvb.q.push({ T: vref.t + dt, f });
+              // Язык дорожки по картинкам: голос каждой строки; 8 строк и больше 60 % за один язык — решено
+              const v = votes[k];
+              if (!v) return;
+              f.rects.forEach(r => { const s = dvbScript(r); v.n++; if (s) v[s]++; });
+              const l = v.n >= 8 && v.he >= v.n * 0.6 ? 'he' : v.n >= 8 && v.ru >= v.n * 0.6 ? 'ru' : '';
+              if (l) { dvbSaveLang(c, k, l); votes[k] = null; relang = true; }
+              else if (v.n >= 60) votes[k] = null;
+            });
+          }));
+          // Язык определился, а зритель дорожку сам не выбирал — возможно, нужна другая дорожка (язык из настроек)
+          if (relang) { relang = false; if (dvbWant(c) !== want) { dvbBegin(c); return; } }
           if (dvb.q.length > 200) dvb.q.splice(0, dvb.q.length - 200);
         }
       } catch (e) { } finally { busy = false; }
@@ -2944,7 +3017,7 @@ const DvbSub = (() => {
     if (dvbCount.has(c.url)) return dvbCount.get(c.url);
     try {
       const p = await hlsParts(c.url), u = p && await headBytes(p.seg, 131072), info = u && DvbSub.pmt(u);
-      if (info) dvbCount.set(c.url, info.subs.length);
+      if (info) { dvbCount.set(c.url, info.subs.length); dvbPmtLang.set(c.url, info.subs.map(x => x.lang)); }
       return info ? info.subs.length : 0;
     } catch (e) { return 0; }
   }
@@ -3684,7 +3757,7 @@ const DvbSub = (() => {
         if (shown[cur] !== c || !dvbCan(c)) return;
         if (!n) { toast(t('no_subtitles')); playerScope(); return; }
         const w = dvbWant(c);
-        pick(t('choose_subtitles'), [{ label: t('subs_off'), on: w < 0 }, ...Array.from({ length: n }, (x, i) => ({ label: t('track_n', i + 1), on: i === Math.min(w, n - 1) }))],
+        pick(t('choose_subtitles'), [{ label: t('subs_off'), on: w < 0 }, ...Array.from({ length: n }, (x, i) => ({ label: langName(dvbLang(c, i)) || t('track_n', i + 1), on: i === Math.min(w, n - 1) }))],
           i => { saveChSub(c, i - 1); if (i) dvbBegin(c); else dvbStop(); playerScope(); }, playerScope);
       });
       return;
