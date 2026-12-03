@@ -195,6 +195,17 @@ async function chanApi(q, env) {
     return Response.json({ ok: true, view: viewObj, order, run: await lastRun(env), canSave: !!env.GH_WRITE });
   }
   if (q.act === 'chan_status') return Response.json({ ok: true, run: await lastRun(env) });
+  // Свой логотип: картинка (уже уменьшенная страницей) кладётся в tv-lists/logos/m/ и сразу доступна плейлисту
+  if (q.act === 'chan_logo') {
+    if (!env.GH_WRITE) return Response.json({ error: 'Нет ключа для записи (GH_WRITE)' });
+    const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[q.type];
+    const data = String(q.data || '');
+    if (!ext || !data || data.length > 1400000) return Response.json({ error: 'Картинка не подходит (нужен PNG или JPG до 1 МБ)' });
+    const name = 'logos/m/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
+    const put = await ghApi(env, 'PUT', '/contents/' + name, { message: 'Логотип со страницы Марка', content: data, branch: 'main' });
+    if (put.status !== 201 && put.status !== 200) return Response.json({ error: 'Не удалось загрузить (код ' + put.status + ')' });
+    return Response.json({ ok: true, url: GH_RAW + name });
+  }
   if (q.act === 'chan_save') {
     if (!env.GH_WRITE) return Response.json({ error: 'Нет ключа для записи (GH_WRITE)' });
     const ord = q.order;
@@ -203,7 +214,7 @@ async function chanApi(q, env) {
     let n = 0;
     for (const [f, lst] of Object.entries(ord.folders)) {
       if (!Array.isArray(lst)) continue;
-      clean.folders[String(f).slice(0, 80)] = lst.filter(e => e && typeof e.k === 'string').map(e => ({ k: e.k.slice(0, 300), n: String(e.n || '').replace(/[\r\n"]/g, ' ').trim().slice(0, 120) }));
+      clean.folders[String(f).slice(0, 80)] = lst.filter(e => e && typeof e.k === 'string').map(e => { const o = { k: e.k.slice(0, 300), n: String(e.n || '').replace(/[\r\n"]/g, ' ').trim().slice(0, 120) }; if (typeof e.l === 'string' && /^https:\/\/[^\s"]+$/.test(e.l)) o.l = e.l.slice(0, 400); return o; });
       n += lst.length;
     }
     if (n > 5000) return Response.json({ error: 'Слишком много каналов' });
@@ -289,7 +300,8 @@ async function load() {
   if (j.error) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
   VIEW = j.view; ORDER = j.order; canSave = j.canSave;
   var keep = F[cur] ? F[cur].f : null;
-  F = VIEW.folders.map(function (x) { return { f: x.f, ch: x.ch.map(function (c) { return { k: c.k, n: c.n, l: c.l, n0: c.n, f0: x.f }; }) }; });
+  var CL = {}; if (ORDER && ORDER.folders) Object.keys(ORDER.folders).forEach(function (f) { ORDER.folders[f].forEach(function (e) { if (e.l) CL[e.k] = e.l; }); });
+  F = VIEW.folders.map(function (x) { return { f: x.f, ch: x.ch.map(function (c) { return { k: c.k, n: c.n, l: c.l, l0: c.l, lc: CL[c.k] || '', n0: c.n, f0: x.f }; }) }; });
   DEL = ((ORDER && ORDER.deleted) || []).map(function (k) { var p = k.split('|'); return { k: k, n: p[1] || k, l: '', f0: p[0] }; });
   cur = Math.max(0, F.findIndex(function (x) { return x.f === keep; }));
   setDirty(false); showRun(j.run); draw();
@@ -312,11 +324,11 @@ function draw() {
   $('dels').innerHTML = dels.map(function (d) { return '<div class="row"><div class="name">' + esc(d.n) + '<small>папка: ' + esc(d.f0) + '</small></div><button class="green small" data-k="' + esc(d.k) + '" onclick="restore(this.dataset.k)">Вернуть</button></div>'; }).join('');
 }
 function row(fi, i, search) {
-  var c = F[fi].ch[i], ch = c.n !== c.n0 || c.f0 !== F[fi].f;
+  var c = F[fi].ch[i], ch = c.n !== c.n0 || c.f0 !== F[fi].f || c.l !== c.l0;
   return '<div class="row' + (ch ? ' changed' : '') + '" draggable="' + (!search) + '" data-i="' + i + '" ondragstart="ds(event)" ondragover="dov(event)" ondragleave="dl(event)" ondrop="dp(event)" ondragend="de(event)">' +
     (search ? '' : '<span class="grip" title="Тянуть мышкой">⠿</span>') +
     '<span class="num">' + (i + 1) + '</span>' +
-    (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo"></span>') +
+    '<span title="Сменить логотип" style="cursor:pointer" onclick="logoDlg(' + fi + ',' + i + ')">' + (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo" style="display:inline-block;color:#777;font-size:14px;text-align:center;line-height:44px">нет</span>') + '</span>' +
     '<div class="name">' + esc(c.n) + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
     '<div class="btns">' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',-1)" title="Выше">▲</button>' +
@@ -324,6 +336,7 @@ function row(fi, i, search) {
     '<button class="small" onclick="toPlace(' + fi + ',' + i + ')">На место №</button>' +
     '<button class="small" onclick="toFolder(' + fi + ',' + i + ')">В папку</button>' +
     '<button class="small" onclick="ren(' + fi + ',' + i + ')">Переименовать</button>' +
+    '<button class="small" onclick="logoDlg(' + fi + ',' + i + ')">Логотип</button>' +
     '<button class="red small" onclick="del(' + fi + ',' + i + ')">Удалить</button></div></div>';
 }
 function changed() { setDirty(true); draw(); }
@@ -356,6 +369,50 @@ function restore(k) {
   var fi = Math.max(0, F.findIndex(function (x) { return x.f === d.f0; }));
   F[fi].ch.push(d.back || { k: d.k, n: d.n, l: d.l, n0: d.n, f0: d.f0 }); changed();
 }
+// Свой логотип: картинка с компьютера (уменьшается до 600 точек, чтобы была чёткой и не тяжёлой) или адрес картинки
+var LG = null;
+function logoDlg(fi, i) {
+  LG = { fi: fi, i: i }; var c = F[fi].ch[i];
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Логотип: «' + esc(c.n) + '»</h2>' +
+    '<div style="background:#000;border-radius:10px;padding:10px;text-align:center;margin-bottom:12px"><img id="lgprev" style="max-width:100%;max-height:200px" src="' + esc(logoUrl(c.l)) + '"></div>' +
+    '<input type="file" id="lgfile" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="lgPick(this)">' +
+    '<button onclick="$(\'lgfile\').click()">Выбрать картинку с компьютера</button>' +
+    '<div style="margin-top:14px">или адрес картинки из интернета:</div><input id="lgurl" placeholder="https://…" oninput="$(\'lgprev\').src=this.value">' +
+    '<div id="lgmsg" style="margin:8px 0"></div>' +
+    '<button class="green" id="lgok" onclick="lgSave()">Поставить этот логотип</button> <button class="gray" onclick="closeM()">Отмена</button>' +
+    (c.lc ? ' <button class="red small" onclick="lgReset()">Вернуть прежний</button>' : '');
+  $('modal').style.display = 'flex'; LG.data = null;
+}
+function lgPick(inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 600 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var type = f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+      var url = cv.toDataURL(type, 0.92); LG.data = { type: type, data: url.split(',')[1] };
+      $('lgprev').src = url; $('lgurl').value = ''; $('lgmsg').innerHTML = '<span class="ok">Картинка готова: ' + w + '×' + h + '. Нажмите «Поставить этот логотип».</span>';
+    };
+    img.onerror = function () { $('lgmsg').innerHTML = '<span class="err">Это не картинка.</span>'; };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+async function lgSave() {
+  var c = F[LG.fi].ch[LG.i], u = $('lgurl').value.trim();
+  if (LG.data) {
+    $('lgok').disabled = true; $('lgmsg').innerHTML = 'Загружаю…';
+    var j = await api({ act: 'chan_logo', type: LG.data.type, data: LG.data.data });
+    $('lgok').disabled = false;
+    if (j.error) { $('lgmsg').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
+    u = j.url;
+  } else if (!/^https:\/\//.test(u)) { $('lgmsg').innerHTML = '<span class="err">Выберите картинку или вставьте адрес, который начинается с https://</span>'; return; }
+  c.l = u; c.lc = u; closeM(); changed();
+  $('status').innerHTML = '<span class="ok">Логотип «' + esc(c.n) + '» заменён. Не забудьте нажать «Сохранить и обновить плейлист».</span>';
+}
+function lgReset() { var c = F[LG.fi].ch[LG.i]; c.lc = ''; c.l = c.l0; closeM(); changed(); $('status').innerHTML = '<span class="warn">Прежний логотип вернётся после сохранения.</span>'; }
 // Перетаскивание мышкой внутри папки
 function ds(e) { dragFrom = +e.currentTarget.dataset.i; e.currentTarget.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (x) { } }
 function dov(e) { e.preventDefault(); e.currentTarget.classList.add('over'); }
@@ -369,7 +426,7 @@ async function save() {
   if (!dirty) return;
   $('save').disabled = true; $('status').innerHTML = 'Сохраняю…';
   var order = { folders: {}, deleted: DEL.map(function (d) { return d.k; }) };
-  F.forEach(function (x) { order.folders[x.f] = x.ch.map(function (c) { return { k: c.k, n: c.n }; }); });
+  F.forEach(function (x) { order.folders[x.f] = x.ch.map(function (c) { var e = { k: c.k, n: c.n }; if (c.lc) e.l = c.lc; return e; }); });
   var j = await api({ act: 'chan_save', order: order });
   if (j.error) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; $('save').disabled = false; return; }
   dirty = false; $('undo').disabled = true;
