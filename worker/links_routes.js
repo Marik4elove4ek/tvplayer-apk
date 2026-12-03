@@ -285,6 +285,25 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 #modal input{font-size:24px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:90%;margin:10px 0}
 #login{padding:30px}#login input{font-size:24px;padding:12px;border-radius:10px;border:2px solid #555;background:#222;color:#fff}
 h2{font-size:24px;margin:20px 0 6px;color:#aaa}
+/* Телефон: компактная шапка, строка канала — название сверху, кнопки под ним во всю ширину */
+@media (max-width:700px){
+body{font-size:18px}
+#top{padding:8px 10px}
+#top h1{font-size:21px;margin:2px 8px 4px 0}
+#top button{font-size:15px;padding:7px 9px;margin:3px 4px 3px 0}
+#status{font-size:15px}
+#wrap{padding:8px 8px}
+#folders button{font-size:16px;padding:7px 9px;margin:3px 4px 3px 0}
+#search{font-size:18px;width:100%;box-sizing:border-box}
+#selbar button{font-size:15px;padding:7px 9px}
+.row{width:100%;box-sizing:border-box;flex-wrap:wrap;gap:8px;padding:8px}
+.num{min-width:30px;font-size:20px}
+.logo{width:56px;height:36px}
+.name{flex:1 1 0;max-width:none;font-size:19px;min-width:0}
+.grip{display:none}
+.btns{flex-basis:100%;justify-content:flex-start;gap:4px}
+.btns button{font-size:15px;padding:7px 9px;margin:0}
+}
 </style></head><body>
 <div id="login" style="display:none"><a href="/admin">← Меню</a><h1>Список каналов</h1>Пароль:<br><input id="pass" type="password"> <button onclick="login()">Войти</button><div id="lerr" class="err"></div></div>
 <div id="app" style="display:none">
