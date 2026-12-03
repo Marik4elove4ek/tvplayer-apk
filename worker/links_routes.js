@@ -34,6 +34,8 @@ async function linksRoutes(request, env) {
   const u = new URL(request.url);
   const host = 'https://' + u.hostname;
   const LINK_HOST = 'https://lupoplayer.com'; // короткий адрес для раздачи ссылок
+  // Короткая ссылка на скачивание приложения: всегда последняя версия
+  if (u.pathname === '/app' || u.pathname === '/app/') return Response.redirect('https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/lupo.apk', 302);
   // Плейлист по именной ссылке
   let m = /^\/p\/([a-z0-9-]{3,40})(?:\.m3u8?)?\/?$/.exec(u.pathname);
   if (m) {
