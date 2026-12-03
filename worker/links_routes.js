@@ -33,8 +33,9 @@ function makeSlug(name) {
 async function linksRoutes(request, env) {
   const u = new URL(request.url);
   const host = 'https://' + u.hostname;
+  const LINK_HOST = 'https://lupoplayer.com'; // короткий адрес для раздачи ссылок
   // Плейлист по именной ссылке
-  let m = /^\/p\/([a-z0-9-]{3,40})\/?$/.exec(u.pathname);
+  let m = /^\/p\/([a-z0-9-]{3,40})(?:\.m3u8?)?\/?$/.exec(u.pathname);
   if (m) {
     if (!env.LINKS) return new Response('not configured', { status: 500 });
     const key = 'u:' + m[1];
@@ -80,7 +81,7 @@ async function linksRoutes(request, env) {
       if (!name) return Response.json({ error: 'Впишите имя' });
       const slug = makeSlug(name);
       await env.LINKS.put('u:' + slug, JSON.stringify({ name, created: Date.now(), n: 0, seen: {} }));
-      return Response.json({ ok: true, link: host + '/p/' + slug });
+      return Response.json({ ok: true, link: LINK_HOST + '/p/' + slug + '.m3u' });
     }
     if (q.act === 'toggle' || q.act === 'delete') {
       const key = 'u:' + String(q.slug || '');
@@ -99,7 +100,7 @@ async function linksRoutes(request, env) {
         const seen = Object.values(rec.seen || {});
         const day = Date.now() - 86400000;
         out.push({
-          slug: k.name.slice(2), name: rec.name, link: host + '/p/' + k.name.slice(2), off: !!rec.off,
+          slug: k.name.slice(2), name: rec.name, link: LINK_HOST + '/p/' + k.name.slice(2) + '.m3u', off: !!rec.off,
           created: rec.created, n: rec.n || 0, last: rec.last || 0,
           addrs: seen.length, addrsDay: seen.filter(x => x.last > day).length,
           places: [...new Set(seen.map(x => x.place).filter(Boolean))].slice(0, 8)
