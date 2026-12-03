@@ -297,13 +297,14 @@ h2{font-size:24px;margin:20px 0 6px;color:#aaa}
 <div id="wrap">
 <div id="folders"></div>
 <input id="search" placeholder="Найти канал во всех папках" oninput="draw()">
+<div id="selbar" style="margin:6px 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div>
 <div id="list"></div>
 <h2 id="delh"></h2><div id="dels"></div>
 </div></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script>
 var P = localStorage.getItem('lupoPass') || '';
-var ADD0 = {}, VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false;
+var SEL = {}, ADD0 = {}, VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false;
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function logoUrl(l) { return (l || '').replace('https://raw.githubusercontent.com/Marik4elove4ek/tv-lists/main/', '/f/'); }
@@ -333,7 +334,7 @@ function setDirty(d) { dirty = d; $('save').disabled = !d || !canSave; $('undo')
 window.onbeforeunload = function () { return dirty ? 'Есть несохранённые изменения' : undefined; };
 function undoAll() { if (confirm('Отменить все несохранённые изменения?')) { dirty = false; load(); } }
 function draw() {
-  $('folders').innerHTML = F.map(function (x, i) { return '<button class="' + (i === cur ? 'sel' : '') + '" onclick="cur=' + i + ';$(\'search\').value=\'\';draw();window.scrollTo(0,0)">' + esc(x.f) + ' (' + x.ch.length + ')</button>'; }).join('');
+  $('folders').innerHTML = F.map(function (x, i) { return '<button class="' + (i === cur ? 'sel' : '') + '" onclick="cur=' + i + ';SEL={};$(\'search\').value=\'\';draw();window.scrollTo(0,0)">' + esc(x.f) + ' (' + x.ch.length + ')</button>'; }).join('');
   var q = $('search').value.trim().toLowerCase(), html = '';
   if (q) {
     F.forEach(function (x, fi) { x.ch.forEach(function (c, i) { if (c.n.toLowerCase().indexOf(q) >= 0) html += row(fi, i, true); }); });
@@ -342,6 +343,7 @@ function draw() {
     F[cur].ch.forEach(function (c, i) { html += row(cur, i, false); });
     $('list').innerHTML = html || '<p>В этой папке нет каналов.</p>';
   }
+  selCount();
   var dels = DEL.filter(function (d) { return q ? d.n.toLowerCase().indexOf(q) >= 0 : d.f0 === F[cur].f; });
   $('delh').textContent = dels.length ? 'Удалённые каналы' + (q ? '' : ' этой папки') + ' (' + dels.length + ')' : '';
   $('dels').innerHTML = dels.map(function (d) { return '<div class="row"><div class="name">' + esc(d.n) + '<small>папка: ' + esc(d.f0) + '</small></div><button class="green small" data-k="' + esc(d.k) + '" onclick="restore(this.dataset.k)">Вернуть</button></div>'; }).join('');
@@ -349,6 +351,7 @@ function draw() {
 function row(fi, i, search) {
   var c = F[fi].ch[i], ch = c.n !== c.n0 || c.f0 !== F[fi].f || c.l !== c.l0;
   return '<div class="row' + (ch ? ' changed' : '') + '" draggable="' + (!search) + '" data-i="' + i + '" ondragstart="ds(event)" ondragover="dov(event)" ondragleave="dl(event)" ondrop="dp(event)" ondragend="de(event)">' +
+    '<input type="checkbox" class="selbox" title="Отметить" style="width:30px;height:30px;flex:none;cursor:pointer" data-k="' + esc(c.k) + '"' + (SEL[c.k] ? ' checked' : '') + ' onchange="selTog(this)">' +
     (search ? '' : '<span class="grip" title="Тянуть мышкой">⠿</span>') +
     '<span class="num">' + (i + 1) + '</span>' +
     '<span title="Сменить логотип" style="cursor:pointer" onclick="logoDlg(' + fi + ',' + i + ')">' + (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo" style="display:inline-block;color:#777;font-size:14px;text-align:center;line-height:44px">нет</span>') + '</span>' +
@@ -534,6 +537,30 @@ async function lgSave() {
   $('status').innerHTML = '<span class="ok">Логотип «' + esc(c.n) + '» заменён. Не забудьте нажать «Сохранить и обновить плейлист».</span>';
 }
 function lgReset() { var c = F[LG.fi].ch[LG.i]; c.lc = ''; c.l = c.l0; closeM(); changed(); $('status').innerHTML = '<span class="warn">Прежний логотип вернётся после сохранения.</span>'; }
+// Отметки: отметить несколько каналов (или все в папке) и удалить разом
+function visibleKeys() {
+  var q = $('search').value.trim().toLowerCase(), ks = [];
+  if (q) F.forEach(function (x) { x.ch.forEach(function (c) { if (c.n.toLowerCase().indexOf(q) >= 0) ks.push(c.k); }); });
+  else F[cur].ch.forEach(function (c) { ks.push(c.k); });
+  return ks;
+}
+function selCount() { var n = Object.keys(SEL).length; $('seldel').disabled = !n; $('seldel').textContent = 'Удалить отмеченные' + (n ? ' (' + n + ')' : ''); }
+function selTog(cb) { if (cb.checked) SEL[cb.dataset.k] = 1; else delete SEL[cb.dataset.k]; selCount(); }
+function selAll() { visibleKeys().forEach(function (k) { SEL[k] = 1; }); draw(); }
+function selNone() { SEL = {}; draw(); }
+function delSel() {
+  var n = Object.keys(SEL).length; if (!n) return;
+  if (!confirm('Удалить отмеченные каналы: ' + n + '? Их можно будет вернуть внизу страницы, пока вы не сохранили.')) return;
+  F.forEach(function (x) {
+    x.ch = x.ch.filter(function (c) {
+      if (!SEL[c.k]) return true;
+      DEL.push({ k: c.k, n: c.n0, l: c.l, f0: c.f0, back: c });
+      return false;
+    });
+  });
+  SEL = {}; changed();
+  $('status').innerHTML = '<span class="warn">Удалено каналов: ' + n + '. Чтобы это вступило в силу, нажмите «Сохранить и обновить плейлист».</span>';
+}
 // Перетаскивание мышкой внутри папки
 function ds(e) { dragFrom = +e.currentTarget.dataset.i; e.currentTarget.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (x) { } }
 function dov(e) { e.preventDefault(); e.currentTarget.classList.add('over'); }
