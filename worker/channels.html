@@ -11,7 +11,7 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 #wrap{padding:14px 20px}
 #folders button{background:#2a2a2a;border:2px solid #444;margin:4px 8px 4px 0}
 #folders button.sel{background:#2f6fec;border-color:#8cf}
-#search{font-size:22px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:min(420px,90%);margin:8px 0}
+#search{font-size:22px;padding:10px;border-radius:10px;border:2px solid #8cf;background:#222;color:#fff;width:min(420px,90%);margin:8px 0}
 .row{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;background:#1c1c1c;border:2px solid #2a2a2a;border-radius:12px;padding:8px 10px;margin:6px 0}
 .row:hover{background:#1d3352;border-color:#8cf;box-shadow:0 0 0 2px #8cf inset}.row.drag{opacity:.4}.row.over{border-color:#8cf}.row.changed{border-color:#7a6a20}.row.hit{border-color:#2a8a3e}
 .row.picked,.row.picked:hover{background:#1f4fb8;border-color:#9cf}.row .name{cursor:pointer}
@@ -22,6 +22,7 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 .btns{display:flex;flex-wrap:wrap;justify-content:flex-start}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10}
 #modal .box{background:#1c1c1c;border-radius:16px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto}
+.forow{display:flex;align-items:center;gap:8px;background:#262626;border-radius:10px;padding:6px 10px;margin:6px 0}.forow span{flex:1;font-size:22px}.forow button{margin:0;min-width:52px}
 #modal input{font-size:24px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:90%;margin:10px 0}
 #login{padding:30px}#login input{font-size:24px;padding:12px;border-radius:10px;border:2px solid #555;background:#222;color:#fff}
 h2{font-size:24px;margin:20px 0 6px;color:#aaa}
@@ -52,10 +53,11 @@ body{font-size:18px}
 <button id="undo" class="gray" onclick="undoAll()" disabled>Отменить изменения</button>
 <button onclick="addDlg()">＋ Добавить канал</button>
 <button onclick="plDlg()">＋ Добавить плейлист</button>
+<button onclick="foDlg()">⇅ Порядок папок</button>
 <div id="status"></div></div>
 <div id="wrap">
+<input id="search" type="search" placeholder="🔍 Поиск канала во всех папках" oninput="draw()">
 <div id="folders"></div>
-<input id="search" placeholder="Найти канал во всех папках" oninput="draw()">
 <div id="selbar" style="margin:6px 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div>
 <div id="list"></div>
 <h2 id="delh"></h2><div id="dels"></div>
@@ -125,6 +127,18 @@ function row(fi, i, search) {
     '<button class="red small" onclick="del(' + fi + ',' + i + ')">Удалить</button></div></div>';
 }
 function changed() { setDirty(true); draw(); }
+// Порядок папок: ▲▼ двигают папку, в плеере папки идут в этом порядке
+function foDlg() {
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Порядок папок</h2><p style="font-size:18px;color:#aaa;margin:0 0 8px">▲ — выше, ▼ — ниже. Потом нажмите «Сохранить и обновить плейлист».</p>' +
+    F.map(function (x, k) { return '<div class="forow"><b style="min-width:34px;color:#8cf">' + (k + 1) + '</b><span>' + esc(x.f) + '</span><button class="small" onclick="foMv(' + k + ',-1)"' + (k ? '' : ' disabled') + '>▲</button><button class="small" onclick="foMv(' + k + ',1)"' + (k < F.length - 1 ? '' : ' disabled') + '>▼</button></div>'; }).join('') +
+    '<br><button class="green" onclick="closeM()">Готово</button>';
+  $('modal').style.display = 'flex';
+}
+function foMv(k, d) {
+  var j = k + d; if (j < 0 || j >= F.length) return;
+  var curF = F[cur], x = F.splice(k, 1)[0]; F.splice(j, 0, x); cur = F.indexOf(curF);
+  changed(); var y = $('mbox').scrollTop; foDlg(); $('mbox').scrollTop = y;
+}
 function mv(fi, i, d) { var a = F[fi].ch, j = i + d; if (j < 0 || j >= a.length) return; var x = a.splice(i, 1)[0]; a.splice(j, 0, x); changed(); }
 function toPlace(fi, i) {
   var a = F[fi].ch, v = prompt('«' + a[i].n + '» — на какое место поставить? (1–' + a.length + ')', String(i + 1));
@@ -333,7 +347,7 @@ function dp(e) {
 async function save() {
   if (!dirty) return;
   $('save').disabled = true; $('status').innerHTML = 'Сохраняю…';
-  var order = { folders: {}, deleted: DEL.filter(function (d) { return d.k.indexOf('add|') !== 0; }).map(function (d) { return d.k; }), added: [] };
+  var order = { folder_order: F.map(function (x) { return x.f; }), folders: {}, deleted: DEL.filter(function (d) { return d.k.indexOf('add|') !== 0; }).map(function (d) { return d.k; }), added: [] };
   F.forEach(function (x) { x.ch.forEach(function (c) { if (c.added && c.url) { var a = { id: c.k.slice(4), n: c.n, u: c.url, f: x.f }; if (c.lc) a.l = c.lc; order.added.push(a); } }); });
   F.forEach(function (x) { order.folders[x.f] = x.ch.map(function (c) { var e = { k: c.k, n: c.n }; if (c.lc) e.l = c.lc; return e; }); });
   var j = await api({ act: 'chan_save', order: order });
