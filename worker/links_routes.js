@@ -195,6 +195,18 @@ async function chanApi(q, env) {
     return Response.json({ ok: true, view: viewObj, order, run: await lastRun(env), canSave: !!env.GH_WRITE });
   }
   if (q.act === 'chan_status') return Response.json({ ok: true, run: await lastRun(env) });
+  // Плейлист по ссылке для «Добавить плейлист»: сервер скачивает текст (у браузера страницы чужие сайты закрыты)
+  if (q.act === 'chan_fetch') {
+    const url = String(q.url || '').trim();
+    if (!/^https?:\/\/\S+$/.test(url)) return Response.json({ error: 'Ссылка должна начинаться с http:// или https://' });
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36' }, redirect: 'follow' });
+      if (!r.ok) return Response.json({ error: 'Сервер плейлиста ответил кодом ' + r.status });
+      const text = await r.text();
+      if (text.length > 15000000) return Response.json({ error: 'Плейлист слишком большой' });
+      return Response.json({ ok: true, text });
+    } catch (e) { return Response.json({ error: 'Не удалось скачать плейлист: ' + String(e).slice(0, 80) }); }
+  }
   // Свой логотип: картинка (уже уменьшенная страницей) кладётся в tv-lists/logos/m/ и сразу доступна плейлисту
   if (q.act === 'chan_logo') {
     if (!env.GH_WRITE) return Response.json({ error: 'Нет ключа для записи (GH_WRITE)' });
@@ -217,10 +229,10 @@ async function chanApi(q, env) {
       clean.folders[String(f).slice(0, 80)] = lst.filter(e => e && typeof e.k === 'string').map(e => { const o = { k: e.k.slice(0, 300), n: String(e.n || '').replace(/[\r\n"]/g, ' ').trim().slice(0, 120) }; if (typeof e.l === 'string' && /^https:\/\/[^\s"]+$/.test(e.l)) o.l = e.l.slice(0, 400); return o; });
       n += lst.length;
     }
-    if (n > 5000) return Response.json({ error: 'Слишком много каналов' });
+    if (n > 12000) return Response.json({ error: 'Слишком много каналов' });
     // Каналы, добавленные Марком на странице
-    clean.added = (Array.isArray(ord.added) ? ord.added : []).slice(0, 1000).filter(x => x && /^[a-z0-9]{1,24}$/.test(String(x.id || '')) &&
-      /^https?:\/\/[^\s"]+$/.test(String(x.u || '')) && String(x.n || '').trim() && String(x.f || '').trim()).map(x => {
+    clean.added = (Array.isArray(ord.added) ? ord.added : []).slice(0, 6000).filter(x => x && /^[a-z0-9]{1,24}$/.test(String(x.id || '')) &&
+      /^https?:\/\/[^\s|"]+(\|[^\r\n"]*)?$/.test(String(x.u || '')) && String(x.n || '').trim() && String(x.f || '').trim()).map(x => {
       const o = { id: String(x.id), n: String(x.n).replace(/[\r\n"]/g, ' ').trim().slice(0, 120), u: String(x.u).slice(0, 1000), f: String(x.f).replace(/[\r\n"]/g, ' ').trim().slice(0, 80) };
       if (typeof x.l === 'string' && /^https:\/\/[^\s"]+$/.test(x.l)) o.l = x.l.slice(0, 400);
       return o;
@@ -280,6 +292,7 @@ h2{font-size:24px;margin:20px 0 6px;color:#aaa}
 <button id="save" class="green" onclick="save()" disabled>Сохранить и обновить плейлист</button>
 <button id="undo" class="gray" onclick="undoAll()" disabled>Отменить изменения</button>
 <button onclick="addDlg()">＋ Добавить канал</button>
+<button onclick="plDlg()">＋ Добавить плейлист</button>
 <div id="status"></div></div>
 <div id="wrap">
 <div id="folders"></div>
@@ -398,7 +411,7 @@ function addDlg() {
 async function addSave() {
   var n = $('adname').value.replace(/[\r\n"]/g, ' ').trim(), u = $('adurl').value.trim(), k = +$('adfold').value, l = $('lgurl').value.trim();
   if (!n) { $('lgmsg').innerHTML = '<span class="err">Впишите название канала.</span>'; return; }
-  if (!/^https?:\/\/\S+$/.test(u)) { $('lgmsg').innerHTML = '<span class="err">Ссылка должна начинаться с http:// или https://</span>'; return; }
+  if (!/^https?:\/\/[^\s|]+(\|[^\r\n]*)?$/.test(u)) { $('lgmsg').innerHTML = '<span class="err">Ссылка должна начинаться с http:// или https://</span>'; return; }
   if (LG.data) {
     $('lgok').disabled = true; $('lgmsg').innerHTML = 'Загружаю логотип…';
     var j = await api({ act: 'chan_logo', type: LG.data.type, data: LG.data.data });
@@ -410,6 +423,72 @@ async function addSave() {
   F[k].ch.push({ k: 'add|' + id, n: n, n0: n, l: l, l0: '', lc: l, f0: F[k].f, url: u, added: true });
   closeM(); cur = k; $('search').value = ''; changed(); window.scrollTo(0, document.body.scrollHeight);
   $('status').innerHTML = '<span class="ok">«' + esc(n) + '» добавлен в конец папки «' + esc(F[k].f) + '». Нажмите «Сохранить и обновить плейлист».</span>';
+}
+// «Добавить плейлист»: все каналы из чужого плейлиста (ссылка или файл) — в одну папку, дальше Марк раскладывает сам
+var PL = null;
+function plDlg() {
+  PL = null;
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Добавить плейлист</h2>' +
+    'Ссылка на плейлист:<br><input id="plurl" placeholder="http://… или https://…"> <button class="small" onclick="plFetch()">Загрузить</button>' +
+    '<br>или файл с компьютера: <input type="file" id="plfile" accept=".m3u,.m3u8,.txt" style="display:none" onchange="plFile(this)"><button class="small" onclick="$(\'plfile\').click()">Выбрать файл</button>' +
+    '<div id="plmsg" style="margin:10px 0"></div>' +
+    '<div id="plfold" style="display:none">Куда положить каналы:<br><select id="plsel" onchange="$(\'plnew\').style.display=this.value===\'new\'?\'\':\'none\'" style="font-size:22px;padding:8px;border-radius:10px;background:#222;color:#fff;border:2px solid #555;margin:10px 0">' +
+    '<option value="new">Новая папка…</option>' + F.map(function (x, k) { return '<option value="' + k + '">' + esc(x.f) + '</option>'; }).join('') + '</select>' +
+    '<input id="plnew" placeholder="Название новой папки, например «Проверка»"><br>' +
+    '<button class="green" id="plok" onclick="plAdd()">Добавить</button></div> <button class="gray" onclick="closeM()">Отмена</button>';
+  $('modal').style.display = 'flex';
+}
+function plParse(text) {
+  var lines = String(text || '').split(/\r?\n/), out = [], cur = null, opt = {};
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i].trim();
+    if (!l) continue;
+    if (l.indexOf('#EXTINF') === 0) {
+      var q = l.lastIndexOf('"'), c = l.indexOf(',', q >= 0 ? q : 0);
+      var m = /tvg-logo="([^"]*)"/.exec(l), g = /group-title="([^"]*)"/.exec(l);
+      cur = { n: c >= 0 ? l.slice(c + 1).replace(/"/g, '').trim() : '', l: m ? m[1] : '', g: g ? g[1] : '' }; opt = {};
+    } else if (l.indexOf('#EXTVLCOPT:') === 0) {
+      var o = l.slice(11), e = o.indexOf('=');
+      if (e > 0) { var k = o.slice(0, e).trim().toLowerCase(), v = o.slice(e + 1).trim(); if (k === 'http-referrer' || k === 'http-referer') opt.Referer = v; if (k === 'http-user-agent') opt['User-Agent'] = v; }
+    } else if (l.charAt(0) !== '#' && cur) {
+      var u = l, extra = Object.keys(opt).map(function (k) { return k + '=' + opt[k]; }).join('&');
+      if (extra && u.indexOf('|') < 0) u += '|' + extra;
+      if (/^https?:\/\/[^\s|]+(\|[^\r\n]*)?$/.test(u) && cur.n) out.push({ n: cur.n, u: u, l: /^https:\/\//.test(cur.l) ? cur.l : '', g: cur.g });
+      cur = null;
+    }
+  }
+  return out;
+}
+function plShow(list) {
+  PL = list;
+  if (!list.length) { $('plmsg').innerHTML = '<span class="err">В этом плейлисте не найдено ни одного канала.</span>'; $('plfold').style.display = 'none'; return; }
+  var groups = {}; list.forEach(function (x) { if (x.g) groups[x.g] = 1; });
+  $('plmsg').innerHTML = '<span class="ok">Найдено каналов: ' + list.length + (Object.keys(groups).length ? ' (папок в плейлисте: ' + Object.keys(groups).length + ')' : '') + '.</span>';
+  $('plfold').style.display = '';
+}
+async function plFetch() {
+  var u = $('plurl').value.trim(); $('plmsg').innerHTML = 'Загружаю…';
+  var j = await api({ act: 'chan_fetch', url: u });
+  if (j.error) { $('plmsg').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
+  plShow(plParse(j.text));
+}
+function plFile(inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var rd = new FileReader(); rd.onload = function () { plShow(plParse(rd.result)); }; rd.readAsText(f);
+}
+function plAdd() {
+  if (!PL || !PL.length) return;
+  var k = $('plsel').value, fi;
+  if (k === 'new') {
+    var name = $('plnew').value.replace(/[\r\n"]/g, ' ').trim();
+    if (!name) { $('plmsg').innerHTML = '<span class="err">Впишите название новой папки.</span>'; return; }
+    fi = F.findIndex(function (x) { return x.f === name; });
+    if (fi < 0) { F.push({ f: name, ch: [] }); fi = F.length - 1; }
+  } else fi = +k;
+  var base = Date.now().toString(36);
+  PL.forEach(function (x, i) { F[fi].ch.push({ k: 'add|' + base + i.toString(36), n: x.n, n0: x.n, l: x.l, l0: '', lc: x.l, f0: F[fi].f, url: x.u, added: true }); });
+  var n = PL.length; closeM(); cur = fi; $('search').value = ''; changed(); window.scrollTo(0, 0);
+  $('status').innerHTML = '<span class="ok">Добавлено каналов: ' + n + ' в папку «' + esc(F[fi].f) + '». Разложите их по папкам и нажмите «Сохранить и обновить плейлист».</span>';
 }
 // Свой логотип: картинка с компьютера (уменьшается до 600 точек, чтобы была чёткой и не тяжёлой) или адрес картинки
 var LG = null;
