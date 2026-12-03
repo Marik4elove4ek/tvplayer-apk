@@ -30,6 +30,7 @@ h2{font-size:24px;margin:20px 0 6px;color:#aaa}
 <div id="top"><a href="/admin">← Меню</a> &nbsp; <h1>Список каналов</h1>
 <button id="save" class="green" onclick="save()" disabled>Сохранить и обновить плейлист</button>
 <button id="undo" class="gray" onclick="undoAll()" disabled>Отменить изменения</button>
+<button onclick="addDlg()">＋ Добавить канал</button>
 <div id="status"></div></div>
 <div id="wrap">
 <div id="folders"></div>
@@ -40,7 +41,7 @@ h2{font-size:24px;margin:20px 0 6px;color:#aaa}
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script>
 var P = localStorage.getItem('lupoPass') || '';
-var VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false;
+var ADD0 = {}, VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false;
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function logoUrl(l) { return (l || '').replace('https://raw.githubusercontent.com/Marik4elove4ek/tv-lists/main/', '/f/'); }
@@ -60,6 +61,8 @@ async function load() {
   var keep = F[cur] ? F[cur].f : null;
   var CL = {}; if (ORDER && ORDER.folders) Object.keys(ORDER.folders).forEach(function (f) { ORDER.folders[f].forEach(function (e) { if (e.l) CL[e.k] = e.l; }); });
   F = VIEW.folders.map(function (x) { return { f: x.f, ch: x.ch.map(function (c) { return { k: c.k, n: c.n, l: c.l, l0: c.l, lc: CL[c.k] || '', n0: c.n, f0: x.f }; }) }; });
+  ADD0 = {}; ((ORDER && ORDER.added) || []).forEach(function (a) { ADD0[a.id] = a; });
+  F.forEach(function (x) { x.ch.forEach(function (c) { if (c.k.indexOf('add|') === 0) { var a = ADD0[c.k.slice(4)]; c.added = true; if (a) { c.url = a.u; c.lc = a.l || c.lc; } } }); });
   DEL = ((ORDER && ORDER.deleted) || []).map(function (k) { var p = k.split('|'); return { k: k, n: p[1] || k, l: '', f0: p[0] }; });
   cur = Math.max(0, F.findIndex(function (x) { return x.f === keep; }));
   setDirty(false); showRun(j.run); draw();
@@ -87,7 +90,7 @@ function row(fi, i, search) {
     (search ? '' : '<span class="grip" title="Тянуть мышкой">⠿</span>') +
     '<span class="num">' + (i + 1) + '</span>' +
     '<span title="Сменить логотип" style="cursor:pointer" onclick="logoDlg(' + fi + ',' + i + ')">' + (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo" style="display:inline-block;color:#777;font-size:14px;text-align:center;line-height:44px">нет</span>') + '</span>' +
-    '<div class="name">' + esc(c.n) + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
+    '<div class="name">' + esc(c.n) + (c.added ? '<small>добавлен вами</small>' : '') + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
     '<div class="btns">' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',-1)" title="Выше">▲</button>' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',1)" title="Ниже">▼</button>' +
@@ -126,6 +129,38 @@ function restore(k) {
   var j = DEL.findIndex(function (d) { return d.k === k; }); if (j < 0) return; var d = DEL.splice(j, 1)[0];
   var fi = Math.max(0, F.findIndex(function (x) { return x.f === d.f0; }));
   F[fi].ch.push(d.back || { k: d.k, n: d.n, l: d.l, n0: d.n, f0: d.f0 }); changed();
+}
+// «Добавить канал»: название, ссылка, папка, логотип (необязательно). Канал встаёт в конец выбранной папки.
+function addDlg() {
+  LG = { add: true, data: null };
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Новый канал</h2>' +
+    'Название канала:<br><input id="adname" placeholder="Например, HOT Drama">' +
+    '<br>Ссылка на канал:<br><input id="adurl" placeholder="http://… или https://…">' +
+    '<br>Папка:<br><select id="adfold" style="font-size:22px;padding:8px;border-radius:10px;background:#222;color:#fff;border:2px solid #555;margin:10px 0">' +
+    F.map(function (x, k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(x.f) + '</option>'; }).join('') + '</select>' +
+    '<br>Логотип (можно не ставить):<br><img id="lgprev" style="max-height:80px;max-width:200px;background:#000;border-radius:8px;margin:6px 0"> ' +
+    '<input type="file" id="lgfile" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="lgPick(this)">' +
+    '<button class="small" onclick="$(\'lgfile\').click()">Выбрать картинку</button>' +
+    '<input id="lgurl" placeholder="или адрес картинки https://…" oninput="$(\'lgprev\').src=this.value">' +
+    '<div id="lgmsg" style="margin:8px 0"></div>' +
+    '<button class="green" id="lgok" onclick="addSave()">Добавить</button> <button class="gray" onclick="closeM()">Отмена</button>';
+  $('modal').style.display = 'flex';
+}
+async function addSave() {
+  var n = $('adname').value.replace(/[\r\n"]/g, ' ').trim(), u = $('adurl').value.trim(), k = +$('adfold').value, l = $('lgurl').value.trim();
+  if (!n) { $('lgmsg').innerHTML = '<span class="err">Впишите название канала.</span>'; return; }
+  if (!/^https?:\/\/\S+$/.test(u)) { $('lgmsg').innerHTML = '<span class="err">Ссылка должна начинаться с http:// или https://</span>'; return; }
+  if (LG.data) {
+    $('lgok').disabled = true; $('lgmsg').innerHTML = 'Загружаю логотип…';
+    var j = await api({ act: 'chan_logo', type: LG.data.type, data: LG.data.data });
+    $('lgok').disabled = false;
+    if (j.error) { $('lgmsg').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
+    l = j.url;
+  } else if (l && !/^https:\/\//.test(l)) l = '';
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  F[k].ch.push({ k: 'add|' + id, n: n, n0: n, l: l, l0: '', lc: l, f0: F[k].f, url: u, added: true });
+  closeM(); cur = k; $('search').value = ''; changed(); window.scrollTo(0, document.body.scrollHeight);
+  $('status').innerHTML = '<span class="ok">«' + esc(n) + '» добавлен в конец папки «' + esc(F[k].f) + '». Нажмите «Сохранить и обновить плейлист».</span>';
 }
 // Свой логотип: картинка с компьютера (уменьшается до 600 точек, чтобы была чёткой и не тяжёлой) или адрес картинки
 var LG = null;
@@ -183,7 +218,8 @@ function dp(e) {
 async function save() {
   if (!dirty) return;
   $('save').disabled = true; $('status').innerHTML = 'Сохраняю…';
-  var order = { folders: {}, deleted: DEL.map(function (d) { return d.k; }) };
+  var order = { folders: {}, deleted: DEL.filter(function (d) { return d.k.indexOf('add|') !== 0; }).map(function (d) { return d.k; }), added: [] };
+  F.forEach(function (x) { x.ch.forEach(function (c) { if (c.added && c.url) { var a = { id: c.k.slice(4), n: c.n, u: c.url, f: x.f }; if (c.lc) a.l = c.lc; order.added.push(a); } }); });
   F.forEach(function (x) { order.folders[x.f] = x.ch.map(function (c) { var e = { k: c.k, n: c.n }; if (c.lc) e.l = c.lc; return e; }); });
   var j = await api({ act: 'chan_save', order: order });
   if (j.error) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; $('save').disabled = false; return; }
