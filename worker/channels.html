@@ -12,13 +12,13 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 #folders button{background:#2a2a2a;border:2px solid #444;margin:4px 8px 4px 0}
 #folders button.sel{background:#2f6fec;border-color:#8cf}
 #search{font-size:22px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:min(420px,90%);margin:8px 0}
-.row{display:flex;align-items:center;gap:12px;background:#1c1c1c;border:2px solid #2a2a2a;border-radius:12px;padding:8px 10px;margin:6px 0}
-.row.drag{opacity:.4}.row.over{border-color:#8cf}.row.changed{border-color:#7a6a20}.row.hit{border-color:#2a8a3e}
+.row{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;background:#1c1c1c;border:2px solid #2a2a2a;border-radius:12px;padding:8px 10px;margin:6px 0}
+.row:hover{background:#1d3352;border-color:#8cf;box-shadow:0 0 0 2px #8cf inset}.row.drag{opacity:.4}.row.over{border-color:#8cf}.row.changed{border-color:#7a6a20}.row.hit{border-color:#2a8a3e}
 .num{min-width:52px;text-align:right;font-size:26px;font-weight:bold;color:#8cf}
 .logo{width:72px;height:44px;object-fit:contain;background:#000;border-radius:6px;flex:none}
-.name{flex:1;font-size:24px;word-break:break-word}.name small{display:block;color:#aaa;font-size:17px}
+.name{flex:0 0 380px;max-width:380px;font-size:24px;word-break:break-word}.name small{display:block;color:#aaa;font-size:17px}
 .grip{cursor:grab;font-size:30px;color:#777;padding:0 6px;user-select:none}
-.btns{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.btns{display:flex;flex-wrap:wrap;justify-content:flex-start}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10}
 #modal .box{background:#1c1c1c;border-radius:16px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto}
 #modal input{font-size:24px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:90%;margin:10px 0}
