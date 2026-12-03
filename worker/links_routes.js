@@ -275,6 +275,7 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 #search{font-size:22px;padding:10px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:min(420px,90%);margin:8px 0}
 .row{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;background:#1c1c1c;border:2px solid #2a2a2a;border-radius:12px;padding:8px 10px;margin:6px 0}
 .row:hover{background:#1d3352;border-color:#8cf;box-shadow:0 0 0 2px #8cf inset}.row.drag{opacity:.4}.row.over{border-color:#8cf}.row.changed{border-color:#7a6a20}.row.hit{border-color:#2a8a3e}
+.row.picked,.row.picked:hover{background:#1f4fb8;border-color:#9cf}.row .name{cursor:pointer}
 .num{min-width:52px;text-align:right;font-size:26px;font-weight:bold;color:#8cf}
 .logo{width:72px;height:44px;object-fit:contain;background:#000;border-radius:6px;flex:none}
 .name{flex:0 0 380px;max-width:380px;font-size:24px;word-break:break-word}.name small{display:block;color:#aaa;font-size:17px}
@@ -369,12 +370,12 @@ function draw() {
 }
 function row(fi, i, search) {
   var c = F[fi].ch[i], ch = c.n !== c.n0 || c.f0 !== F[fi].f || c.l !== c.l0;
-  return '<div class="row' + (ch ? ' changed' : '') + '" draggable="' + (!search) + '" data-i="' + i + '" ondragstart="ds(event)" ondragover="dov(event)" ondragleave="dl(event)" ondrop="dp(event)" ondragend="de(event)">' +
+  return '<div class="row' + (ch ? ' changed' : '') + (SEL[c.k] ? ' picked' : '') + '" draggable="' + (!search) + '" data-i="' + i + '" ondragstart="ds(event)" ondragover="dov(event)" ondragleave="dl(event)" ondrop="dp(event)" ondragend="de(event)">' +
     '<input type="checkbox" class="selbox" title="Отметить" style="width:30px;height:30px;flex:none;cursor:pointer" data-k="' + esc(c.k) + '"' + (SEL[c.k] ? ' checked' : '') + ' onchange="selTog(this)">' +
     (search ? '' : '<span class="grip" title="Тянуть мышкой">⠿</span>') +
     '<span class="num">' + (i + 1) + '</span>' +
     '<span title="Сменить логотип" style="cursor:pointer" onclick="logoDlg(' + fi + ',' + i + ')">' + (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo" style="display:inline-block;color:#777;font-size:14px;text-align:center;line-height:44px">нет</span>') + '</span>' +
-    '<div class="name">' + esc(c.n) + (c.added ? '<small>добавлен вами</small>' : '') + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
+    '<div class="name" onclick="nameTog(this)">' + esc(c.n) + (c.added ? '<small>добавлен вами</small>' : '') + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
     '<div class="btns">' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',-1)" title="Выше">▲</button>' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',1)" title="Ниже">▼</button>' +
@@ -564,7 +565,8 @@ function visibleKeys() {
   return ks;
 }
 function selCount() { var n = Object.keys(SEL).length; $('seldel').disabled = !n; $('seldel').textContent = 'Удалить отмеченные' + (n ? ' (' + n + ')' : ''); }
-function selTog(cb) { if (cb.checked) SEL[cb.dataset.k] = 1; else delete SEL[cb.dataset.k]; selCount(); }
+function selTog(cb) { if (cb.checked) SEL[cb.dataset.k] = 1; else delete SEL[cb.dataset.k]; cb.parentNode.classList.toggle('picked', cb.checked); selCount(); }
+function nameTog(el) { var cb = el.parentNode.querySelector('.selbox'); if (!cb) return; cb.checked = !cb.checked; selTog(cb); }
 function selAll() { visibleKeys().forEach(function (k) { SEL[k] = 1; }); draw(); }
 function selNone() { SEL = {}; draw(); }
 function delSel() {
@@ -618,6 +620,5 @@ function showRun(r) {
   else $('status').innerHTML = r ? 'Плейлист последний раз обновлён: ' + new Date(r.updated).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 }
 if (P) load(); else $('login').style.display = '';
-</script></body></html>
-`;
+</script></body></html>`;
 // ===== конец именных ссылок =====
