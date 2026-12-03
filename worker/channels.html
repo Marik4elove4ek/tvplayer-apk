@@ -54,6 +54,7 @@ body{font-size:18px}
 <button onclick="addDlg()">＋ Добавить канал</button>
 <button onclick="plDlg()">＋ Добавить плейлист</button>
 <button onclick="foDlg()">⇅ Порядок папок</button>
+<button onclick="newFolder()">＋ Создать папку</button>
 <div id="status"></div></div>
 <div id="wrap">
 <input id="search" type="search" placeholder="🔍 Поиск канала во всех папках" oninput="draw()">
@@ -127,6 +128,15 @@ function row(fi, i, search) {
     '<button class="red small" onclick="del(' + fi + ',' + i + ')">Удалить</button></div></div>';
 }
 function changed() { setDirty(true); draw(); }
+// Новая папка: ставится перед «♥18+» (если она последняя), иначе в конец
+function newFolder() {
+  var n = prompt('Название новой папки:', ''); if (n === null) return;
+  n = n.replace(/["\r\n|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); if (!n) return;
+  if (F.some(function (x) { return x.f.toLowerCase() === n.toLowerCase(); })) { alert('Папка «' + n + '» уже есть.'); return; }
+  var at = F.length && F[F.length - 1].f === '♥18+' ? F.length - 1 : F.length;
+  F.splice(at, 0, { f: n, ch: [] }); cur = at; $('search').value = ''; changed();
+  $('status').innerHTML = '<span class="ok">Папка «' + esc(n) + '» создана. Перенесите в неё каналы кнопкой «В папку» и нажмите «Сохранить». Пустая папка в плеере не видна.</span>';
+}
 // Порядок папок: ▲▼ двигают папку, в плеере папки идут в этом порядке
 function foDlg() {
   $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Порядок папок</h2><p style="font-size:18px;color:#aaa;margin:0 0 8px">▲ — выше, ▼ — ниже. Потом нажмите «Сохранить и обновить плейлист».</p>' +
