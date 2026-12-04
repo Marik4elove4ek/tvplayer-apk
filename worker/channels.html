@@ -55,6 +55,7 @@ body{font-size:18px}
 <button onclick="plDlg()">＋ Добавить плейлист</button>
 <button onclick="foDlg()">⇅ Порядок папок</button>
 <button onclick="newFolder()">＋ Создать папку</button>
+<button class="gray" onclick="delFolder()">Удалить пустую папку</button>
 <div id="status"></div>
 <div id="selbar" style="margin:8px 0 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="small" id="selmv" onclick="mvSel()" disabled>Перенести отмеченные в папку</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div></div>
 <div id="wrap">
@@ -137,6 +138,14 @@ function newFolder() {
   var at = F.length && F[F.length - 1].f === '♥18+' ? F.length - 1 : F.length;
   F.splice(at, 0, { f: n, ch: [] }); cur = at; $('search').value = ''; changed();
   $('status').innerHTML = '<span class="ok">Папка «' + esc(n) + '» создана. Перенесите в неё каналы кнопкой «В папку» и нажмите «Сохранить». Пустая папка в плеере не видна.</span>';
+}
+// Удалить пустую папку (открытую сейчас): только если в ней нет каналов; сохраняется кнопкой «Сохранить»
+function delFolder() {
+  var x = F[cur]; if (!x) return;
+  if (x.ch.length) { alert('В папке «' + x.f + '» ещё есть каналы (' + x.ch.length + '). Удалять можно только пустую папку.'); return; }
+  if (!confirm('Удалить пустую папку «' + x.f + '»?')) return;
+  F.splice(cur, 1); cur = Math.max(0, Math.min(cur, F.length - 1)); $('search').value = ''; changed();
+  $('status').innerHTML = '<span class="ok">Папка «' + esc(x.f) + '» убрана. Нажмите «Сохранить и обновить плейлист».</span>';
 }
 // Порядок папок: ▲▼ двигают папку, в плеере папки идут в этом порядке
 function foDlg() {
