@@ -17,7 +17,7 @@ button.gray{background:#4a4a4a}button.red{background:#b33}button.green{backgroun
 .row.picked,.row.picked:hover{background:#1f4fb8;border-color:#9cf}.row .name{cursor:pointer}
 .num{min-width:52px;text-align:right;font-size:26px;font-weight:bold;color:#8cf}
 .logo{width:72px;height:44px;object-fit:contain;background:#000;border-radius:6px;flex:none}
-.name{flex:0 0 380px;max-width:380px;font-size:24px;word-break:break-word}.name small{display:block;color:#aaa;font-size:17px}
+.nt{user-select:text;-webkit-user-select:text;cursor:text}.cp{background:none;border:1px solid #555;color:#9cf;border-radius:6px;font-size:18px;padding:0 6px;margin-left:8px;cursor:pointer;vertical-align:middle;line-height:26px}.name{flex:0 0 380px;max-width:380px;font-size:24px;word-break:break-word}.name small{display:block;color:#aaa;font-size:17px}
 .grip{cursor:grab;font-size:30px;color:#777;padding:0 6px;user-select:none}
 .btns{display:flex;flex-wrap:wrap;justify-content:flex-start}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10}
@@ -119,21 +119,27 @@ function row(fi, i, search) {
     (search ? '' : '<span class="grip" title="Тянуть мышкой">⠿</span>') +
     '<span class="num">' + (i + 1) + '</span>' +
     '<span title="Сменить логотип" style="cursor:pointer" onclick="logoDlg(' + fi + ',' + i + ')">' + (c.l ? '<img class="logo" loading="lazy" src="' + esc(logoUrl(c.l)) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="logo" style="display:inline-block;color:#777;font-size:14px;text-align:center;line-height:44px">нет</span>') + '</span>' +
-    '<div class="name" onclick="nameTog(this)">' + esc(c.n) + (c.added ? '<small>добавлен вами</small>' : '') + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
+    '<div class="name" onclick="nameTog(this)"><span class="nt" onmousedown="ntDown(this)">' + esc(c.n) + '</span><button class="cp" title="Скопировать название" onclick="event.stopPropagation();copyName(this,' + fi + ',' + i + ')">⧉</button>' + (c.added ? '<small>добавлен вами</small>' : '') + (c.n !== c.n0 ? '<small>было: ' + esc(c.n0) + '</small>' : '') + (search || c.f0 !== F[fi].f ? '<small>папка: ' + esc(F[fi].f) + (c.f0 !== F[fi].f ? ' (была: ' + esc(c.f0) + ')' : '') + '</small>' : '') + '</div>' +
     '<div class="btns">' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',-1)" title="Выше">▲</button>' +
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',1)" title="Ниже">▼</button>' +
     '<button class="small" onclick="toPlace(' + fi + ',' + i + ')">На место №</button>' +
     '<button class="small" onclick="toFolder(' + fi + ',' + i + ')">В папку</button>' +
-    '<button class="gray small" onclick="copyName(this,' + fi + ',' + i + ')">Копировать название</button>' +
     '<button class="small" onclick="ren(' + fi + ',' + i + ')">Переименовать</button>' +
     '<button class="small" onclick="logoDlg(' + fi + ',' + i + ')">Логотип</button>' +
     '<button class="red small" onclick="del(' + fi + ',' + i + ')">Удалить</button></div></div>';
 }
 function changed() { setDirty(true); draw(); }
 // Скопировать название канала (строку нельзя выделить мышкой: её можно тянуть)
+// Название можно и выделить мышкой (или пальцем, удерживая): на время выделения строку нельзя тянуть
+function ntDown(el) {
+  var r = el.closest('.row'); if (!r || r.getAttribute('draggable') !== 'true') return;
+  r.setAttribute('draggable', 'false');
+  var back = function () { document.removeEventListener('mouseup', back); setTimeout(function () { r.setAttribute('draggable', 'true'); }, 0); };
+  document.addEventListener('mouseup', back);
+}
 function copyName(b, fi, i) {
-  var n = F[fi].ch[i].n, done = function () { var t = b.textContent; b.textContent = 'Скопировано'; setTimeout(function () { b.textContent = t; }, 1500); };
+  var n = F[fi].ch[i].n, done = function () { var t = b.textContent; b.textContent = '✓'; setTimeout(function () { b.textContent = t; }, 1500); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done, function () { prompt('Скопируйте название:', n); });
   else prompt('Скопируйте название:', n);
 }
@@ -372,7 +378,7 @@ function doMvSel(k) {
   $('status').innerHTML = '<span class="ok">Перенесено в «' + esc(to.f) + '»: ' + moved.length + ' (в конец папки). Не забудьте нажать «Сохранить».</span>';
 }
 function selTog(cb) { if (cb.checked) SEL[cb.dataset.k] = 1; else delete SEL[cb.dataset.k]; cb.parentNode.classList.toggle('picked', cb.checked); selCount(); }
-function nameTog(el) { var cb = el.parentNode.querySelector('.selbox'); if (!cb) return; cb.checked = !cb.checked; selTog(cb); }
+function nameTog(el) { var sl = window.getSelection && String(window.getSelection()); if (sl) return; var cb = el.parentNode.querySelector('.selbox'); if (!cb) return; cb.checked = !cb.checked; selTog(cb); }
 function selAll() { visibleKeys().forEach(function (k) { SEL[k] = 1; }); draw(); }
 function selNone() { SEL = {}; draw(); }
 function delSel() {
