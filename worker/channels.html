@@ -182,6 +182,11 @@ function doFolder(fi, i, k) {
   $('status').innerHTML = '<span class="ok">«' + esc(x.n) + '» перенесён в «' + esc(F[k].f) + '» — в конец папки (место ' + F[k].ch.length + ').</span>';
 }
 function closeM() { $('modal').style.display = 'none'; }
+// Нажатие мышкой мимо окна (на тёмный фон) или Esc закрывает окно (Марк, 4.12)
+var mDown = null;
+$('modal').addEventListener('mousedown', function (e) { mDown = e.target; });
+$('modal').addEventListener('click', function (e) { if (e.target === $('modal') && mDown === $('modal')) closeM(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modal').style.display === 'flex') closeM(); });
 function ren(fi, i) {
   var c = F[fi].ch[i], v = prompt('Новое название канала:', c.n);
   if (v === null) return; v = v.replace(/[\r\n"]/g, ' ').trim(); if (!v) return; c.n = v; changed();

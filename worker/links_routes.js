@@ -384,7 +384,7 @@ j.sources.forEach(x=>{bl[x.id]=block(x.id,x.name,x.on,x.groups,x.hide);});
 h+='<div id="pkl">'+j.order.map(i=>bl[i]).join('')+'</div>';
 h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Добавить плейлист этому клиенту</b><br>Название: <input id="an" placeholder="Например, Антифриз" style="width:min(240px,90%)"> Приставка к папкам: <input id="ap" placeholder="Антифриз · " style="width:min(180px,90%)"><br>Ссылка: <input id="au" placeholder="https://…" style="width:min(520px,95%)"> <button id="aa">Добавить</button><div id="am"></div></div>';
 h+='<br><button id="hs">Сохранить</button> <button class="gray" id="hc">Отмена</button></div>';box.innerHTML=h;document.body.appendChild(box);
-document.getElementById('hc').onclick=()=>box.remove();
+document.getElementById('hc').onclick=()=>box.remove();let bd=null;box.onmousedown=e=>{bd=e.target;};box.onclick=e=>{if(e.target===box&&bd===box)box.remove();};
 window.mv=function(btn,d){const p=btn.closest('.pk'),l=p.parentNode;if(d<0&&p.previousElementSibling)l.insertBefore(p,p.previousElementSibling);if(d>0&&p.nextElementSibling)l.insertBefore(p.nextElementSibling,p);};
 document.getElementById('aa').onclick=async()=>{const m=document.getElementById('am');m.innerHTML='Загружаю…';const r=await api({act:'pk_addsrc',slug:b.dataset.s,name:document.getElementById('an').value,pre:document.getElementById('ap').value,url:document.getElementById('au').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}box.remove();setHide(b);};
 document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{},ord:[]};
