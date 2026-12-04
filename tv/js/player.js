@@ -3,7 +3,6 @@
 // Остальные (LG, браузер): <video> + hls.js для HLS, mpegts.js для потоков .ts.
 const Player = (() => {
   const video = document.getElementById('video');
-  const avBox = document.getElementById('av');
   const subBox = document.getElementById('subs');
   const av = (() => { try { return window.webapis && webapis.avplay ? webapis.avplay : null; } catch (e) { return null; } })();
   // LG (webOS): телевизор сам играет эфир HLS и потоки .ts прямо в <video> — это его «родной» плеер (легче для

@@ -408,7 +408,8 @@ const DvbSub = (() => {
     $('f-pass').dataset.next = 'f-epg';
     $('f-epg').dataset.next = 'btn-check';
   }
-  document.querySelectorAll('#scr-add .tab').forEach(b => { b.onclick = () => setType(b.dataset.type); });
+  // Выбрали вид плейлиста — курсор идёт на строку «Имя» (Марк, 4.12)
+  document.querySelectorAll('#scr-add .tab[data-type]').forEach(b => { b.onclick = () => { setType(b.dataset.type); Nav.focus($('f-name').closest('.fbox')); }; });
 
   // Личная ссылка клиента (lupoplayer.com/p/…) на экране не показывается, чтобы её не скопировали (Марк, 4.12)
   const HIDDEN_URL = '••••••••••';
@@ -426,8 +427,8 @@ const DvbSub = (() => {
     setType(editing ? editing.type : 'm3u');
     epgHint();
     Nav.setScope($('scr-add'), openPlaylists);
-    // Курсор сразу на строке «Имя»; клавиатура сама не поднимается — только по OK на строке
-    Nav.focus($('f-name').closest('.fbox'));
+    // Курсор на выбранном виде плейлиста (M3U / Xtream), не на строке ввода; к строкам — после выбора (Марк, 4.12)
+    Nav.focus(document.querySelector('#scr-add .tab.on'));
   }
   // Поле «Программа передач» пустое — серым виден адрес программы, который провайдер вписал в сам плейлист.
   // Поле остаётся пустым, и программа берётся из плейлиста. Сменили адрес плейлиста или сервер — подсказка обычная
@@ -619,7 +620,24 @@ const DvbSub = (() => {
   };
 
   // ---------- Окно выбора справа (языки, дорожки, значения настроек): OK — выбрать, «Назад» — закрыть ----------
-  function pick(title, items, onPick, back) {
+  // Плавное закрытие окна (Марк, 4.12): на месте окна на миг остаётся его копия и тает/уезжает,
+  // а само окно закрывается сразу — поэтому всё остальное работает как раньше, без задержек
+  function ghostOut(id) {
+    const el = $(id);
+    if (!el || el.classList.contains('hidden')) return;
+    const g = el.cloneNode(true);
+    g.removeAttribute('id');
+    g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    g.querySelectorAll('[tabindex]').forEach(x => x.removeAttribute('tabindex'));
+    g.classList.add('ghost');
+    g.style.pointerEvents = 'none';
+    el.parentNode.insertBefore(g, el.nextSibling);
+    const sc = el.querySelector('.list');
+    if (sc && g.querySelector('.list')) g.querySelector('.list').scrollTop = sc.scrollTop;
+    setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, 200);
+  }
+  // onHover(i) — курсор встал на пункт (например, размер экрана меняется сразу, до OK)
+  function pick(title, items, onPick, back, onHover) {
     $('pick-title').textContent = title;
     const box = $('pick-list');
     box.innerHTML = '';
@@ -629,12 +647,13 @@ const DvbSub = (() => {
       el.className = 'pick-item focusable' + (it.on ? ' on' : '');
       el.tabIndex = 0;
       el.textContent = (it.on ? '✓  ' : '') + it.label;
-      el.onclick = () => { $('pick').classList.add('hidden'); $('pick').classList.remove('center'); onPick(i); };
+      el.onclick = () => { ghostOut('pick'); $('pick').classList.add('hidden'); $('pick').classList.remove('center'); onPick(i); };
+      if (onHover) el.addEventListener('focus', () => onHover(i));
       box.appendChild(el);
       if (it.on && !focusEl) focusEl = el;
     });
     $('pick').classList.remove('hidden');
-    Nav.setScope($('pick'), () => { $('pick').classList.add('hidden'); $('pick').classList.remove('center'); back(); });
+    Nav.setScope($('pick'), () => { ghostOut('pick'); $('pick').classList.add('hidden'); $('pick').classList.remove('center'); back(); });
     Nav.focus(focusEl || box.firstChild);
   }
 
@@ -668,7 +687,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.83';
+  const VERSION = '0.84';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -1835,6 +1854,7 @@ const DvbSub = (() => {
         box.innerHTML = '';
         const servers = await findServers(stop);
         if (!servers.length) box.textContent = t('speed_no_servers');
+        $('speed').classList.toggle('sp-wide', servers.length > 2);   // много серверов — список сбоку
         const rows = servers.map(sv => {
           const row = document.createElement('div');
           row.className = 'sp-row focusable';
@@ -2057,14 +2077,14 @@ const DvbSub = (() => {
       el.querySelector('.si-title').textContent = p.t;
       el.querySelector('.si-desc').textContent = hm(p.s) + ' – ' + hm(p.e) + '\n' + (p.d || t('info_no_desc'));
       // Третий OK (на описании) — окно уходит (Марк, 30.11): OK — плашка, OK — описание, OK — закрыть
-      el.onclick = () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); };
+      el.onclick = () => { ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); };
       box.appendChild(el);
       const all = document.createElement('div');
       all.className = 'sched-item focusable';
       all.tabIndex = 0;
       all.innerHTML = '<div class="si-time"></div><div class="si-title"></div>';
       all.querySelector('.si-title').textContent = t('schedule_title');
-      all.onclick = () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); openSchedule(c, playerScope); };
+      all.onclick = () => { ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); openSchedule(c, playerScope); };
       box.appendChild(all);
     }
     // Двойной OK на видео: программа посередине экрана (а не сбоку)
@@ -2072,11 +2092,11 @@ const DvbSub = (() => {
     $('sched').classList.remove('hidden');
     // Третье OK — окно уходит и когда курсор стоит на описании, и когда он вообще потерялся (у Марка 4.12 окно держалось до «Назад»);
     // на строке «Программа передач» OK открывает программу, как раньше
-    Nav.setScope($('sched'), () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }, ev => {
+    Nav.setScope($('sched'), () => { ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }, ev => {
       if (ev.keyCode !== 13 || ev.repeat) return false;
       const a = document.activeElement;
       if (a && $('sched').contains(a) && a.classList.contains('focusable')) return false;
-      $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope();
+      ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope();
       return true;
     });
     // Курсора на описании нет; нужен только когда в окне нет описания (нет программы) — тогда он на «Программа передач»
@@ -2108,7 +2128,7 @@ const DvbSub = (() => {
       // Список закрываем, только если пульт сейчас в нём: поверх может быть открыто меню канала, PIN или
       // переименование — их нельзя оставлять на экране без пульта
       if (!$('side').classList.contains('hidden') && !moving && !splitPending && Nav.scope() === $('side')) closeSide();
-      if (!$('sched').classList.contains('hidden') && Nav.scope() === $('sched')) { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }
+      if (!$('sched').classList.contains('hidden') && Nav.scope() === $('sched')) { ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }
     }, typeof ms === 'number' ? ms : 60000);
   }
   document.addEventListener('keydown', () => armPanelIdle(), true);
@@ -2624,7 +2644,7 @@ const DvbSub = (() => {
       try { localStorage.setItem('size', SIZES[i]); } catch (e) { }
       Player.setSize(SIZES[i]);
       back();
-    }, back);
+    }, () => { Player.setSize(sizeNow()); back(); }, i => Player.setSize(SIZES[i]));   // по вариантам — сразу видно; «Назад» — прежний размер
   }
 
   function toggleFav(c) {
@@ -3611,7 +3631,7 @@ const DvbSub = (() => {
       if (inArch) el.querySelector('.si-time').textContent = '⏪ ' + hm(p.s);
       // Прошедшая передача из архива — OK включает её; остальные — показать описание
       el.onclick = () => {
-        if (inArch) { $('sched').classList.add('hidden'); const i = shown.indexOf(c); if (i >= 0) playArchive(i, p); return; }
+        if (inArch) { ghostOut('sched'); $('sched').classList.add('hidden'); const i = shown.indexOf(c); if (i >= 0) playArchive(i, p); return; }
         desc.classList.toggle('hidden');
       };
       box.appendChild(el);
@@ -3619,7 +3639,7 @@ const DvbSub = (() => {
     });
     if (!list.length) box.textContent = t('no_epg_channel');
     $('sched').classList.remove('hidden');
-    const close = () => { $('sched').classList.add('hidden'); back(); };
+    const close = () => { ghostOut('sched'); $('sched').classList.add('hidden'); back(); };
     Nav.setScope($('sched'), close);
     Nav.focus(focusEl || box.querySelector('.focusable'));
   }
@@ -4159,21 +4179,7 @@ const DvbSub = (() => {
     }, back, 4);
   }
 
-  // ---------- PIN-код на вход в программу (по умолчанию выключен) ----------
-  function appPinSettings(back) {
-    if (!Store.appPin()) {
-      newPin(v => { Store.saveAppPin(v); toast(t('pin_enabled')); back(); }, back);
-      return;
-    }
-    pick(t('pin_button'), [{ label: t('pin_disable') }], () => {
-      inputDialog(t('pin_current'), '', 'pin', (v, err) => {
-        if (v !== Store.appPin()) { err(t('pin_wrong')); return false; }
-        Store.saveAppPin(null);
-        toast(t('pin_disabled'));
-        setTimeout(back, 0);
-      }, back, Store.appPin().length);
-    }, back);
-  }
+  // ---------- PIN-код на вход в программу (если был задан раньше) ----------
   // При запуске: спросить PIN до того, как что-то показать
   function askAppPin(then) {
     if (!Store.appPin()) return then();

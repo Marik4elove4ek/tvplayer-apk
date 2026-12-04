@@ -125,7 +125,8 @@ const Store = (() => {
     // плеер, скачал обновление, перешёл в режим экономии памяти…) ошибками не являются: они пишутся отдельно
     // (addNote) и в журнале не показываются. Старые такие записи, сделанные раньше, журнал тоже не показывает
     log: () => get('log', []).filter(x => !NOTE.test(x)),
-    addLog: line => { const l = get('log', []); l.unshift(hideSecrets(line)); set('log', l.slice(0, 100)); },
+    // одна и та же ошибка подряд (повторные попытки того же канала в ту же минуту) пишется один раз
+    addLog: line => { const l = get('log', []), x = hideSecrets(line); if (l[0] === x) return; l.unshift(x); set('log', l.slice(0, 100)); },
     addNote: line => { const l = get('note', []); l.unshift(hideSecrets(line)); set('note', l.slice(0, 100)); },
     clearLog: () => set('log', [])
   };

@@ -465,3 +465,19 @@ html.av-on.split-web #video { display: block !important; background: #000; }
 .speed .sp-stat b { font-size: 42px !important; }
 .speed .sp-status { margin-top: 12px; }
 .sp-good { color: #3EE08F !important; } .sp-mid { color: #FFC94D !important; } .sp-bad { color: #FF5A5F !important; }
+/* Тест скорости: серверов больше двух — список справа во всю высоту, спидометр слева (Марк, 4.12).
+   Один-два сервера — как раньше: список под спидометром, всё по центру */
+.speed.sp-wide { padding-right: 900px !important; }
+.speed.sp-wide .sp-servers-title { position: absolute; top: 44px; right: 70px; width: 790px; margin: 0; text-align: left; font-size: 28px; }
+.speed.sp-wide .sp-servers { position: absolute; top: 96px; right: 70px; bottom: 36px; width: 790px !important; max-height: none !important; margin: 0; }
+.speed.sp-wide .sp-row { grid-template-columns: 1fr 1fr 1fr !important; row-gap: 6px; padding: 14px 20px; }
+.speed.sp-wide .sp-row > div:first-child { grid-column: 1 / -1; }
+.speed.sp-wide .sp-row .n, .speed.sp-wide .sp-row > div:first-child .h { white-space: normal; }
+/* Плавность (Марк, 4.12): окна посередине экрана (описание передачи по OK, меню по долгому OK, вопросы)
+   появляются, чуть увеличиваясь из прозрачного; при закрытии их копия тает (.ghost), боковые — уезжают вправо */
+@keyframes popC { from { opacity: 0; transform: translate(-50%, -50%) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes popOutC { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(-50%, -50%) scale(.94); } }
+@keyframes slideOutR { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: .4; } }
+.sched.center:not(.pick), .pick.center { animation: popC .2s ease-out !important; }
+.sched.ghost { animation: slideOutR .18s ease-in forwards !important; z-index: 10 !important; }
+.sched.center.ghost:not(.pick), .pick.center.ghost { animation: popOutC .18s ease-in forwards !important; }
