@@ -21,14 +21,32 @@ const Player = (() => {
     if (on === videoHidden) return;
     videoHidden = on;
     video.style.visibility = on ? 'hidden' : '';
-    if (av && playing) { try { if (on) av.setDisplayRect(0, 0, 1, 1); else av.setDisplayRect(rect ? rect.x : 0, rect ? rect.y : 0, rect ? rect.w : 1920, rect ? rect.h : 1080); } catch (e) { } }
+    if (av && playing) { if (on) { try { av.setDisplayRect(0, 0, 1, 1); } catch (e) { } } else avRect(); }
+  }
+  // Прямоугольник видео с учётом размера 16:9 / 4:3: рамка с этими сторонами посередине окна (поля по краям), как на Android
+  function boxOf(r) {
+    const b = r || { x: 0, y: 0, w: 1920, h: 1080 };
+    // «Кино: убрать чёрные полосы» — картинка больше экрана в 4/3 раза, вшитые полосы уходят за край
+    if (size === 'cinema') { const w = Math.round(b.w * 4 / 3), h = Math.round(b.h * 4 / 3); return { x: b.x - Math.round((w - b.w) / 2), y: b.y - Math.round((h - b.h) / 2), w, h }; }
+    const k = { '16:9': 16 / 9, '4:3': 4 / 3, '16:10': 16 / 10, '21:9': 21 / 9 }[size] || 0;
+    if (!k) return b;
+    if (b.w / b.h > k) { const w = Math.round(b.h * k); return { x: b.x + Math.round((b.w - w) / 2), y: b.y, w, h: b.h }; }
+    const h = Math.round(b.w / k); return { x: b.x, y: b.y + Math.round((b.h - h) / 2), w: b.w, h };
+  }
+  function avRect() {
+    const b = boxOf(rect);
+    try { av.setDisplayRect(b.x, b.y, b.w, b.h); }
+    catch (e) { const f = rect || { x: 0, y: 0, w: 1920, h: 1080 }; try { av.setDisplayRect(f.x, f.y, f.w, f.h); } catch (e2) { } }   // телевизор не принял рамку больше экрана
+  }
+  function placeVideo() {
+    const s = video.style, b = boxOf(rect);
+    if (rect || ['16:9', '4:3', '16:10', '21:9', 'cinema'].includes(size)) { s.position = 'absolute'; s.left = b.x + 'px'; s.top = b.y + 'px'; s.width = b.w + 'px'; s.height = b.h + 'px'; }
+    else { s.position = ''; s.left = ''; s.top = ''; s.width = ''; s.height = ''; }
   }
   function setRect(r) {
     rect = r;
-    const s = video.style;
-    if (r) { s.position = 'absolute'; s.left = r.x + 'px'; s.top = r.y + 'px'; s.width = r.w + 'px'; s.height = r.h + 'px'; }
-    else { s.position = ''; s.left = ''; s.top = ''; s.width = ''; s.height = ''; }
-    if (av && playing && !videoHidden) { try { av.setDisplayRect(r ? r.x : 0, r ? r.y : 0, r ? r.w : 1920, r ? r.h : 1080); } catch (e) { } }
+    placeVideo();
+    if (av && playing && !videoHidden) avRect();
   }
 
   // Поток не открылся или оборвался с ошибкой: плеер больше не считается играющим
@@ -256,7 +274,7 @@ const Player = (() => {
     try {
       av.open(url);
       if (nextUa) { try { av.setStreamingProperty('USER_AGENT', nextUa); } catch (e) { } }
-      if (videoHidden) av.setDisplayRect(0, 0, 1, 1); else av.setDisplayRect(rect ? rect.x : 0, rect ? rect.y : 0, rect ? rect.w : 1920, rect ? rect.h : 1080);
+      if (videoHidden) av.setDisplayRect(0, 0, 1, 1); else avRect();
       applySize();
       // Запас перед началом и после «подгрузки»: у Samsung по умолчанию после подгрузки всего ~4 с —
       // это один кусочек эфира, и поток снова встаёт. После подгрузки набираем вдвое больше
@@ -403,16 +421,20 @@ const Player = (() => {
   function seekTo(ms) {
     try { if (av && !engineWeb) av.seekTo(Math.max(0, ms)); else video.currentTime = Math.max(0, ms / 1000); } catch (e) { }
   }
-  // Размер картинки: по размеру, растянуть, увеличить (края обрезаны)
+  // Размер картинки: по размеру, растянуть, увеличить (края обрезаны), 16:9, 4:3 (картинка растягивается в рамку этих сторон)
   let size = 'fit';
   function applySize() {
-    const m = { fit: 'PLAYER_DISPLAY_MODE_LETTER_BOX', stretch: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', zoom: 'PLAYER_DISPLAY_MODE_CROPPED_FULL' };
+    const m = { fit: 'PLAYER_DISPLAY_MODE_LETTER_BOX', stretch: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', zoom: 'PLAYER_DISPLAY_MODE_CROPPED_FULL', '16:9': 'PLAYER_DISPLAY_MODE_FULL_SCREEN', '4:3': 'PLAYER_DISPLAY_MODE_FULL_SCREEN', '16:10': 'PLAYER_DISPLAY_MODE_FULL_SCREEN', '21:9': 'PLAYER_DISPLAY_MODE_FULL_SCREEN', cinema: 'PLAYER_DISPLAY_MODE_FULL_SCREEN' };
     if (av) {
       try { av.setDisplayMethod(m[size]); } catch (e) { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e2) { } }
     }
-    video.style.objectFit = size === 'stretch' ? 'fill' : size === 'zoom' ? 'cover' : 'contain';
+    video.style.objectFit = size === 'zoom' ? 'cover' : size === 'fit' ? 'contain' : 'fill';
+    placeVideo();
   }
-  function setSize(v) { size = ['fit', 'stretch', 'zoom'].includes(v) ? v : 'fit'; applySize(); }
+  function setSize(v) {
+    size = ['fit', 'stretch', 'zoom', 'cinema', '16:9', '4:3', '16:10', '21:9'].includes(v) ? v : 'fit'; applySize();
+    if (av && playing && !videoHidden) avRect();
+  }
 
   // ---------- Смотреть рядом (Samsung) ----------
   // Два видео сразу на обычном (не рекламном) телевизоре Samsung: «видеомикшер» (USE_VIDEOMIXER) есть только

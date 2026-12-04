@@ -311,7 +311,7 @@ const DvbSub = (() => {
   applyLook();
 
   // ---------- Экраны ----------
-  const screens = ['playlists', 'add', 'settings', 'player', 'vod'];
+  const screens = ['playlists', 'add', 'code', 'settings', 'player', 'vod'];
   let screen = 'playlists';
   function show(name) {
     screen = name;
@@ -420,6 +420,7 @@ const DvbSub = (() => {
     $('add-error').textContent = '';
     $('add-ok').classList.add('hidden');
     setType(editing ? editing.type : 'm3u');
+    $('btn-code-tab').classList.toggle('hidden', !!editing);
     epgHint();
     Nav.setScope($('scr-add'), openPlaylists);
     // Курсор сразу на строке «Имя»; клавиатура сама не поднимается — только по OK на строке
@@ -498,6 +499,97 @@ const DvbSub = (() => {
     }
   };
 
+  // ---------- Вход по коду: логин и пароль из 6 цифр -> плейлист с сервера ----------
+  const CODE_URL = 'https://lupoplayer.com/code';
+  let codeBusy = false;
+  function openCode() {
+    show('code');
+    $('code-login').value = '';
+    $('code-pass').value = '';
+    $('code-error').textContent = '';
+    $('code-ok').classList.add('hidden');
+    $('code-login').dataset.next = 'code-pass';
+    $('code-pass').dataset.next = 'btn-code-go';
+    Nav.setScope($('scr-code'), () => { if (!codeBusy) openAdd(); }, codeKey);
+    Nav.focus($('code-login').closest('.fbox'));
+  }
+  // Цифры пульта (верхний ряд 48-57 и цифровая клавиатура 96-105) вводятся прямо в выбранную строку,
+  // без открытия клавиатуры. Стирание: пока в строке есть цифры, стирает их, пустая строка — «Назад»
+  function codeKey(e) {
+    const el = document.activeElement;
+    const input = el && el.classList && el.classList.contains('fbox') && el.querySelector('input');
+    if (!input) return false;
+    const k = e.keyCode;
+    let d = -1;
+    if (k >= 48 && k <= 57) d = k - 48;
+    else if (k >= 96 && k <= 105) d = k - 96;
+    if (d >= 0) {
+      if (input.value.length < 6) input.value += d;
+      if (input.value.length === 6) Nav.focus(input.id === 'code-login' ? $('code-pass').closest('.fbox') : $('btn-code-go'));
+      return true;
+    }
+    if (k === 8 && input.value) { input.value = input.value.slice(0, -1); return true; }
+    return false;
+  }
+  ['code-login', 'code-pass'].forEach(id => {
+    $(id).addEventListener('input', () => { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 6); });
+  });
+  $('btn-code-tab').onclick = openCode;
+  $('btn-code-cancel').onclick = () => { if (!codeBusy) openAdd(); };
+  function codeFetch(l, p) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer;
+    const to = new Promise((_, rej) => { timer = setTimeout(() => { if (ctl) ctl.abort(); rej(new Error('timeout')); }, 15000); });
+    const rq = fetch(CODE_URL + '?l=' + encodeURIComponent(l) + '&p=' + encodeURIComponent(p), ctl ? { signal: ctl.signal } : undefined)
+      .then(r => r.json());
+    return Promise.race([rq, to]).then(v => { clearTimeout(timer); return v; }, e => { clearTimeout(timer); throw e; });
+  }
+  $('btn-code-go').onclick = async () => {
+    if (codeBusy) return;
+    const l = $('code-login').value.trim(), pw = $('code-pass').value.trim();
+    $('code-ok').classList.add('hidden');
+    if (!/^\d{6}$/.test(l) || !/^\d{6}$/.test(pw)) { $('code-error').textContent = t('code_err_fill'); return; }
+    $('code-error').textContent = '';
+    codeBusy = true;
+    $('btn-code-go').disabled = true;
+    $('code-ok').textContent = t('code_checking');
+    $('code-ok').classList.remove('hidden');
+    let res;
+    try {
+      res = await codeFetch(l, pw);
+    } catch (e) {
+      res = null;
+    }
+    $('code-ok').classList.add('hidden');
+    try {
+      if (!res) { $('code-error').textContent = t('code_err_net'); return; }
+      if (!res.ok || !res.url) {
+        const map = { bad: 'code_err_bad', off: 'code_err_off', expired: 'code_err_expired', limit: 'code_err_limit' };
+        $('code-error').textContent = t(map[res.error] || 'code_err_generic');
+        return;
+      }
+      const list = Store.playlists();
+      const same = list.find(x => x.type === 'm3u' && x.url === res.url);
+      const p = { id: same ? same.id : Date.now().toString(36), name: String(res.name || '').trim() || t('default_playlist_name'),
+        type: 'm3u', url: res.url, server: '', user: '', pass: '', epg: same ? same.epg || '' : '' };
+      $('code-ok').textContent = t('checking');
+      $('code-ok').classList.remove('hidden');
+      const data = await M3U.load(p, t('no_group'), n => t('channel_n', n));
+      Store.savePlaylists(same ? list.map(x => x.id === p.id ? p : x) : [...list, p]);
+      Store.saveChannels(p.id, data);
+      Epg.forget(p.id);
+      editing = null;
+      codeBusy = false;
+      openGuide(p, data);
+    } catch (e) {
+      $('code-ok').classList.add('hidden');
+      $('code-error').textContent = t('check_fail', errorText(e));
+    } finally {
+      codeBusy = false;
+      $('btn-code-go').disabled = false;
+    }
+  };
+
   // ---------- Окно выбора справа (языки, дорожки, значения настроек): OK — выбрать, «Назад» — закрыть ----------
   function pick(title, items, onPick, back) {
     $('pick-title').textContent = title;
@@ -548,7 +640,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.78';
+  const VERSION = '0.79';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -2479,11 +2571,11 @@ const DvbSub = (() => {
   function canSplit() { try { return splitByModel && !localStorage.getItem('lupo.noSplit'); } catch (e) { return splitByModel; } }
 
   // Размер картинки (удерживать OK на видео): по размеру, растянуть, увеличить — запоминается
-  const SIZES = ['fit', 'stretch', 'zoom'];
+  const SIZES = ['fit', 'stretch', 'zoom', 'cinema', '16:9', '4:3', '16:10', '21:9'];
   function sizeNow() { try { return localStorage.getItem('size') || 'fit'; } catch (e) { return 'fit'; } }
   Player.setSize(sizeNow());
   function sizeMenu(back) {
-    pick(t('size_title'), SIZES.map(k => ({ label: t('size_' + k), on: k === sizeNow() })), i => {
+    pick(t('size_title'), SIZES.map(k => ({ label: k.indexOf(':') > 0 ? k : t('size_' + k), on: k === sizeNow() })), i => {
       try { localStorage.setItem('size', SIZES[i]); } catch (e) { }
       Player.setSize(SIZES[i]);
       back();
@@ -3260,6 +3352,26 @@ const DvbSub = (() => {
     const n = std.reduce((a, b) => (Math.abs(b - k) < Math.abs(a - k) ? b : a));
     return Math.abs(n - k) <= n * 0.1 ? n : k;
   }
+  // Настоящий битрейт по последним кусочкам (до 3): размер из заголовка ответа (HEAD — без скачивания),
+  // делённый на их длительность. Если сервер размер не сообщает — null (тогда скачивается последний кусочек)
+  async function segRate(text, base) {
+    const lines = text.split(/\r?\n/), segs = [];
+    for (let i = lines.length - 1; i >= 0 && segs.length < 3; i--) {
+      const m = /^#EXTINF:([\d.]+)/.exec(lines[i]);
+      if (!m) continue;
+      const uri = lines.slice(i + 1).find(x => x && !x.startsWith('#'));
+      if (uri && parseFloat(m[1]) > 0) segs.push({ u: new URL(uri, base).href, d: parseFloat(m[1]) });
+    }
+    let bytes = 0, dur = 0;
+    for (const sg of segs) {
+      try {
+        const r = await Promise.race([fetch(sg.u, { method: 'HEAD', cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
+        const n = +(r.ok && r.headers.get('content-length')) || 0;
+        if (n > 1000) { bytes += n; dur += sg.d; }
+      } catch (e) { }
+    }
+    return dur > 0 ? snapKbps(Math.round(bytes * 8 / dur / 1000)) : null;
+  }
   async function measureStream(url) {
     const get = async (u, bin) => {
       const r = await Promise.race([fetch(u, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
@@ -3319,10 +3431,29 @@ const DvbSub = (() => {
       const v = (ph && vars.find(x => x.h === ph)) || vars.slice().sort((a, b) => b.bw - a.bw)[0];
       // Радио (у качеств нет размера кадра): настоящий битрейт по кусочку эфира, а не заявленный в списке
       const radio = vars.every(x => !x.h && x.bw && x.bw < 500000);   // все качества — только звук
-      if (v.bw && !radio) return { kbps: Math.round(v.bw / 1000), h: v.h };
-      text = await get(new URL(v.uri, url).href);
-      base = new URL(v.uri, url).href;
+      // Как на Android: битрейт — по настоящим кусочкам эфира (байты / длительность), а не заявленный в списке
+      // (в списке обычно пиковый: 14 Мбит/с вместо настоящих 5–6). Заявленный — только если замер не удался
+      const declared = v.bw && !radio ? { kbps: Math.round(v.bw / 1000), h: v.h } : null;
+      try {
+        base = new URL(v.uri, url).href;
+        text = await get(base);
+        const real = await lastSegs(text, base);
+        if (real) return { kbps: real, h: v.h };
+      } catch (e) { }
+      return declared;
     }
+    const real = await lastSegs(text, base);
+    return real ? { kbps: real, h: 0 } : null;
+  }
+  // Настоящий битрейт: сначала по размерам из заголовков (без скачивания), иначе — скачать последний кусочек
+  async function lastSegs(text, base) {
+    const get = async u => {
+      const r = await Promise.race([fetch(u, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    };
+    const real = await segRate(text, base);
+    if (real) return real;
     // Список кусочков: последний кусочек — размер в битах / длительность
     const lines = text.split(/\r?\n/);
     for (let i = lines.length - 1; i >= 0; i--) {
@@ -3331,8 +3462,8 @@ const DvbSub = (() => {
       const uri = lines.slice(i + 1).find(x => x && !x.startsWith('#'));
       const dur = parseFloat(m[1]);
       if (!uri || !(dur > 0)) return null;
-      const size = (await get(new URL(uri, base).href, true)).byteLength;
-      return { kbps: snapKbps(Math.round(size * 8 / dur / 1000)), h: 0 };
+      const size = (await get(new URL(uri, base).href)).byteLength;
+      return snapKbps(Math.round(size * 8 / dur / 1000));
     }
     return null;
   }
@@ -3356,7 +3487,9 @@ const DvbSub = (() => {
     const live = Radio.isOn() && Player.usingWeb() && i.kbps ? snapKbps(i.kbps) : 0;   // радио: замер по кусочкам эфира
     const kbps = live || (r && r.kbps) || (Player.native && !Player.usingWeb() && (i.w || i.h) ? 0 : i.kbps);
     const out = [];
-    if (h) out.push(h >= 2000 ? '4K' : h >= 1400 ? '1440p' : h >= 1000 ? '1080p' : h >= 700 ? '720p' : h + 'p');
+    // Размер кадра как на Android: «3840×2160»; если плеер ширину не сообщил — по высоте (из списка качеств)
+    if (i.w && i.h) out.push(i.w + '×' + i.h);
+    else if (h) out.push(h >= 2000 ? '4K' : h >= 1400 ? '1440p' : h >= 1000 ? '1080p' : h >= 700 ? '720p' : h + 'p');
     if (kbps) out.push(kbps >= 1000 ? t('bitrate_mbps', (kbps / 1000).toFixed(1)) : t('bitrate_kbps', kbps));
     if (i.ch) out.push(i.ch === 1 ? t('sound_mono') : i.ch === 2 ? t('sound_stereo') : i.ch === 6 ? '5.1' : i.ch === 8 ? '7.1' : t('sound_channels', i.ch));
     box.innerHTML = '';

@@ -25,6 +25,7 @@
     <div class="tabs">
       <button class="btn tab on" data-type="m3u">M3U</button>
       <button class="btn tab" data-type="xtream">Xtream Codes</button>
+      <button class="btn tab" id="btn-code-tab" data-t="code_tab"></button>
     </div>
     <!-- Поле выбирается пультом как строка; клавиатура телевизора открывается только по OK -->
     <div class="form">
@@ -45,6 +46,24 @@
       </div>
       <div class="status-ok hidden" id="add-ok"></div>
       <div class="error" id="add-error"></div>
+    </div>
+  </section>
+
+  <section id="scr-code" class="screen hidden">
+    <header class="top">
+      <img class="logo" src="img/logo.png" alt="">
+      <div class="title" data-t="code_title"></div>
+    </header>
+    <div class="subtitle" data-t="code_hint"></div>
+    <div class="form">
+      <div class="fbox focusable" tabindex="0"><input class="field" id="code-login" tabindex="-1" inputmode="numeric" maxlength="6" autocomplete="off" data-ph="code_login_hint"></div>
+      <div class="fbox focusable" tabindex="0"><input class="field" id="code-pass" tabindex="-1" inputmode="numeric" maxlength="6" autocomplete="off" data-ph="code_pass_hint"></div>
+      <div class="row">
+        <button class="btn primary" id="btn-code-go" data-t="code_enter"></button>
+        <button class="btn" id="btn-code-cancel" data-t="cancel"></button>
+      </div>
+      <div class="status-ok hidden" id="code-ok"></div>
+      <div class="error" id="code-error"></div>
     </div>
   </section>
 
