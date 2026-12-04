@@ -481,3 +481,23 @@ html.av-on.split-web #video { display: block !important; background: #000; }
 .sched.center:not(.pick), .pick.center { animation: popC .2s ease-out !important; }
 .sched.ghost { animation: slideOutR .18s ease-in forwards !important; z-index: 10 !important; }
 .sched.center.ghost:not(.pick), .pick.center.ghost { animation: popOutC .18s ease-in forwards !important; }
+/* Старые телевизоры Samsung (Tizen 4–5, 2018–2020) не знают сетки (grid) — для них то же самое строками и рядами */
+@supports not (display: grid) {
+  .channels.tiles, .g-tiles, .vod-grid { display: flex !important; flex-wrap: wrap; align-content: flex-start; }
+  .channels.tiles > *, .g-tiles > * { width: calc(20% - 14px); margin: 0 14px 14px 0; }
+  .vod-grid > * { width: calc(16.66% - 14px); margin: 0 14px 14px 0; }
+  .pin-pad { display: flex !important; flex-wrap: wrap; width: 366px; margin-left: auto; margin-right: auto; }
+  .pin-pad > * { width: 110px; margin: 0 6px 12px; }
+  .sp-row { display: flex !important; flex-wrap: wrap; align-items: center; }
+  .sp-row > :first-child { flex: 1 1 0; min-width: 0; }
+  .sp-row > :not(:first-child) { width: 200px; margin-left: 20px; }
+  .speed.sp-wide .sp-row > :first-child { flex: 0 0 100%; }
+  .speed.sp-wide .sp-row > :not(:first-child) { width: 33%; margin-left: 0; }
+  .sched-item, .ep-item, .row-item { display: flex !important; flex-wrap: wrap; align-items: baseline; }
+  .sched-item > :first-child { width: 90px; flex: none; margin-right: 16px; }
+  .ep-item > :first-child { width: 80px; flex: none; margin-right: 10px; }
+  .sched-item > :nth-child(n+2), .ep-item > :nth-child(n+2) { flex: 1 1 0; min-width: 0; }
+  .sched-item > :nth-child(n+3), .ep-item > :nth-child(n+3) { flex: 0 0 100%; padding-left: 106px; box-sizing: border-box; }
+  .row-item { justify-content: space-between; }
+  .row-item > :nth-child(n+3) { flex: 0 0 100%; }
+}
