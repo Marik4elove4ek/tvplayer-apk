@@ -30,12 +30,52 @@ function makeSlug(name) {
   for (const x of b) r += abc[x % abc.length];
   return s + '-' + r;
 }
+// ===== Вход по коду (4.12): 6 цифр логин + 6 цифр пароль → ссылка на плейлист человека =====
+function rnd6() { const b = new Uint32Array(1); crypto.getRandomValues(b); return String(100000 + (b[0] % 900000)); }
+async function newCode(env, slug) {
+  for (let i = 0; i < 20; i++) {
+    const l = rnd6();
+    if (await env.LINKS.get('c:' + l)) continue;
+    await env.LINKS.put('c:' + l, slug);
+    return { l, p: rnd6() };
+  }
+  return null;
+}
+const JSON_H = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+async function codeLogin(request, env, u, LINK_HOST) {
+  if (!env.LINKS) return new Response(JSON.stringify({ ok: false, error: 'bad' }), { status: 500, headers: JSON_H });
+  const l = (u.searchParams.get('l') || '').trim(), p = (u.searchParams.get('p') || '').trim();
+  const ip = request.headers.get('CF-Connecting-IP') || '?';
+  const kIp = 'rl:i:' + ip, kLg = 'rl:l:' + l.slice(0, 6);
+  const rIp = (await env.LINKS.get(kIp, 'json')) || { n: 0 }, rLg = (await env.LINKS.get(kLg, 'json')) || { n: 0 };
+  if (rIp.n >= 8 || rLg.n >= 10) return new Response(JSON.stringify({ ok: false, error: 'limit' }), { headers: JSON_H });
+  const fail = async (err) => {
+    await env.LINKS.put(kIp, JSON.stringify({ n: rIp.n + 1 }), { expirationTtl: 900 });
+    if (/^\d{6}$/.test(l)) await env.LINKS.put(kLg, JSON.stringify({ n: rLg.n + 1 }), { expirationTtl: 3600 });
+    return new Response(JSON.stringify({ ok: false, error: err }), { headers: JSON_H });
+  };
+  if (!/^\d{6}$/.test(l) || !/^\d{6}$/.test(p)) return fail('bad');
+  const slug = await env.LINKS.get('c:' + l);
+  const rec = slug ? await env.LINKS.get('u:' + slug, 'json') : null;
+  if (!rec || !rec.code || rec.code.p !== p) return fail('bad');
+  if (rec.off) return new Response(JSON.stringify({ ok: false, error: 'off' }), { headers: JSON_H });
+  if (rec.exp && Date.now() > rec.exp) return new Response(JSON.stringify({ ok: false, error: 'expired' }), { headers: JSON_H });
+  const ci = clientInfo(request), now = Date.now();
+  rec.codeIn = (rec.codeIn || 0) + 1; rec.codeLast = now; rec.codePlace = ci.place;
+  await env.LINKS.put('u:' + slug, JSON.stringify(rec));
+  return new Response(JSON.stringify({ ok: true, url: LINK_HOST + '/p/' + slug + '.m3u', name: rec.name }), { headers: JSON_H });
+}
 async function linksRoutes(request, env) {
   const u = new URL(request.url);
   const host = 'https://' + u.hostname;
   const LINK_HOST = 'https://lupoplayer.com'; // короткий адрес для раздачи ссылок
   // Короткая ссылка на скачивание приложения: всегда последняя версия
   if (u.pathname === '/app' || u.pathname === '/app/') return Response.redirect('https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/lupo.apk', 302);
+  // Вход по коду
+  if (u.pathname === '/code') {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': '*' } });
+    return codeLogin(request, env, u, LINK_HOST);
+  }
   // Плейлист по именной ссылке
   let m = /^\/p\/([a-z0-9-]{3,40})(?:\.m3u8?)?\/?$/.exec(u.pathname);
   if (m) {
@@ -44,6 +84,7 @@ async function linksRoutes(request, env) {
     const rec = await env.LINKS.get(key, 'json');
     if (!rec) return new Response('Ссылка не найдена', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     if (rec.off) return new Response('Ссылка отключена', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    if (rec.exp && Date.now() > rec.exp) return new Response('Срок доступа вышел', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     // Учёт: сколько раз, когда, откуда (последние 30 разных адресов)
     const ci = clientInfo(request); const now = Date.now();
     rec.n = (rec.n || 0) + 1; rec.last = now;
@@ -86,15 +127,33 @@ async function linksRoutes(request, env) {
       const name = String(q.name || '').trim().slice(0, 40);
       if (!name) return Response.json({ error: 'Впишите имя' });
       const slug = makeSlug(name);
-      await env.LINKS.put('u:' + slug, JSON.stringify({ name, created: Date.now(), n: 0, seen: {} }));
-      return Response.json({ ok: true, link: LINK_HOST + '/p/' + slug + '.m3u' });
+      const rec = { name, created: Date.now(), n: 0, seen: {} };
+      const days = parseInt(q.days, 10); if (days > 0 && days < 3660) rec.exp = Date.now() + days * 86400000;
+      if (q.code) { const c = await newCode(env, slug); if (c) rec.code = c; }
+      await env.LINKS.put('u:' + slug, JSON.stringify(rec));
+      return Response.json({ ok: true, link: LINK_HOST + '/p/' + slug + '.m3u', code: rec.code || null });
     }
     if (q.act === 'toggle' || q.act === 'delete') {
       const key = 'u:' + String(q.slug || '');
       const rec = await env.LINKS.get(key, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
-      if (q.act === 'delete') await env.LINKS.delete(key);
+      if (q.act === 'delete') { if (rec.code) await env.LINKS.delete('c:' + rec.code.l); await env.LINKS.delete(key); }
       else { rec.off = !rec.off; await env.LINKS.put(key, JSON.stringify(rec)); }
+      return Response.json({ ok: true });
+    }
+    if (q.act === 'makecode' || q.act === 'setdays') {
+      const key = 'u:' + String(q.slug || '');
+      const rec = await env.LINKS.get(key, 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      if (q.act === 'makecode') {
+        if (rec.code) return Response.json({ error: 'Код уже есть' });
+        const c = await newCode(env, String(q.slug)); if (!c) return Response.json({ error: 'Не удалось создать код' });
+        rec.code = c;
+      } else {
+        const days = parseInt(q.days, 10);
+        if (days > 0 && days < 3660) rec.exp = Date.now() + days * 86400000; else delete rec.exp;
+      }
+      await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true });
     }
     // Список
@@ -108,6 +167,7 @@ async function linksRoutes(request, env) {
         out.push({
           slug: k.name.slice(2), name: rec.name, link: LINK_HOST + '/p/' + k.name.slice(2) + '.m3u', off: !!rec.off,
           created: rec.created, n: rec.n || 0, last: rec.last || 0,
+          code: rec.code || null, exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
           addrs: seen.length, addrsDay: seen.filter(x => x.last > day).length,
           places: [...new Set(seen.map(x => x.place).filter(Boolean))].slice(0, 8)
         });
@@ -130,7 +190,7 @@ button.gray{background:#555}button.red{background:#b33}button.green{background:#
 <a href="/admin" style="color:#8cf;font-size:22px">← Меню</a><h1>Ссылки на плейлист</h1>
 <div id="login" class="box">Пароль:<br><input id="pass" type="password" autocomplete="current-password"> <button onclick="login()">Войти</button><div id="lerr" class="err"></div></div>
 <div id="main" style="display:none">
-<div class="box">Имя человека:<br><input id="name" placeholder="Например, Миша"> <button onclick="create()">Создать ссылку</button>
+<div class="box">Имя человека:<br><input id="name" placeholder="Например, Миша"> <button onclick="create()">Создать ссылку</button><br><label style="font-size:20px"><input id="wcode" type="checkbox" checked style="width:auto"> с кодом входа (6 цифр логин + 6 цифр пароль)</label> &nbsp; Срок, дней (пусто — без срока): <input id="days" style="width:90px" inputmode="numeric">
 <div id="made"></div></div>
 <div id="list"></div></div>
 <script>
@@ -139,19 +199,20 @@ async function api(o){o.pass=P;const r=await fetch('/admin/api',{method:'POST',h
 function t(ms){if(!ms)return 'ещё не открывали';const d=new Date(ms);return d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
 async function login(){P=document.getElementById('pass').value.trim();const j=await api({act:'list'});if(j.error){document.getElementById('lerr').textContent=j.error;return;}localStorage.setItem('lupoPass',P);show(j);}
 function copy(s,b){navigator.clipboard.writeText(s).then(()=>{b.textContent='Скопировано';setTimeout(()=>b.textContent='Скопировать',2000)});}
-async function create(){const n=document.getElementById('name').value.trim();const j=await api({act:'create',name:n});const m=document.getElementById('made');
+async function create(){const n=document.getElementById('name').value.trim();const j=await api({act:'create',name:n,code:document.getElementById('wcode').checked,days:document.getElementById('days').value.trim()});const m=document.getElementById('made');
 if(j.error){m.innerHTML='<div class="err">'+j.error+'</div>';return;}
-m.innerHTML='<div class="msg">Готово. Ссылка для «'+esc(n)+'»:</div><div class="link">'+j.link+'</div><button onclick="copy(\\''+j.link+'\\',this)">Скопировать</button>';
+m.innerHTML='<div class="msg">Готово. Ссылка для «'+esc(n)+'»:</div><div class="link">'+j.link+'</div><button onclick="copy(\\''+j.link+'\\',this)">Скопировать</button>'+(j.code?'<div class="msg">Вход по коду: логин <b>'+j.code.l+'</b>, пароль <b>'+j.code.p+'</b></div>':'');
 document.getElementById('name').value='';load();}
 async function act(a,b){if(a==='delete'&&!confirm('Удалить ссылку «'+b.dataset.n+'» навсегда? Человек больше не сможет её открыть.'))return;await api({act:a,slug:b.dataset.s});load();}
+async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){const j=await api({act:'list'});if(j.error){document.getElementById('main').style.display='none';document.getElementById('login').style.display='';return;}show(j);}
 function show(j){document.getElementById('login').style.display='none';document.getElementById('main').style.display='';
 const L=j.links;document.getElementById('list').innerHTML=L.length?L.map(x=>'<div class="box'+(x.off?' off':'')+'"><b>'+esc(x.name)+'</b>'+(x.off?' — <span class="err">отключена</span>':'')+
-'<div class="link">'+x.link+'</div>Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
+'<div class="link">'+x.link+'</div>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
 (x.places.length?'<br>Откуда: '+esc(x.places.join('; ')):'')+'<br><button data-l="'+x.link+'" onclick="copy(this.dataset.l,this)">Скопировать</button>'+
 '<button class="'+(x.off?'green':'gray')+'" data-s="'+x.slug+'" onclick="act(\\'toggle\\',this)">'+(x.off?'Включить':'Отключить')+'</button>'+
-'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
+(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
 if(P)load();
 </script></body></html>`;
 // ===== Список каналов (3.12): Марк сам двигает, переименовывает и удаляет каналы =====
