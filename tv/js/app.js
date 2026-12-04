@@ -640,7 +640,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.79';
+  const VERSION = '0.80';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -2021,8 +2021,7 @@ const DvbSub = (() => {
       // Второй OK на видео — окно «О передаче», как в Android (Марк, 30.11): время, название и описание того, что идёт
       // сейчас; список следующих передач здесь не показываем — он открывается строкой «Программа передач»
       const p = n.cur, el = document.createElement('div');
-      el.className = 'sched-item focusable live';
-      el.tabIndex = 0;
+      el.className = 'sched-item live';   // без курсора (Марк, 4.12): описание просто читают, OK его убирает
       el.innerHTML = '<div class="si-time"></div><div class="si-title"></div><div class="si-desc"></div>';
       el.querySelector('.si-time').textContent = hm(p.s);
       el.querySelector('.si-title').textContent = p.t;
@@ -2041,12 +2040,22 @@ const DvbSub = (() => {
     // Двойной OK на видео: программа посередине экрана (а не сбоку)
     $('sched').classList.add('center');
     $('sched').classList.remove('hidden');
-    Nav.setScope($('sched'), () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); });
-    Nav.focus(box.querySelector('.focusable'));
+    // Третье OK — окно уходит и когда курсор стоит на описании, и когда он вообще потерялся (у Марка 4.12 окно держалось до «Назад»);
+    // на строке «Программа передач» OK открывает программу, как раньше
+    Nav.setScope($('sched'), () => { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }, ev => {
+      if (ev.keyCode !== 13 || ev.repeat) return false;
+      const a = document.activeElement;
+      if (a && $('sched').contains(a) && a.classList.contains('focusable')) return false;
+      $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope();
+      return true;
+    });
+    // Курсора на описании нет; нужен только когда в окне нет описания (нет программы) — тогда он на «Программа передач»
+    if (n) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+    else Nav.focus(box.querySelector('.focusable'));
   }
   // Список каналов (◀) и программа поверх видео сами уходят через минуту, если пультом ничего не нажимали
   let panelIdle = null;
-  function armPanelIdle() {
+  function armPanelIdle(ms) {
     clearTimeout(panelIdle);
     panelIdle = setTimeout(() => {
       if (screen !== 'player') return;
@@ -2054,19 +2063,25 @@ const DvbSub = (() => {
       // на весь экран (Марк, 1.12). Только когда канал идёт и пульт в самих списках (не в окне поверх них)
       if (!$('guide').classList.contains('hidden')) {
         const sc = Nav.scope();
-        if (!vod && !arch && cur >= 0 && Player.isPlaying() && !moving && !splitPending && (sc === $('guide') || sc === $('g-tiles') || sc === $('drawer'))) {
+        // Канал идёт, но курсор гулял по другой папке (cur = -1) — раньше из-за этого всё оставалось на экране (Марк, 4.12):
+        // теперь возвращаем папку идущего канала и закрываем. Если в этот момент что-то временно мешает — проверяем снова
+        if (!vod && !arch && (cur >= 0 || playingCh) && Player.isPlaying() && !moving && !splitPending && (sc === $('guide') || sc === $('g-tiles') || sc === $('drawer'))) {
+          if (cur < 0 && playingCh) {
+            const g = groupsOf(channels).find(x => x !== FAV && x !== ALL && x === playingCh.group);
+            if (g && !GLOBAL(group)) { group = g; setShown(inGroup(g)); }
+          }
           if (!$('drawer').classList.contains('hidden')) closeDrawer();
           closeGuide(); playerScope();
-        }
+        } else if (!vod && !arch && screen === 'player') { clearTimeout(panelIdle); armPanelIdle(15000); }
         return;
       }
       // Список закрываем, только если пульт сейчас в нём: поверх может быть открыто меню канала, PIN или
       // переименование — их нельзя оставлять на экране без пульта
       if (!$('side').classList.contains('hidden') && !moving && !splitPending && Nav.scope() === $('side')) closeSide();
       if (!$('sched').classList.contains('hidden') && Nav.scope() === $('sched')) { $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }
-    }, 60000);
+    }, typeof ms === 'number' ? ms : 60000);
   }
-  document.addEventListener('keydown', armPanelIdle, true);
+  document.addEventListener('keydown', () => armPanelIdle(), true);
   // Меню на видео (удерживать OK): смотреть рядом, звук, субтитры, программа
   function playerMenu() {
     const c = shown[cur];
