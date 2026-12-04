@@ -336,7 +336,7 @@ const DvbSub = (() => {
       row.tabIndex = 0;
       row.innerHTML = '<div class="ri-name"></div><div class="ri-sub"></div>';
       row.querySelector('.ri-name').textContent = p.name + (p.off ? ' · ' + t('playlist_off') : '');
-      row.querySelector('.ri-sub').textContent = p.type === 'xtream' ? 'Xtream Codes · ' + p.server : p.url;
+      row.querySelector('.ri-sub').textContent = p.type === 'xtream' ? 'Xtream Codes · ' + p.server : (isPersonalUrl(p.url) ? HIDDEN_URL : p.url);
       row.onclick = () => playlistMenu(p);
       box.appendChild(row);
       if (p.id === focusId) focusEl = row;
@@ -410,6 +410,9 @@ const DvbSub = (() => {
   }
   document.querySelectorAll('#scr-add .tab').forEach(b => { b.onclick = () => setType(b.dataset.type); });
 
+  // Личная ссылка клиента (lupoplayer.com/p/…) на экране не показывается, чтобы её не скопировали (Марк, 4.12)
+  const HIDDEN_URL = '••••••••••';
+  const isPersonalUrl = u => /^https:\/\/lupoplayer\.com\/p\//i.test(String(u || ''));
   let editing = null;
   function openAdd(p) {
     editing = p || null;
@@ -417,10 +420,10 @@ const DvbSub = (() => {
     $('add-title').textContent = t(editing ? 'edit_playlist' : 'new_playlist');
     const v = { 'f-name': 'name', 'f-url': 'url', 'f-server': 'server', 'f-user': 'user', 'f-pass': 'pass', 'f-epg': 'epg' };
     Object.keys(v).forEach(id => { $(id).value = editing ? editing[v[id]] || '' : ''; });
+    if (editing && isPersonalUrl(editing.url)) $('f-url').value = HIDDEN_URL;
     $('add-error').textContent = '';
     $('add-ok').classList.add('hidden');
     setType(editing ? editing.type : 'm3u');
-    $('btn-code-tab').classList.toggle('hidden', !!editing);
     epgHint();
     Nav.setScope($('scr-add'), openPlaylists);
     // Курсор сразу на строке «Имя»; клавиатура сама не поднимается — только по OK на строке
@@ -441,7 +444,7 @@ const DvbSub = (() => {
       id: editing ? editing.id : Date.now().toString(36),
       name: $('f-name').value.trim() || t('default_playlist_name'),
       type: addType,
-      url: $('f-url').value.trim(),
+      url: $('f-url').value.trim() === HIDDEN_URL && editing ? editing.url : $('f-url').value.trim(),
       server: $('f-server').value.trim(),
       user: $('f-user').value.trim(),
       pass: $('f-pass').value.trim(),
@@ -569,7 +572,8 @@ const DvbSub = (() => {
         return;
       }
       const list = Store.playlists();
-      const same = list.find(x => x.type === 'm3u' && x.url === res.url);
+      // При правке плейлиста вход по коду заменяет его (Марк, 4.12); при добавлении — новый плейлист
+      const same = editing ? list.find(x => x.id === editing.id) : list.find(x => x.type === 'm3u' && x.url === res.url);
       const p = { id: same ? same.id : Date.now().toString(36), name: String(res.name || '').trim() || t('default_playlist_name'),
         type: 'm3u', url: res.url, server: '', user: '', pass: '', epg: same ? same.epg || '' : '' };
       $('code-ok').textContent = t('checking');
@@ -640,7 +644,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.80';
+  const VERSION = '0.81';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -791,7 +795,7 @@ const DvbSub = (() => {
       const getters = { fav: Store.favorites, audio: Store.audio, subs: Store.subs, view: Store.view, barSec: Store.barSec, transp: Store.transp, buffer: Store.buffer };
       WEB_PREFS.forEach(k => { web[k] = getters[k](); });
       const data = {
-        playlists: Store.playlists().map(p => ({ id: p.id, name: p.name, type: p.type, url: p.url || '', server: p.server || '',
+        playlists: Store.playlists().filter(p => !isPersonalUrl(p.url)).map(p => ({ id: p.id, name: p.name, type: p.type, url: p.url || '', server: p.server || '',
           user: p.user || '', pass: p.pass || '', epg: p.epg || '', vod: false })),
         // lupo_all — все настройки Лупо на телевизоре (свои названия, PIN-коды, замки, отключённые плейлисты, часы…);
         // Android-версия эту запись не читает и берёт только плейлисты

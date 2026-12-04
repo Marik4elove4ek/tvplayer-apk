@@ -61,6 +61,7 @@ const Store = (() => {
   function hideSecrets(line) {
     try {
       return String(line)
+        .replace(/(lupoplayer\.com\/p\/)[^\s?|"']+/gi, '$1***')   // личная ссылка клиента
         .replace(/(\/\/)[^\/\s:@]+:[^\/\s@]+@/g, '$1***:***@')
         .replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
         .replace(/([?&](?:username|user|login|password|pass|pwd|token|key|auth)=)[^&\s|]+/gi, '$1***')
