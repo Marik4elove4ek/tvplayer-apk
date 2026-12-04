@@ -121,6 +121,12 @@ function plPrefix(body, pre) {
   }
   return out.join('\n');
 }
+// Порядок плейлистов у клиента: rec.ord (список id; 'own' — мой плейлист), недостающие — в конец
+function plOrder(rec) {
+  const all = ['own'].concat(Object.keys(rec.src || {}));
+  const ord = (Array.isArray(rec.ord) ? rec.ord : []).filter(x => all.includes(x));
+  return ord.concat(all.filter(x => !ord.includes(x)));
+}
 function plStrip(body) { return body.split('\n').filter(l => !l.startsWith('#EXTM3U')).join('\n'); }
 async function linksRoutes(request, env) {
   const u = new URL(request.url);
@@ -153,13 +159,17 @@ async function linksRoutes(request, env) {
     await env.LINKS.put(key, JSON.stringify(rec));
     const full = await plBody(env, now);
     if (full === null) return new Response('Плейлист временно недоступен', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    let body = rec.own === false ? '#EXTM3U\n' : plFilter(full, rec.hide).split(GH_RAW).join(host + '/f/');
-    for (const id of Object.keys(rec.src || {})) {
+    const ownBody = rec.own === false ? null : plFilter(full, rec.hide).split(GH_RAW).join(host + '/f/');
+    const hm = ownBody ? /^#EXTM3U[^\n]*/.exec(ownBody) : null;
+    const parts = [];
+    for (const id of plOrder(rec)) {
+      if (id === 'own') { if (ownBody !== null) parts.push(plStrip(ownBody)); continue; }
       const sr = rec.src[id];
       const sb = await srcBody(env, m[1] + '~' + id, sr, now);
       if (sb === null) continue;
-      body = body.replace(/\s*$/, '\n') + plStrip(plFilter(plPrefix(sb, sr.pre), sr.hide));
+      parts.push(plStrip(plFilter(plPrefix(sb, sr.pre), sr.hide)));
     }
+    const body = (hm ? hm[0] : '#EXTM3U') + '\n' + parts.map(p => p.replace(/^\s+|\s+$/g, '')).filter(Boolean).join('\n') + '\n';
     return new Response(body, { headers: { 'Content-Type': 'audio/x-mpegurl; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
   }
   // Логотипы и телепрограмма из хранилища
@@ -248,7 +258,7 @@ async function linksRoutes(request, env) {
         const sr = rec.src[id], b = await srcBody(env, slug + '~' + id, sr, Date.now());
         sources.push({ id, name: sr.name, on: true, hide: sr.hide || [], groups: b === null ? [] : plGroups(plPrefix(b, sr.pre)) });
       }
-      return Response.json({ ok: true, own: { on: rec.own !== false, hide: rec.hide || [], groups: plGroups(full) }, sources });
+      return Response.json({ ok: true, own: { on: rec.own !== false, hide: rec.hide || [], groups: plGroups(full) }, sources, order: plOrder(rec) });
     }
     if (q.act === 'pk_set') {
       const slug = String(q.slug || ''), key = 'u:' + slug;
@@ -276,6 +286,8 @@ async function linksRoutes(request, env) {
       if (own.on === false) rec.own = false; else delete rec.own;
       if (own.on !== false && oh.length) rec.hide = oh; else delete rec.hide;
       if (Object.keys(src).length) rec.src = src; else delete rec.src;
+      const ordIn = (Array.isArray(q.ord) ? q.ord : []).map(String).filter((x, i, a) => (x === 'own' || src[x]) && a.indexOf(x) === i);
+      rec.ord = ordIn; if (!ordIn.length || ordIn.join() === plOrder(Object.assign({}, rec, { ord: [] })).join()) delete rec.ord;
       await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true });
     }
@@ -344,18 +356,20 @@ document.getElementById('name').value='';load();}
 async function act(a,b){if(a==='delete'&&!confirm('Удалить ссылку «'+b.dataset.n+'» навсегда? Человек больше не сможет её открыть.'))return;await api({act:a,slug:b.dataset.s});load();}
 async function setHide(b){const j=await api({act:'pk_get',slug:b.dataset.s});if(j.error){alert(j.error);return;}
 const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;background:#000c;overflow:auto;z-index:9;padding:20px';
-function block(id,title,on,groups,hide){const sel=new Set(hide);let h='<div class="pk" data-id="'+id+'" style="border-top:2px solid #345;margin-top:14px;padding-top:10px"><label style="display:block;font-size:24px"><input type="checkbox" class="pkon" '+(on?'checked':'')+' style="width:auto"> <b>'+esc(title)+'</b></label><div class="pkg" style="margin-left:28px">';
+function block(id,title,on,groups,hide){const sel=new Set(hide);let h='<div class="pk" data-id="'+id+'" style="border-top:2px solid #345;margin-top:14px;padding-top:10px"><span style="float:right"><button type="button" class="gray" onclick="mv(this,-1)">▲ выше</button> <button type="button" class="gray" onclick="mv(this,1)">▼ ниже</button></span><label style="display:block;font-size:24px"><input type="checkbox" class="pkon" '+(on?'checked':'')+' style="width:auto"> <b>'+esc(title)+'</b></label><div class="pkg" style="margin-left:28px">';
 groups.forEach(x=>{h+='<label style="display:block;font-size:20px;padding:4px 0"><input type="checkbox" data-g="'+esc(x.g)+'" '+(sel.has(x.g)?'':'checked')+' style="width:auto"> '+esc(x.g||'(без папки)')+' ('+x.n+')</label>';});
 return h+'</div></div>';}
 let h='<div style="background:#1a2230;border-radius:12px;padding:20px;max-width:600px;margin:auto"><h2 style="margin-top:0">Клиент «'+esc(b.dataset.n)+'»: что он получает</h2><div style="font-size:18px">Галочка на названии — плейлист выдаётся человеку. Галочки на папках — какие папки видны. Если снять галочку с купленного плейлиста и сохранить, он у клиента удалится.</div>';
-h+=block('own','Мой плейлист',j.own.on,j.own.groups,j.own.hide);
-j.sources.forEach(x=>{h+=block(x.id,x.name,x.on,x.groups,x.hide);});
+const bl={own:block('own','Мой плейлист',j.own.on,j.own.groups,j.own.hide)};
+j.sources.forEach(x=>{bl[x.id]=block(x.id,x.name,x.on,x.groups,x.hide);});
+h+='<div id="pkl">'+j.order.map(i=>bl[i]).join('')+'</div>';
 h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Добавить плейлист этому клиенту</b><br>Название: <input id="an" placeholder="Например, Антифриз" style="width:min(240px,90%)"> Приставка к папкам: <input id="ap" placeholder="Антифриз · " style="width:min(180px,90%)"><br>Ссылка: <input id="au" placeholder="https://…" style="width:min(520px,95%)"> <button id="aa">Добавить</button><div id="am"></div></div>';
 h+='<br><button id="hs">Сохранить</button> <button class="gray" id="hc">Отмена</button></div>';box.innerHTML=h;document.body.appendChild(box);
 document.getElementById('hc').onclick=()=>box.remove();
+window.mv=function(btn,d){const p=btn.closest('.pk'),l=p.parentNode;if(d<0&&p.previousElementSibling)l.insertBefore(p,p.previousElementSibling);if(d>0&&p.nextElementSibling)l.insertBefore(p.nextElementSibling,p);};
 document.getElementById('aa').onclick=async()=>{const m=document.getElementById('am');m.innerHTML='Загружаю…';const r=await api({act:'pk_addsrc',slug:b.dataset.s,name:document.getElementById('an').value,pre:document.getElementById('ap').value,url:document.getElementById('au').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}box.remove();setHide(b);};
-document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{}};
-box.querySelectorAll('.pk').forEach(p=>{const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
+document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{},ord:[]};
+box.querySelectorAll('.pk').forEach(p=>{o.ord.push(p.dataset.id);const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
 const r=await api(o);if(r.error){alert(r.error);return;}box.remove();load();};}
 async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
