@@ -539,11 +539,23 @@ const DvbSub = (() => {
   });
   $('btn-code-tab').onclick = openCode;
   $('btn-code-cancel').onclick = () => { if (!codeBusy) openAdd(); };
+  // Номер этого устройства для лимита устройств на один код (случайный, создаётся один раз)
+  function devId() {
+    try {
+      let v = localStorage.getItem('lupo.devid');
+      if (!v || !/^[\w-]{8,40}$/.test(v)) {
+        v = 'tv';
+        for (let i = 0; i < 16; i++) v += Math.floor(Math.random() * 36).toString(36);
+        localStorage.setItem('lupo.devid', v);
+      }
+      return v;
+    } catch (e) { return 'tvnoid0000000000'; }
+  }
   function codeFetch(l, p) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     let timer;
     const to = new Promise((_, rej) => { timer = setTimeout(() => { if (ctl) ctl.abort(); rej(new Error('timeout')); }, 15000); });
-    const rq = fetch(CODE_URL + '?l=' + encodeURIComponent(l) + '&p=' + encodeURIComponent(p), ctl ? { signal: ctl.signal } : undefined)
+    const rq = fetch(CODE_URL + '?l=' + encodeURIComponent(l) + '&p=' + encodeURIComponent(p) + '&d=' + devId(), ctl ? { signal: ctl.signal } : undefined)
       .then(r => r.json());
     return Promise.race([rq, to]).then(v => { clearTimeout(timer); return v; }, e => { clearTimeout(timer); throw e; });
   }
@@ -567,7 +579,7 @@ const DvbSub = (() => {
     try {
       if (!res) { $('code-error').textContent = t('code_err_net'); return; }
       if (!res.ok || !res.url) {
-        const map = { bad: 'code_err_bad', off: 'code_err_off', expired: 'code_err_expired', limit: 'code_err_limit' };
+        const map = { bad: 'code_err_bad', off: 'code_err_off', expired: 'code_err_expired', limit: 'code_err_limit', devices: 'code_err_devices' };
         $('code-error').textContent = t(map[res.error] || 'code_err_generic');
         return;
       }
@@ -644,7 +656,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.81';
+  const VERSION = '0.82';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
