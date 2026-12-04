@@ -93,13 +93,8 @@ function plFilter(body, hide) {
   return keep.join('\n');
 }
 // ===== Источники: купленные плейлисты, отдельно от общего списка (4.12) =====
-// s:<id> = {name, pre, url, n}; sc:<id> = {t, body} — копия списка поставщика (обновляется раз в 30 минут).
-// У человека rec.own === false — мой плейлист не виден; rec.src = {<id>: {hide:[папки]}} — какие источники и папки он получает.
-async function srcAll(env) {
-  const l = await env.LINKS.list({ prefix: 's:' }), out = [];
-  for (const k of l.keys) { const r = await env.LINKS.get(k.name, 'json'); if (r) out.push(Object.assign({ id: k.name.slice(2) }, r)); }
-  return out;
-}
+// У каждого человека свои купленные плейлисты: rec.src = {<id>: {name, pre, url, n, hide:[папки]}}; rec.own === false — мой плейлист ему не виден.
+// sc:<slug>~<id> = {t, body} — копия списка поставщика (обновляется раз в 30 минут).
 async function srcFetch(url) {
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Lupo)' } });
@@ -160,11 +155,10 @@ async function linksRoutes(request, env) {
     if (full === null) return new Response('Плейлист временно недоступен', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     let body = rec.own === false ? '#EXTM3U\n' : plFilter(full, rec.hide).split(GH_RAW).join(host + '/f/');
     for (const id of Object.keys(rec.src || {})) {
-      const sr = await env.LINKS.get('s:' + id, 'json');
-      if (!sr) continue;
-      const sb = await srcBody(env, id, sr, now);
+      const sr = rec.src[id];
+      const sb = await srcBody(env, m[1] + '~' + id, sr, now);
       if (sb === null) continue;
-      body = body.replace(/\s*$/, '\n') + plStrip(plFilter(plPrefix(sb, sr.pre), rec.src[id].hide));
+      body = body.replace(/\s*$/, '\n') + plStrip(plFilter(plPrefix(sb, sr.pre), sr.hide));
     }
     return new Response(body, { headers: { 'Content-Type': 'audio/x-mpegurl; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
   }
@@ -203,7 +197,7 @@ async function linksRoutes(request, env) {
       const key = 'u:' + String(q.slug || '');
       const rec = await env.LINKS.get(key, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
-      if (q.act === 'delete') { if (rec.code) await env.LINKS.delete('c:' + rec.code.l); await env.LINKS.delete(key); }
+      if (q.act === 'delete') { if (rec.code) await env.LINKS.delete('c:' + rec.code.l); for (const id of Object.keys(rec.src || {})) await env.LINKS.delete('sc:' + String(q.slug) + '~' + id); await env.LINKS.delete(key); }
       else { rec.off = !rec.off; await env.LINKS.put(key, JSON.stringify(rec)); }
       return Response.json({ ok: true });
     }
@@ -227,40 +221,37 @@ async function linksRoutes(request, env) {
       await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true });
     }
-    if (q.act === 'src_list') return Response.json({ ok: true, sources: (await srcAll(env)).map(x => ({ id: x.id, name: x.name, pre: x.pre || '', n: x.n || 0 })) });
-    if (q.act === 'src_add') {
+    if (q.act === 'pk_addsrc') {
+      const slug = String(q.slug || ''), key = 'u:' + slug;
+      const rec = await env.LINKS.get(key, 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
       const name = String(q.name || '').trim().slice(0, 40), url = String(q.url || '').trim(), pre = String(q.pre || '').replace(/[\r\n"]/g, ' ').replace(/^\s+/, '').slice(0, 30);
       if (!name) return Response.json({ error: 'Впишите название' });
       if (!/^https?:\/\/\S+$/.test(url)) return Response.json({ error: 'Нужна ссылка, которая начинается с http' });
+      if (Object.keys(rec.src || {}).length >= 5) return Response.json({ error: 'Больше пяти плейлистов одному клиенту нельзя' });
       const r = await srcFetch(url);
       if (!r.ok) return Response.json({ error: r.status ? 'Поставщик не отдал список (ответ ' + r.status + '). Попробуйте через несколько минут.' : 'Не удалось получить список каналов по этой ссылке.' });
       const id = 'x' + Date.now().toString(36), n = (r.body.match(/#EXTINF/g) || []).length;
-      await env.LINKS.put('s:' + id, JSON.stringify({ name, pre, url, n, created: Date.now() }));
-      await env.LINKS.put('sc:' + id, JSON.stringify({ t: Date.now(), body: r.body }));
-      return Response.json({ ok: true, id, n, groups: plGroups(plPrefix(r.body, pre)).length });
-    }
-    if (q.act === 'src_del') {
-      const id = String(q.id || '');
-      await env.LINKS.delete('s:' + id); await env.LINKS.delete('sc:' + id);
-      const l = await env.LINKS.list({ prefix: 'u:' });
-      for (const k of l.keys) { const rec = await env.LINKS.get(k.name, 'json'); if (rec && rec.src && rec.src[id]) { delete rec.src[id]; await env.LINKS.put(k.name, JSON.stringify(rec)); } }
-      return Response.json({ ok: true });
+      rec.src = rec.src || {};
+      rec.src[id] = { name, pre, url, n, hide: [] };
+      await env.LINKS.put('sc:' + slug + '~' + id, JSON.stringify({ t: Date.now(), body: r.body }));
+      await env.LINKS.put(key, JSON.stringify(rec));
+      return Response.json({ ok: true, n, groups: plGroups(plPrefix(r.body, pre)).length });
     }
     if (q.act === 'pk_get') {
-      const rec = await env.LINKS.get('u:' + String(q.slug || ''), 'json');
+      const slug = String(q.slug || ''), rec = await env.LINKS.get('u:' + slug, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
       const full = await plBody(env, Date.now());
       if (full === null) return Response.json({ error: 'Плейлист временно недоступен' });
       const sources = [];
-      for (const sr of await srcAll(env)) {
-        const b = await srcBody(env, sr.id, sr, Date.now());
-        const cur = rec.src && rec.src[sr.id];
-        sources.push({ id: sr.id, name: sr.name, on: !!cur, hide: cur ? (cur.hide || []) : [], groups: b === null ? [] : plGroups(plPrefix(b, sr.pre)) });
+      for (const id of Object.keys(rec.src || {})) {
+        const sr = rec.src[id], b = await srcBody(env, slug + '~' + id, sr, Date.now());
+        sources.push({ id, name: sr.name, on: true, hide: sr.hide || [], groups: b === null ? [] : plGroups(plPrefix(b, sr.pre)) });
       }
       return Response.json({ ok: true, own: { on: rec.own !== false, hide: rec.hide || [], groups: plGroups(full) }, sources });
     }
     if (q.act === 'pk_set') {
-      const key = 'u:' + String(q.slug || '');
+      const slug = String(q.slug || ''), key = 'u:' + slug;
       const rec = await env.LINKS.get(key, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
       const full = await plBody(env, Date.now());
@@ -271,16 +262,17 @@ async function linksRoutes(request, env) {
       };
       const own = q.own || {}, oh = clean(own.hide, plGroups(full));
       if (own.on !== false && oh === null) return Response.json({ error: 'В вашем плейлисте нельзя скрыть все папки' });
-      const src = {};
-      for (const sr of await srcAll(env)) {
-        const w = (q.src || {})[sr.id];
-        if (!w || !w.on) continue;
-        const b = await srcBody(env, sr.id, sr, Date.now());
+      const src = {}, drop = [];
+      for (const id of Object.keys(rec.src || {})) {
+        const sr = rec.src[id], w = (q.src || {})[id];
+        if (!w || w.on === false) { drop.push(id); continue; }
+        const b = await srcBody(env, slug + '~' + id, sr, Date.now());
         if (b === null) return Response.json({ error: 'Плейлист «' + sr.name + '» сейчас недоступен' });
         const h = clean(w.hide, plGroups(plPrefix(b, sr.pre)));
         if (h === null) return Response.json({ error: 'В «' + sr.name + '» нельзя скрыть все папки' });
-        src[sr.id] = { hide: h };
+        src[id] = Object.assign({}, sr, { hide: h });
       }
+      for (const id of drop) await env.LINKS.delete('sc:' + slug + '~' + id);
       if (own.on === false) rec.own = false; else delete rec.own;
       if (own.on !== false && oh.length) rec.hide = oh; else delete rec.hide;
       if (Object.keys(src).length) rec.src = src; else delete rec.src;
@@ -313,7 +305,7 @@ async function linksRoutes(request, env) {
         out.push({
           slug: k.name.slice(2), name: rec.name, link: LINK_HOST + '/p/' + k.name.slice(2) + '.m3u', off: !!rec.off,
           created: rec.created, n: rec.n || 0, last: rec.last || 0,
-          code: rec.code || null, hide: (rec.hide || []).length, own: rec.own !== false, src: Object.keys(rec.src || {}), exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
+          code: rec.code || null, hide: (rec.hide || []).length, own: rec.own !== false, src: Object.values(rec.src || {}).map(x => x.name), exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
           addrs: seen.length, addrsDay: seen.filter(x => x.last > day).length,
           places: [...new Set(seen.map(x => x.place).filter(Boolean))].slice(0, 8)
         });
@@ -336,7 +328,6 @@ button.gray{background:#555}button.red{background:#b33}button.green{background:#
 <a href="/admin" style="color:#8cf;font-size:22px">← Меню</a><h1>Ссылки на плейлист</h1>
 <div id="login" class="box">Пароль:<br><input id="pass" type="password" autocomplete="current-password"> <button onclick="login()">Войти</button><div id="lerr" class="err"></div></div>
 <div id="main" style="display:none">
-<div class="box"><b>Источники — купленные плейлисты</b> (в ваш общий список не попадают)<div id="srclist"></div>Название: <input id="sname" placeholder="Например, Антифриз" style="width:min(260px,90%)"> Приставка к папкам: <input id="spre" placeholder="Антифриз · " style="width:min(200px,90%)"><br>Ссылка на плейлист: <input id="surl" placeholder="https://…" style="width:min(640px,95%)"> <button onclick="srcAdd()">Добавить источник</button><div id="srcmsg"></div></div>
 <div class="box">Имя человека:<br><input id="name" placeholder="Например, Миша"> <button onclick="create()">Создать ссылку</button><br><label style="font-size:20px"><input id="wcode" type="checkbox" checked style="width:auto"> с кодом входа (6 цифр логин + 6 цифр пароль)</label> &nbsp; Срок, дней (пусто — без срока): <input id="days" style="width:90px" inputmode="numeric">
 <div id="made"></div></div>
 <div id="list"></div></div>
@@ -356,28 +347,22 @@ const box=document.createElement('div');box.style.cssText='position:fixed;inset:
 function block(id,title,on,groups,hide){const sel=new Set(hide);let h='<div class="pk" data-id="'+id+'" style="border-top:2px solid #345;margin-top:14px;padding-top:10px"><label style="display:block;font-size:24px"><input type="checkbox" class="pkon" '+(on?'checked':'')+' style="width:auto"> <b>'+esc(title)+'</b></label><div class="pkg" style="margin-left:28px">';
 groups.forEach(x=>{h+='<label style="display:block;font-size:20px;padding:4px 0"><input type="checkbox" data-g="'+esc(x.g)+'" '+(sel.has(x.g)?'':'checked')+' style="width:auto"> '+esc(x.g||'(без папки)')+' ('+x.n+')</label>';});
 return h+'</div></div>';}
-let h='<div style="background:#1a2230;border-radius:12px;padding:20px;max-width:600px;margin:auto"><h2 style="margin-top:0">Клиент «'+esc(b.dataset.n)+'»: что он получает</h2><div style="font-size:18px">Галочка на названии — плейлист выдаётся человеку. Галочки на папках — какие папки видны.</div>';
+let h='<div style="background:#1a2230;border-radius:12px;padding:20px;max-width:600px;margin:auto"><h2 style="margin-top:0">Клиент «'+esc(b.dataset.n)+'»: что он получает</h2><div style="font-size:18px">Галочка на названии — плейлист выдаётся человеку. Галочки на папках — какие папки видны. Если снять галочку с купленного плейлиста и сохранить, он у клиента удалится.</div>';
 h+=block('own','Мой плейлист',j.own.on,j.own.groups,j.own.hide);
 j.sources.forEach(x=>{h+=block(x.id,x.name,x.on,x.groups,x.hide);});
-if(!j.sources.length)h+='<div style="margin-top:14px;font-size:18px;color:#aaa">Купленных плейлистов пока нет. Добавьте их в блоке «Источники» вверху страницы.</div>';
+h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Добавить плейлист этому клиенту</b><br>Название: <input id="an" placeholder="Например, Антифриз" style="width:min(240px,90%)"> Приставка к папкам: <input id="ap" placeholder="Антифриз · " style="width:min(180px,90%)"><br>Ссылка: <input id="au" placeholder="https://…" style="width:min(520px,95%)"> <button id="aa">Добавить</button><div id="am"></div></div>';
 h+='<br><button id="hs">Сохранить</button> <button class="gray" id="hc">Отмена</button></div>';box.innerHTML=h;document.body.appendChild(box);
 document.getElementById('hc').onclick=()=>box.remove();
+document.getElementById('aa').onclick=async()=>{const m=document.getElementById('am');m.innerHTML='Загружаю…';const r=await api({act:'pk_addsrc',slug:b.dataset.s,name:document.getElementById('an').value,pre:document.getElementById('ap').value,url:document.getElementById('au').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}box.remove();setHide(b);};
 document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{}};
 box.querySelectorAll('.pk').forEach(p=>{const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
 const r=await api(o);if(r.error){alert(r.error);return;}box.remove();load();};}
-var SRC=[];
-async function srcLoad(){const j=await api({act:'src_list'});SRC=j.sources||[];const e=document.getElementById('srclist');if(!e)return;
-e.innerHTML=SRC.length?SRC.map(x=>'<div style="margin:6px 0">'+esc(x.name)+' — каналов: '+x.n+(x.pre?' (приставка «'+esc(x.pre)+'»)':'')+' <button class="red" data-id="'+x.id+'" data-n="'+esc(x.name)+'" onclick="srcDel(this)">Удалить</button></div>').join(''):'<div style="color:#aaa">Пока нет ни одного.</div>';}
-async function srcAdd(){const m=document.getElementById('srcmsg');m.innerHTML='Загружаю…';const j=await api({act:'src_add',name:document.getElementById('sname').value,pre:document.getElementById('spre').value,url:document.getElementById('surl').value});
-if(j.error){m.innerHTML='<span class="err">'+esc(j.error)+'</span>';return;}m.innerHTML='<span class="msg">Добавлено: каналов '+j.n+', папок '+j.groups+'.</span>';
-document.getElementById('sname').value='';document.getElementById('spre').value='';document.getElementById('surl').value='';srcLoad();}
-async function srcDel(b){if(!confirm('Удалить источник «'+b.dataset.n+'»? Он пропадёт у всех, кому был выдан.'))return;await api({act:'src_del',id:b.dataset.id});srcLoad();load();}
 async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){const j=await api({act:'list'});if(j.error){document.getElementById('main').style.display='none';document.getElementById('login').style.display='';return;}show(j);}
-function show(j){document.getElementById('login').style.display='none';document.getElementById('main').style.display='';srcLoad();
+function show(j){document.getElementById('login').style.display='none';document.getElementById('main').style.display='';
 const L=j.links;document.getElementById('list').innerHTML=L.length?L.map(x=>'<div class="box'+(x.off?' off':'')+'"><b>'+esc(x.name)+'</b>'+(x.off?' — <span class="err">отключена</span>':'')+
-'<div class="link">'+x.link+'</div>'+'Получает: '+[x.own?'мой плейлист':''].concat((x.src||[]).map(id=>{const q=SRC.find(z=>z.id===id);return q?q.name:''})).filter(Boolean).join(' + ')+'<br>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
+'<div class="link">'+x.link+'</div>'+'Получает: '+[x.own?'мой плейлист':''].concat((x.src||[])).filter(Boolean).join(' + ')+'<br>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
 (x.places.length?'<br>Откуда: '+esc(x.places.join('; ')):'')+'<br><button data-l="'+x.link+'" onclick="copy(this.dataset.l,this)">Скопировать</button>'+
 '<button class="'+(x.off?'green':'gray')+'" data-s="'+x.slug+'" onclick="act(\\'toggle\\',this)">'+(x.off?'Включить':'Отключить')+'</button>'+
 (x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Зайти в клиента</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
