@@ -65,6 +65,33 @@ async function codeLogin(request, env, u, LINK_HOST) {
   await env.LINKS.put('u:' + slug, JSON.stringify(rec));
   return new Response(JSON.stringify({ ok: true, url: LINK_HOST + '/p/' + slug + '.m3u', name: rec.name }), { headers: JSON_H });
 }
+// ===== Папки для человека (4.12): rec.hide = список скрытых папок =====
+async function plBody(env, now) {
+  if (now - PL_CACHE.t > 120000 || !PL_CACHE.body) {
+    const r = await ghFile(env, 'all.m3u');
+    if (r.status !== 200) return null;
+    PL_CACHE = { t: now, body: await r.text() };
+  }
+  return PL_CACHE.body;
+}
+function groupOf(line) { const g = /group-title="([^"]*)"/.exec(line); return g ? g[1] : ''; }
+function plGroups(body) {
+  const out = [], seen = {};
+  for (const ln of body.split('\n')) if (ln.startsWith('#EXTINF')) { const g = groupOf(ln); if (!(g in seen)) { seen[g] = out.length; out.push({ g, n: 0 }); } out[seen[g]].n++; }
+  return out;
+}
+function plFilter(body, hide) {
+  if (!hide || !hide.length) return body;
+  const bad = new Set(hide), keep = [];
+  let skip = false;
+  for (const ln of body.split('\n')) {
+    if (ln.startsWith('#EXTINF')) skip = bad.has(groupOf(ln));
+    else if (ln.startsWith('#EXTM3U') || ln.trim() === '') { skip = false; }
+    if (!skip) keep.push(ln);
+    else if (!ln.startsWith('#') && ln.trim() !== '') skip = false;
+  }
+  return keep.join('\n');
+}
 async function linksRoutes(request, env) {
   const u = new URL(request.url);
   const host = 'https://' + u.hostname;
@@ -94,12 +121,9 @@ async function linksRoutes(request, env) {
     const ips = Object.keys(rec.seen);
     if (ips.length > 30) { ips.sort((a, b) => rec.seen[a].last - rec.seen[b].last); delete rec.seen[ips[0]]; }
     await env.LINKS.put(key, JSON.stringify(rec));
-    if (now - PL_CACHE.t > 120000 || !PL_CACHE.body) {
-      const r = await ghFile(env, 'all.m3u');
-      if (r.status !== 200) return new Response('Плейлист временно недоступен', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-      PL_CACHE = { t: now, body: await r.text() };
-    }
-    const body = PL_CACHE.body.split(GH_RAW).join(host + '/f/');
+    const full = await plBody(env, now);
+    if (full === null) return new Response('Плейлист временно недоступен', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    const body = plFilter(full, rec.hide).split(GH_RAW).join(host + '/f/');
     return new Response(body, { headers: { 'Content-Type': 'audio/x-mpegurl; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
   }
   // Логотипы и телепрограмма из хранилища
@@ -141,6 +165,26 @@ async function linksRoutes(request, env) {
       else { rec.off = !rec.off; await env.LINKS.put(key, JSON.stringify(rec)); }
       return Response.json({ ok: true });
     }
+    if (q.act === 'groups') {
+      const rec = await env.LINKS.get('u:' + String(q.slug || ''), 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      const full = await plBody(env, Date.now());
+      if (full === null) return Response.json({ error: 'Плейлист временно недоступен' });
+      return Response.json({ ok: true, groups: plGroups(full), hide: rec.hide || [] });
+    }
+    if (q.act === 'sethide') {
+      const key = 'u:' + String(q.slug || '');
+      const rec = await env.LINKS.get(key, 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      const full = await plBody(env, Date.now());
+      if (full === null) return Response.json({ error: 'Плейлист временно недоступен' });
+      const known = new Set(plGroups(full).map(x => x.g));
+      const hide = (Array.isArray(q.hide) ? q.hide : []).map(String).filter(g => known.has(g));
+      if (hide.length >= known.size) return Response.json({ error: 'Нельзя скрыть все папки' });
+      if (hide.length) rec.hide = hide; else delete rec.hide;
+      await env.LINKS.put(key, JSON.stringify(rec));
+      return Response.json({ ok: true });
+    }
     if (q.act === 'makecode' || q.act === 'setdays') {
       const key = 'u:' + String(q.slug || '');
       const rec = await env.LINKS.get(key, 'json');
@@ -167,7 +211,7 @@ async function linksRoutes(request, env) {
         out.push({
           slug: k.name.slice(2), name: rec.name, link: LINK_HOST + '/p/' + k.name.slice(2) + '.m3u', off: !!rec.off,
           created: rec.created, n: rec.n || 0, last: rec.last || 0,
-          code: rec.code || null, exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
+          code: rec.code || null, hide: (rec.hide || []).length, exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
           addrs: seen.length, addrsDay: seen.filter(x => x.last > day).length,
           places: [...new Set(seen.map(x => x.place).filter(Boolean))].slice(0, 8)
         });
@@ -204,6 +248,13 @@ if(j.error){m.innerHTML='<div class="err">'+j.error+'</div>';return;}
 m.innerHTML='<div class="msg">Готово. Ссылка для «'+esc(n)+'»:</div><div class="link">'+j.link+'</div><button onclick="copy(\\''+j.link+'\\',this)">Скопировать</button>'+(j.code?'<div class="msg">Вход по коду: логин <b>'+j.code.l+'</b>, пароль <b>'+j.code.p+'</b></div>':'');
 document.getElementById('name').value='';load();}
 async function act(a,b){if(a==='delete'&&!confirm('Удалить ссылку «'+b.dataset.n+'» навсегда? Человек больше не сможет её открыть.'))return;await api({act:a,slug:b.dataset.s});load();}
+async function setHide(b){const j=await api({act:'groups',slug:b.dataset.s});if(j.error){alert(j.error);return;}
+const sel=new Set(j.hide);const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;background:#000c;overflow:auto;z-index:9;padding:20px';
+let h='<div style="background:#1a2230;border-radius:12px;padding:20px;max-width:560px;margin:auto"><h2 style="margin-top:0">Какие папки видит «'+esc(b.dataset.n)+'»</h2><div style="font-size:18px;margin-bottom:10px">Галочка — папка видна. Уберите галочку, чтобы скрыть.</div>';
+j.groups.forEach((x,i)=>{h+='<label style="display:block;font-size:20px;padding:6px 0"><input type="checkbox" data-g="'+esc(x.g)+'" '+(sel.has(x.g)?'':'checked')+' style="width:auto"> '+esc(x.g||'(без папки)')+' ('+x.n+')</label>';});
+h+='<br><button id="hs">Сохранить</button> <button class="gray" id="hc">Отмена</button></div>';box.innerHTML=h;document.body.appendChild(box);
+document.getElementById('hc').onclick=()=>box.remove();
+document.getElementById('hs').onclick=async()=>{const hide=[...box.querySelectorAll('input')].filter(i=>!i.checked).map(i=>i.dataset.g);const r=await api({act:'sethide',slug:b.dataset.s,hide});if(r.error){alert(r.error);return;}box.remove();load();};}
 async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){const j=await api({act:'list'});if(j.error){document.getElementById('main').style.display='none';document.getElementById('login').style.display='';return;}show(j);}
@@ -212,7 +263,7 @@ const L=j.links;document.getElementById('list').innerHTML=L.length?L.map(x=>'<di
 '<div class="link">'+x.link+'</div>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
 (x.places.length?'<br>Откуда: '+esc(x.places.join('; ')):'')+'<br><button data-l="'+x.link+'" onclick="copy(this.dataset.l,this)">Скопировать</button>'+
 '<button class="'+(x.off?'green':'gray')+'" data-s="'+x.slug+'" onclick="act(\\'toggle\\',this)">'+(x.off?'Включить':'Отключить')+'</button>'+
-(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
+(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Папки'+(x.hide?' (скрыто '+x.hide+')':'')+'</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
 if(P)load();
 </script></body></html>`;
 // ===== Список каналов (3.12): Марк сам двигает, переименовывает и удаляет каналы =====
