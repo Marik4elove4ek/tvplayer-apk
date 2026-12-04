@@ -523,6 +523,7 @@ const DvbSub = (() => {
     const input = el && el.classList && el.classList.contains('fbox') && el.querySelector('input');
     if (!input) return false;
     const k = e.keyCode;
+    if (k === 13) { if (!e.repeat) codePad(input.id); return true; }
     let d = -1;
     if (k >= 48 && k <= 57) d = k - 48;
     else if (k >= 96 && k <= 105) d = k - 96;
@@ -537,6 +538,17 @@ const DvbSub = (() => {
   ['code-login', 'code-pass'].forEach(id => {
     $(id).addEventListener('input', () => { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 6); });
   });
+  // OK на строке логина или пароля — та же цифровая панель, что у PIN-кода (клавиатура Samsung с цифрами не работает).
+  // Набрали 6 цифр — панель закрывается, курсор идёт дальше
+  function codePad(id) {
+    const back = Nav.state();
+    const title = t(id === 'code-login' ? 'code_login_hint' : 'code_pass_hint');
+    inputDialog(title, '', 'pin', v => {
+      $(id).value = v.replace(/\D/g, '').slice(0, 6);
+      back();
+      Nav.focus(id === 'code-login' ? $('code-pass').closest('.fbox') : $('btn-code-go'));
+    }, back, 6, true);
+  }
   $('btn-code-tab').onclick = openCode;
   $('btn-code-cancel').onclick = () => { if (!codeBusy) openAdd(); };
   // Номер этого устройства для лимита устройств на один код (случайный, создаётся один раз)
@@ -656,7 +668,7 @@ const DvbSub = (() => {
   // ---------- Настройки: порядок как в Android (от главного к редкому) ----------
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文']];
-  const VERSION = '0.82';
+  const VERSION = '0.83';
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -1870,12 +1882,12 @@ const DvbSub = (() => {
   // ---------- Ввод текста / PIN-кода ----------
   // password === 'pin' — PIN-код: своя цифровая панель (пульт или цифры на пульте), клавиатура телевизора не открывается.
   // pinLen — длина уже заданного кода: набрали столько цифр — проверка сама, без «OK»
-  function inputDialog(title, value, password, onOk, onCancel, pinLen) {
+  function inputDialog(title, value, password, onOk, onCancel, pinLen, plain) {
     const pinMode = password === 'pin';
     $('input').classList.toggle('pin-mode', pinMode);
     $('pin-dots').classList.toggle('hidden', !pinMode);
     $('pin-pad').classList.toggle('hidden', !pinMode);
-    if (pinMode) return pinDialog(title, onOk, onCancel, pinLen);
+    if (pinMode) return pinDialog(title, onOk, onCancel, pinLen, plain);
     $('input-title').textContent = title;
     const f = $('input-field');
     f.type = password ? 'password' : 'text';
@@ -1889,13 +1901,15 @@ const DvbSub = (() => {
     Nav.setScope($('input'), () => { close(); if (onCancel) onCancel(); });
     Nav.focus($('input').querySelector('.fbox'));
   }
-  function pinDialog(title, onOk, onCancel, pinLen) {
+  function pinDialog(title, onOk, onCancel, pinLen, plain) {
     $('input-title').textContent = title;
     $('input-error').textContent = '';
     let code = '';
     const dots = $('pin-dots'), pad = $('pin-pad');
     const draw = () => {
       dots.innerHTML = '';
+      // Логин и пароль входа по коду видны цифрами (plain), PIN — точками
+      if (plain) { const b = document.createElement('b'); b.style.cssText = 'font-size:44px;letter-spacing:10px;min-height:52px'; b.textContent = code || ' '; dots.appendChild(b); return; }
       for (let i = 0; i < Math.max(pinLen || 4, code.length); i++) {
         const d = document.createElement('span');
         if (i < code.length) d.className = 'on';
