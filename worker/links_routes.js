@@ -325,11 +325,12 @@ body{font-size:18px}
 <button onclick="plDlg()">＋ Добавить плейлист</button>
 <button onclick="foDlg()">⇅ Порядок папок</button>
 <button onclick="newFolder()">＋ Создать папку</button>
-<div id="status"></div></div>
+<div id="status"></div>
+<div id="selbar" style="margin:8px 0 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="small" id="selmv" onclick="mvSel()" disabled>Перенести отмеченные в папку</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div></div>
 <div id="wrap">
 <input id="search" type="search" placeholder="🔍 Поиск канала во всех папках" oninput="draw()">
 <div id="folders"></div>
-<div id="selbar" style="margin:6px 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="small" id="selmv" onclick="mvSel()" disabled>Перенести отмеченные в папку</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div>
+
 <div id="list"></div>
 <h2 id="delh"></h2><div id="dels"></div>
 </div></div>
