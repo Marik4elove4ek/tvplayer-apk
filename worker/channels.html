@@ -125,11 +125,18 @@ function row(fi, i, search) {
     '<button class="gray small" onclick="mv(' + fi + ',' + i + ',1)" title="Ниже">▼</button>' +
     '<button class="small" onclick="toPlace(' + fi + ',' + i + ')">На место №</button>' +
     '<button class="small" onclick="toFolder(' + fi + ',' + i + ')">В папку</button>' +
+    '<button class="gray small" onclick="copyName(this,' + fi + ',' + i + ')">Копировать название</button>' +
     '<button class="small" onclick="ren(' + fi + ',' + i + ')">Переименовать</button>' +
     '<button class="small" onclick="logoDlg(' + fi + ',' + i + ')">Логотип</button>' +
     '<button class="red small" onclick="del(' + fi + ',' + i + ')">Удалить</button></div></div>';
 }
 function changed() { setDirty(true); draw(); }
+// Скопировать название канала (строку нельзя выделить мышкой: её можно тянуть)
+function copyName(b, fi, i) {
+  var n = F[fi].ch[i].n, done = function () { var t = b.textContent; b.textContent = 'Скопировано'; setTimeout(function () { b.textContent = t; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(n).then(done, function () { prompt('Скопируйте название:', n); });
+  else prompt('Скопируйте название:', n);
+}
 // Новая папка: ставится перед «♥18+» (если она последняя), иначе в конец
 function newFolder() {
   var n = prompt('Название новой папки:', ''); if (n === null) return;

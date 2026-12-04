@@ -61,6 +61,16 @@ async function codeLogin(request, env, u, LINK_HOST) {
   if (rec.off) return new Response(JSON.stringify({ ok: false, error: 'off' }), { headers: JSON_H });
   if (rec.exp && Date.now() > rec.exp) return new Response(JSON.stringify({ ok: false, error: 'expired' }), { headers: JSON_H });
   const ci = clientInfo(request), now = Date.now();
+  // Не больше rec.maxDev (по умолчанию 2) разных устройств на один код; старые приложения без номера устройства пропускаем
+  const d = (u.searchParams.get('d') || '').trim();
+  if (/^[\w-]{8,40}$/.test(d)) {
+    rec.dev = rec.dev || {};
+    if (!rec.dev[d]) {
+      if (Object.keys(rec.dev).length >= (rec.maxDev || 2)) return new Response(JSON.stringify({ ok: false, error: 'devices' }), { headers: JSON_H });
+      rec.dev[d] = { first: now };
+    }
+    rec.dev[d].last = now; rec.dev[d].place = ci.place; rec.dev[d].ua = ci.ua;
+  }
   rec.codeIn = (rec.codeIn || 0) + 1; rec.codeLast = now; rec.codePlace = ci.place;
   await env.LINKS.put('u:' + slug, JSON.stringify(rec));
   return new Response(JSON.stringify({ ok: true, url: LINK_HOST + '/p/' + slug + '.m3u', name: rec.name }), { headers: JSON_H });
@@ -291,6 +301,15 @@ async function linksRoutes(request, env) {
       await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true });
     }
+    if (q.act === 'setdev') {
+      const key = 'u:' + String(q.slug || ''), rec = await env.LINKS.get(key, 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      if (q.reset) rec.dev = {};
+      const n = parseInt(q.max, 10);
+      if (n >= 1 && n <= 20) { if (n === 2) delete rec.maxDev; else rec.maxDev = n; }
+      await env.LINKS.put(key, JSON.stringify(rec));
+      return Response.json({ ok: true });
+    }
     if (q.act === 'makecode' || q.act === 'setdays') {
       const key = 'u:' + String(q.slug || '');
       const rec = await env.LINKS.get(key, 'json');
@@ -317,7 +336,7 @@ async function linksRoutes(request, env) {
         out.push({
           slug: k.name.slice(2), name: rec.name, link: LINK_HOST + '/p/' + k.name.slice(2) + '.m3u', off: !!rec.off,
           created: rec.created, n: rec.n || 0, last: rec.last || 0,
-          code: rec.code || null, hide: (rec.hide || []).length, own: rec.own !== false, src: Object.values(rec.src || {}).map(x => x.name), exp: rec.exp || 0, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
+          code: rec.code || null, hide: (rec.hide || []).length, own: rec.own !== false, src: Object.values(rec.src || {}).map(x => x.name), exp: rec.exp || 0, maxDev: rec.maxDev || 2, devN: Object.keys(rec.dev || {}).length, codeIn: rec.codeIn || 0, codeLast: rec.codeLast || 0,
           addrs: seen.length, addrsDay: seen.filter(x => x.last > day).length,
           places: [...new Set(seen.map(x => x.place).filter(Boolean))].slice(0, 8)
         });
@@ -371,6 +390,8 @@ document.getElementById('aa').onclick=async()=>{const m=document.getElementById(
 document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{},ord:[]};
 box.querySelectorAll('.pk').forEach(p=>{o.ord.push(p.dataset.id);const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
 const r=await api(o);if(r.error){alert(r.error);return;}box.remove();load();};}
+async function setDev(b){const m=prompt('Сколько устройств могут войти по коду этого клиента? (сейчас '+b.dataset.m+', занято '+b.dataset.k+')',b.dataset.m);if(m===null)return;const r=await api({act:'setdev',slug:b.dataset.s,max:m.trim()});if(r.error){alert(r.error);return;}load();}
+async function freeDev(b){if(!confirm('Освободить все места устройств у «'+b.dataset.n+'»? Ему можно будет войти заново с любых устройств.'))return;await api({act:'setdev',slug:b.dataset.s,reset:true});load();}
 async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){const j=await api({act:'list'});if(j.error){document.getElementById('main').style.display='none';document.getElementById('login').style.display='';return;}show(j);}
@@ -379,7 +400,7 @@ const L=j.links;document.getElementById('list').innerHTML=L.length?L.map(x=>'<di
 '<div class="link">'+x.link+'</div>'+'Получает: '+[x.own?'мой плейлист':''].concat((x.src||[])).filter(Boolean).join(' + ')+'<br>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
 (x.places.length?'<br>Откуда: '+esc(x.places.join('; ')):'')+'<br><button data-l="'+x.link+'" onclick="copy(this.dataset.l,this)">Скопировать</button>'+
 '<button class="'+(x.off?'green':'gray')+'" data-s="'+x.slug+'" onclick="act(\\'toggle\\',this)">'+(x.off?'Включить':'Отключить')+'</button>'+
-(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Зайти в клиента</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
+(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+(x.code?'<button class="gray" data-s="'+x.slug+'" data-m="'+x.maxDev+'" data-k="'+x.devN+'" onclick="setDev(this)">Устройства: '+x.devN+' из '+x.maxDev+'</button><button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="freeDev(this)">Освободить места</button>':'')+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Зайти в клиента</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
 if(P)load();
 </script></body></html>`;
 // ===== Список каналов (3.12): Марк сам двигает, переименовывает и удаляет каналы =====
