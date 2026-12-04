@@ -245,6 +245,11 @@ function plDlg() {
     '<input id="plnew" placeholder="Название новой папки, например «Проверка»"><br>' +
     '<button class="green" id="plok" onclick="plAdd()">Добавить</button></div> <button class="gray" onclick="closeM()">Отмена</button>';
   $('modal').style.display = 'flex';
+  // В строку ссылки вставили сам текст плейлиста (#EXTM3U…) — читаем его сразу, как файл (Марк, 4.12)
+  $('plurl').addEventListener('paste', function (e) {
+    var t = (e.clipboardData || window.clipboardData).getData('text');
+    if (t && t.indexOf('#EXTINF') >= 0) { e.preventDefault(); $('plurl').value = '(вставлен текст плейлиста)'; plShow(plParse(t)); }
+  });
 }
 function plParse(text) {
   var lines = String(text || '').split(/\r?\n/), out = [], cur = null, opt = {};
@@ -275,7 +280,10 @@ function plShow(list) {
   $('plfold').style.display = '';
 }
 async function plFetch() {
-  var u = $('plurl').value.trim(); $('plmsg').innerHTML = 'Загружаю…';
+  var u = $('plurl').value.trim();
+  if (PL && u === '(вставлен текст плейлиста)') return;
+  if (u.indexOf('#EXTINF') >= 0) { plShow(plParse(u.replace(/\s+(#EXT)/g, '\n$1').replace(/\s+(https?:\/\/)/g, '\n$1'))); return; }
+  $('plmsg').innerHTML = 'Загружаю…';
   var j = await api({ act: 'chan_fetch', url: u });
   if (j.error) { $('plmsg').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
   plShow(plParse(j.text));
