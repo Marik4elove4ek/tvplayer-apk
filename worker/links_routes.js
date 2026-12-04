@@ -192,7 +192,10 @@ async function chanApi(q, env) {
     const viewObj = await rawGet('admin_view.json');
     if (!viewObj) return Response.json({ error: 'Список каналов ещё не готов: нужна одна сборка плейлиста.' });
     const order = await rawGet('admin_order.json');
-    return Response.json({ ok: true, view: viewObj, order, run: await lastRun(env), canSave: !!env.GH_WRITE });
+    // ver — «версия» сохранённого списка: страница присылает её при сохранении, чтобы не затереть чужое сохранение
+    const meta = await ghApi(env, 'GET', '/contents/admin_order.json?ref=main');
+    const ver = meta.status === 200 ? meta.j.sha : '';
+    return Response.json({ ok: true, view: viewObj, order, ver, run: await lastRun(env), canSave: !!env.GH_WRITE });
   }
   if (q.act === 'chan_status') return Response.json({ ok: true, run: await lastRun(env) });
   // Плейлист по ссылке для «Добавить плейлист»: сервер скачивает текст (у браузера страницы чужие сайты закрыты)
@@ -241,14 +244,18 @@ async function chanApi(q, env) {
     });
     const text = JSON.stringify(clean, null, 1) + '\n';
     const cur = await ghApi(env, 'GET', '/contents/admin_order.json?ref=main');
+    // Защита: если список сохранили в другом месте (телефон, другая вкладка, Claude) после открытия этой страницы — не сохраняем
+    const curVer = cur.status === 200 ? cur.j.sha : '';
+    if (String(q.base || '') !== curVer) return Response.json({ stale: true, error: 'Список уже изменили в другом месте (на другом устройстве, в другой вкладке или Claude). Чтобы ничего не затереть, это сохранение не выполнено. Нажмите «Загрузить свежий список» и повторите свои изменения.' });
     const put = await ghApi(env, 'PUT', '/contents/admin_order.json', {
       message: 'Порядок каналов со страницы Марка', content: b64enc(text), branch: 'main', ...(cur.status === 200 ? { sha: cur.j.sha } : {})
     });
     if (put.status !== 200 && put.status !== 201) return Response.json({ error: 'Не удалось сохранить (код ' + put.status + ')' });
     const d = await ghApi(env, 'POST', '/actions/workflows/playlists.yml/dispatches', { ref: 'main' });
-    if (d.status !== 204) return Response.json({ ok: true, warn: 'Сохранено, но сборка не запустилась (код ' + d.status + '). Она пройдёт ночью сама.' });
     PL_CACHE.t = 0;
-    return Response.json({ ok: true });
+    const newVer = put.j && put.j.content ? put.j.content.sha : '';
+    if (d.status !== 204) return Response.json({ ok: true, ver: newVer, warn: 'Сохранено, но сборка не запустилась (код ' + d.status + '). Она пройдёт ночью сама.' });
+    return Response.json({ ok: true, ver: newVer });
   }
   return Response.json({ error: 'Неизвестное действие' });
 }
@@ -329,7 +336,7 @@ body{font-size:18px}
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script>
 var P = localStorage.getItem('lupoPass') || '';
-var SEL = {}, ADD0 = {}, VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false;
+var SEL = {}, ADD0 = {}, VIEW = null, ORDER = null, F = [], DEL = [], cur = 0, dirty = false, dragFrom = -1, polling = null, canSave = false, VER = '';
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function logoUrl(l) { return (l || '').replace('https://raw.githubusercontent.com/Marik4elove4ek/tv-lists/main/', '/f/'); }
@@ -345,7 +352,7 @@ async function load() {
   if (j.error === 'Неверный пароль') { $('app').style.display = 'none'; $('login').style.display = ''; return; }
   $('login').style.display = 'none'; $('app').style.display = '';
   if (j.error) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
-  VIEW = j.view; ORDER = j.order; canSave = j.canSave;
+  VIEW = j.view; ORDER = j.order; canSave = j.canSave; VER = j.ver || '';
   var keep = F[cur] ? F[cur].f : null;
   var CL = {}; if (ORDER && ORDER.folders) Object.keys(ORDER.folders).forEach(function (f) { ORDER.folders[f].forEach(function (e) { if (e.l) CL[e.k] = e.l; }); });
   F = VIEW.folders.map(function (x) { return { f: x.f, ch: x.ch.map(function (c) { return { k: c.k, n: c.n, l: c.l, l0: c.l, lc: CL[c.k] || '', n0: c.n, f0: x.f }; }) }; });
@@ -623,8 +630,10 @@ async function save() {
   var order = { folder_order: F.map(function (x) { return x.f; }), folders: {}, deleted: DEL.filter(function (d) { return d.k.indexOf('add|') !== 0; }).map(function (d) { return d.k; }), added: [] };
   F.forEach(function (x) { x.ch.forEach(function (c) { if (c.added && c.url) { var a = { id: c.k.slice(4), n: c.n, u: c.url, f: x.f }; if (c.lc) a.l = c.lc; order.added.push(a); } }); });
   F.forEach(function (x) { order.folders[x.f] = x.ch.map(function (c) { var e = { k: c.k, n: c.n }; if (c.lc) e.l = c.lc; return e; }); });
-  var j = await api({ act: 'chan_save', order: order });
+  var j = await api({ act: 'chan_save', order: order, base: VER });
+  if (j.stale) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span> <button onclick="if (confirm(\'Загрузить свежий список? Несохранённые изменения на этой странице пропадут.\')) load()">Загрузить свежий список</button>'; $('save').disabled = false; return; }
   if (j.error) { $('status').innerHTML = '<span class="err">' + esc(j.error) + '</span>'; $('save').disabled = false; return; }
+  if (j.ver) VER = j.ver;
   dirty = false; $('undo').disabled = true;
   $('status').innerHTML = j.warn ? '<span class="warn">' + esc(j.warn) + '</span>' : '<span class="warn">Сохранено. Плейлист обновляется — обычно 3–4 минуты…</span>';
   startPoll(Date.now());
