@@ -261,12 +261,6 @@ function plShow(list) {
   var groups = {}; list.forEach(function (x) { if (x.g) groups[x.g] = 1; });
   $('plmsg').innerHTML = '<span class="ok">Найдено каналов: ' + list.length + (Object.keys(groups).length ? ' (папок в плейлисте: ' + Object.keys(groups).length + ')' : '') + '.</span>';
   $('plfold').style.display = '';
-  var sel = $('plsel'), ko = sel.querySelector('option[value="keep"]'); if (ko) ko.remove();
-  if (Object.keys(groups).length) {
-    var o = document.createElement('option'); o.value = 'keep'; o.textContent = 'Папки как у поставщика (каждая отдельно)';
-    sel.insertBefore(o, sel.firstChild); sel.value = 'keep';
-    $('plnew').style.display = ''; $('plnew').placeholder = 'Приставка к названиям папок (можно пусто), например «Антифриз · »';
-  } else { if (sel.value === 'keep') sel.value = 'new'; $('plnew').placeholder = 'Название новой папки, например «Проверка»'; }
 }
 async function plFetch() {
   var u = $('plurl').value.trim(); $('plmsg').innerHTML = 'Загружаю…';
@@ -281,18 +275,6 @@ function plFile(inp) {
 function plAdd() {
   if (!PL || !PL.length) return;
   var k = $('plsel').value, fi;
-  if (k === 'keep') {
-    var pre = $('plnew').value.replace(/[\r\n"]/g, ' ').replace(/^\s+/, ''), base0 = Date.now().toString(36), first = -1;
-    PL.forEach(function (x, i) {
-      var nm = (pre + (x.g || 'Без папки')).replace(/\s+$/, ''), f2 = F.findIndex(function (y) { return y.f === nm; });
-      if (f2 < 0) { F.push({ f: nm, ch: [] }); f2 = F.length - 1; }
-      if (first < 0) first = f2;
-      F[f2].ch.push({ k: 'add|' + base0 + i.toString(36), n: x.n, n0: x.n, l: x.l, l0: '', lc: x.l, f0: F[f2].f, url: x.u, added: true });
-    });
-    var n0 = PL.length; closeM(); cur = first; $('search').value = ''; changed(); window.scrollTo(0, 0);
-    $('status').innerHTML = '<span class="ok">Добавлено каналов: ' + n0 + ', папки как у поставщика. Проверьте и нажмите «Сохранить и обновить плейлист».</span>';
-    return;
-  }
   if (k === 'new') {
     var name = $('plnew').value.replace(/[\r\n"]/g, ' ').trim();
     if (!name) { $('plmsg').innerHTML = '<span class="err">Впишите название новой папки.</span>'; return; }
