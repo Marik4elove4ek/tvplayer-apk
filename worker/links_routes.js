@@ -329,7 +329,7 @@ body{font-size:18px}
 <div id="wrap">
 <input id="search" type="search" placeholder="🔍 Поиск канала во всех папках" oninput="draw()">
 <div id="folders"></div>
-<div id="selbar" style="margin:6px 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div>
+<div id="selbar" style="margin:6px 0"><button class="gray small" onclick="selAll()">Отметить все в папке</button> <button class="gray small" onclick="selNone()">Снять отметки</button> <button class="small" id="selmv" onclick="mvSel()" disabled>Перенести отмеченные в папку</button> <button class="red small" id="seldel" onclick="delSel()" disabled>Удалить отмеченные</button></div>
 <div id="list"></div>
 <h2 id="delh"></h2><div id="dels"></div>
 </div></div>
@@ -597,7 +597,20 @@ function visibleKeys() {
   else F[cur].ch.forEach(function (c) { ks.push(c.k); });
   return ks;
 }
-function selCount() { var n = Object.keys(SEL).length; $('seldel').disabled = !n; $('seldel').textContent = 'Удалить отмеченные' + (n ? ' (' + n + ')' : ''); }
+function selCount() { var n = Object.keys(SEL).length; $('seldel').disabled = !n; $('seldel').textContent = 'Удалить отмеченные' + (n ? ' (' + n + ')' : ''); $('selmv').disabled = !n; $('selmv').textContent = 'Перенести отмеченные в папку' + (n ? ' (' + n + ')' : ''); }
+// Перенос всех отмеченных каналов (из любых папок и из поиска) в одну папку — в её конец, в прежнем порядке
+function mvSel() {
+  var n = Object.keys(SEL).length; if (!n) return;
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Отмечено каналов: ' + n + '. В какую папку перенести?</h2>' + F.map(function (x, k) { return '<button style="display:block;width:100%;text-align:left" onclick="doMvSel(' + k + ')">' + esc(x.f) + '</button>'; }).join('') + '<br><button class="gray" onclick="closeM()">Отмена</button>';
+  $('modal').style.display = 'flex';
+}
+function doMvSel(k) {
+  var to = F[k], moved = [];
+  F.forEach(function (x) { if (x === to) return; x.ch = x.ch.filter(function (c) { if (!SEL[c.k]) return true; moved.push(c); return false; }); });
+  moved.forEach(function (c) { to.ch.push(c); });
+  SEL = {}; closeM(); changed();
+  $('status').innerHTML = '<span class="ok">Перенесено в «' + esc(to.f) + '»: ' + moved.length + ' (в конец папки). Не забудьте нажать «Сохранить».</span>';
+}
 function selTog(cb) { if (cb.checked) SEL[cb.dataset.k] = 1; else delete SEL[cb.dataset.k]; cb.parentNode.classList.toggle('picked', cb.checked); selCount(); }
 function nameTog(el) { var cb = el.parentNode.querySelector('.selbox'); if (!cb) return; cb.checked = !cb.checked; selTog(cb); }
 function selAll() { visibleKeys().forEach(function (k) { SEL[k] = 1; }); draw(); }
