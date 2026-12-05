@@ -489,7 +489,7 @@ const Player = (() => {
     fail("AVPlay: " + msg);
   }
   function resolveRedirect(url, done) {
-    let fin = false;
+    let fin = false, got = false;
     const t0 = Date.now();
     const end = (u) => {
       if (fin) return;
@@ -501,15 +501,16 @@ const Player = (() => {
       x.open("GET", url, true);
       x.timeout = 4e3;
       x.onreadystatechange = () => {
-        if (x.readyState < 2) return;
-        const r = x.responseURL;
+        if (x.readyState < 2 || fin || got) return;
+        const r = x.responseURL, st = x.status;
+        got = true;
         try {
           x.abort();
         } catch (e) {
         }
-        const ok = r && /^https?:\/\//i.test(r) && x.status > 0 && x.status < 400;
+        const ok = r && /^https?:\/\//i.test(r) && !/^(0|[45]\d\d)$/.test(String(st)) || r && /^https?:\/\//i.test(r) && hostOf(r) && hostOf(r) !== hostOf(url);
         try {
-          Store.addLog((/* @__PURE__ */ new Date()).toLocaleString() + " — redirect\n" + hostOf(url) + " → " + (r ? hostOf(r) : "?") + " (HTTP " + x.status + (ok ? "" : ", не использован") + ") " + (Date.now() - t0) + " ms");
+          Store.addLog((/* @__PURE__ */ new Date()).toLocaleString() + " — redirect\n" + hostOf(url) + " → " + (r ? hostOf(r) : "?") + " (HTTP " + st + (ok ? "" : ", не использован") + ") " + (Date.now() - t0) + " ms");
         } catch (e) {
         }
         end(ok ? r : url);

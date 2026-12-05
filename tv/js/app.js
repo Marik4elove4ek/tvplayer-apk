@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.89';
+  const VERSION = '0.90';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
