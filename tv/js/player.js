@@ -488,7 +488,41 @@ const Player = (() => {
     }
     fail("AVPlay: " + msg);
   }
-  function startAv(url, my) {
+  function resolveRedirect(url, done) {
+    let fin = false;
+    const end = (u) => {
+      if (fin) return;
+      fin = true;
+      done(u);
+    };
+    try {
+      const x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.timeout = 4e3;
+      x.onreadystatechange = () => {
+        if (x.readyState < 2) return;
+        const r = x.responseURL;
+        try {
+          x.abort();
+        } catch (e) {
+        }
+        end(r && /^https?:\/\//i.test(r) && x.status > 0 && x.status < 400 ? r : url);
+      };
+      x.onerror = x.ontimeout = () => end(url);
+      x.send();
+      setTimeout(() => end(url), 4500);
+    } catch (e) {
+      end(url);
+    }
+  }
+  function startAv(url, my, resolved) {
+    if (!resolved && /^https?:\/\/[^|]*\.m3u8(\?|$)/i.test(url)) {
+      opening = true;
+      resolveRedirect(url, (u) => {
+        if (my === token) startAv(u, my, true);
+      });
+      return;
+    }
     document.documentElement.classList.add("av-on");
     opening = true;
     try {
