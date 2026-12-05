@@ -508,3 +508,4 @@ html.av-on.split-web #video { display: block !important; background: #000; }
 [data-chk="warn"]::before { color: #fb3; }
 [data-chk="bad"]::before { color: #f44; }
 [data-chk="run"]::before { color: #888; }
+#chkbar { display: none; position: fixed; top: 24px; right: 24px; z-index: 9999; background: rgba(20,20,28,.92); color: #eee; font-size: 26px; line-height: 1.35; padding: 14px 22px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.5); pointer-events: none; }

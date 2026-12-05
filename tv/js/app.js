@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.97';
+  const VERSION = '0.98';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1464,6 +1464,32 @@ const DvbSub = /* @__PURE__ */ (() => {
     const list = other ? ((Store.channels(pid) || {}).channels || []).map((c) => Object.assign({ _pl: pid }, c)) : channels;
     return list.filter((c) => c.group === g);
   }
+  let chkBarTm = 0;
+  function chkBar(name, done, total, n, fin) {
+    let el = document.getElementById("chkbar");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "chkbar";
+      document.body.appendChild(el);
+    }
+    el.textContent = "";
+    const line = (txt, cls) => {
+      const d = document.createElement("div");
+      if (cls) d.className = cls;
+      d.textContent = txt;
+      el.appendChild(d);
+    };
+    line((fin ? "✓ " : "⟳ ") + t("check_channels") + ": " + name);
+    line(done + " / " + total);
+    line("● " + n.ok + "   ● " + n.warn + "   ● " + n.bad, "chk-n");
+    const sp = el.querySelector(".chk-n");
+    sp.innerHTML = '<span style="color:#3c3">● ' + n.ok + '</span>   <span style="color:#fb3">● ' + n.warn + '</span>   <span style="color:#f44">● ' + n.bad + "</span>";
+    el.style.display = "block";
+    clearTimeout(chkBarTm);
+    if (fin) chkBarTm = setTimeout(() => {
+      el.style.display = "none";
+    }, 15e3);
+  }
   async function checkGroup(g, pid) {
     const list = groupChannels(g, pid).filter((c) => c.url);
     if (!list.length) return;
@@ -1472,8 +1498,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       CHK.set(favKey(c), "run");
       chkPaint(favKey(c));
     });
-    toast(t("check_running", list.length));
     const n = { ok: 0, warn: 0, bad: 0 };
+    chkBar(groupLabel(g), 0, list.length, n);
     let i = 0;
     const worker = async () => {
       while (i < list.length && run === chkRun) {
@@ -1487,10 +1513,14 @@ const DvbSub = /* @__PURE__ */ (() => {
         CHK.set(k, v);
         n[v]++;
         chkPaint(k);
+        chkBar(groupLabel(g), n.ok + n.warn + n.bad, list.length, n);
       }
     };
     await Promise.all([worker(), worker()]);
-    if (run === chkRun) toast(t("check_done", n.ok, n.warn, n.bad));
+    if (run === chkRun) {
+      toast(t("check_done", n.ok, n.warn, n.bad));
+      chkBar(groupLabel(g), list.length, list.length, n, true);
+    }
   }
   function groupsOf(list) {
     return [FAV, ALL, ...new Set(list.map((c) => c.group))];
