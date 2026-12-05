@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.95';
+  const VERSION = '0.96';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1335,21 +1335,153 @@ const DvbSub = /* @__PURE__ */ (() => {
     }, back);
   }
   function groupMenu(g, pid, back) {
-    if (g === FAV || g === ALL || g === GFAV || isAdultFolder(g)) return back();
-    const k = groupKey(g, pid);
-    const on = isGroupLocked(g, pid);
-    pick(groupLabel(g), [{ label: t(on ? "unlock_group" : "lock_group") }], () => {
-      if (on) checkPin(() => {
-        Store.saveLockedGroups(Store.lockedGroups().filter((x) => x !== k));
-        toast(t("group_unlocked"));
+    const items = [], acts = [];
+    if (g !== ALL) {
+      items.push({ label: t("check_channels") });
+      acts.push(() => {
         back();
-      }, back);
-      else ensurePin(() => {
-        Store.saveLockedGroups([...Store.lockedGroups(), k]);
-        toast(t("group_locked_on"));
-        back();
-      }, back);
-    }, back);
+        checkGroup(g, pid);
+      });
+    }
+    if (!(g === FAV || g === ALL || g === GFAV || isAdultFolder(g))) {
+      const k = groupKey(g, pid);
+      const on = isGroupLocked(g, pid);
+      items.push({ label: t(on ? "unlock_group" : "lock_group") });
+      acts.push(() => {
+        if (on) checkPin(() => {
+          Store.saveLockedGroups(Store.lockedGroups().filter((x) => x !== k));
+          toast(t("group_unlocked"));
+          back();
+        }, back);
+        else ensurePin(() => {
+          Store.saveLockedGroups([...Store.lockedGroups(), k]);
+          toast(t("group_locked_on"));
+          back();
+        }, back);
+      });
+    }
+    if (!items.length) return back();
+    pick(groupLabel(g), items, (i) => acts[i](), back);
+  }
+  const CHK = /* @__PURE__ */ new Map();
+  let chkRun = 0;
+  function markChk(el, c) {
+    el.dataset.ck = favKey(c);
+    const v = CHK.get(el.dataset.ck);
+    if (v) el.dataset.chk = v;
+    else delete el.dataset.chk;
+  }
+  function chkPaint(k) {
+    document.querySelectorAll("[data-ck]").forEach((el) => {
+      if (el.dataset.ck === k) {
+        const v = CHK.get(k);
+        if (v) el.dataset.chk = v;
+        else delete el.dataset.chk;
+      }
+    });
+  }
+  function xget(url, ms, head) {
+    return new Promise((res) => {
+      let done = false;
+      const x = new XMLHttpRequest();
+      const end = (r) => {
+        if (done) return;
+        done = true;
+        clearTimeout(tm);
+        try {
+          if (head) x.abort();
+        } catch (e) {
+        }
+        res(r);
+      };
+      const tm = setTimeout(() => {
+        try {
+          x.abort();
+        } catch (e) {
+        }
+        end({ st: 0, to: true });
+      }, ms);
+      try {
+        x.open("GET", url, true);
+      } catch (e) {
+        end({ st: 0 });
+        return;
+      }
+      x.onreadystatechange = () => {
+        if (x.readyState === 2 && head) end({ st: x.status, ct: x.getResponseHeader("content-type") || "", url: x.responseURL || url });
+        else if (x.readyState === 4) end({ st: x.status, ct: x.getResponseHeader("content-type") || "", url: x.responseURL || url, text: head ? "" : x.responseText });
+      };
+      x.onerror = () => end({ st: 0 });
+      try {
+        x.send();
+      } catch (e) {
+        end({ st: 0 });
+      }
+    });
+  }
+  async function probeChannel(url) {
+    url = String(url || "").split("|")[0];
+    if (!/^https?:\/\//i.test(url)) return "bad";
+    const t0 = Date.now();
+    const hls = /\.m3u8?(\?|$)/i.test(url) || /m3u/i.test(url);
+    let r = await xget(url, 8e3, !hls);
+    if (!(r.st >= 200 && r.st < 400)) return "bad";
+    if (!hls) {
+      if (!/mpegurl/i.test(r.ct)) return "ok";
+      r = await xget(url, 8e3, false);
+    }
+    let txt = r.text || "", base = r.url || url;
+    if (txt.indexOf("#EXTM3U") < 0) return /video|mp2t|octet/i.test(r.ct) ? "ok" : "bad";
+    if (txt.indexOf("#EXTINF") < 0) {
+      const v = (txt.match(/^[^#\s].*$/m) || [])[0];
+      if (!v) return "bad";
+      r = await xget(new URL(v.trim(), base).href, 8e3, false);
+      if (!(r.st >= 200 && r.st < 400)) return "bad";
+      txt = r.text || "";
+      base = r.url || base;
+    }
+    const segs = txt.split("\n").map((l) => l.trim()).filter((l) => l && l[0] !== "#");
+    if (!segs.length) return "bad";
+    const sr = await xget(new URL(segs[segs.length - 1], base).href, 8e3, true);
+    if (!(sr.st >= 200 && sr.st < 400)) return "bad";
+    const win = (txt.match(/#EXTINF:([\d.]+)/g) || []).reduce((a, x) => a + (parseFloat(x.slice(8)) || 0), 0);
+    if (txt.indexOf("#EXT-X-ENDLIST") < 0 && win < 20) return "warn";
+    if (Date.now() - t0 > 6e3) return "warn";
+    return "ok";
+  }
+  function groupChannels(g, pid) {
+    if (g === FAV || g === GFAV) return g === GFAV ? allFavorites() : channels.filter((c) => isFav(c));
+    const other = pid && pl && pid !== pl.id;
+    const list = other ? ((Store.channels(pid) || {}).channels || []).map((c) => Object.assign({ _pl: pid }, c)) : channels;
+    return list.filter((c) => c.group === g);
+  }
+  async function checkGroup(g, pid) {
+    const list = groupChannels(g, pid).filter((c) => c.url);
+    if (!list.length) return;
+    const run = ++chkRun;
+    list.forEach((c) => {
+      CHK.set(favKey(c), "run");
+      chkPaint(favKey(c));
+    });
+    toast(t("check_running", list.length));
+    const n = { ok: 0, warn: 0, bad: 0 };
+    let i = 0;
+    const worker = async () => {
+      while (i < list.length && run === chkRun) {
+        const c = list[i++], k = favKey(c);
+        let v = "bad";
+        try {
+          v = await probeChannel(c.url);
+        } catch (e) {
+        }
+        if (run !== chkRun) return;
+        CHK.set(k, v);
+        n[v]++;
+        chkPaint(k);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (run === chkRun) toast(t("check_done", n.ok, n.warn, n.bad));
   }
   function groupsOf(list) {
     return [FAV, ALL, ...new Set(list.map((c) => c.group))];
@@ -1435,6 +1567,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     const name = document.createElement("div");
     name.className = "ch-name";
     name.textContent = chName(c);
+    markChk(name, c);
     const text = document.createElement("div");
     text.className = "ch-text";
     const prog = document.createElement("div");
@@ -1633,6 +1766,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       const name = document.createElement("div");
       name.className = "ch-name";
       name.textContent = chName(c);
+      markChk(name, c);
       ch.append(num, logoEl(c), name);
       const lineEl = document.createElement("div");
       lineEl.className = "g-line";
@@ -1801,6 +1935,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       const name = document.createElement("div");
       name.className = "tile-name";
       name.textContent = chName(c);
+      markChk(name, c);
       el2.append(num, logoEl(c), name);
       el2.onclick = () => playFromGuide(i);
       el2.addEventListener("focus", () => {

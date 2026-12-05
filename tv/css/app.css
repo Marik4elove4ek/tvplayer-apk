@@ -501,3 +501,10 @@ html.av-on.split-web #video { display: block !important; background: #000; }
   .row-item { justify-content: space-between; }
   .row-item > :nth-child(n+3) { flex: 0 0 100%; }
 }
+
+/* Проверка каналов папки (5.12): точка перед названием — работает / с перебоями / не работает / проверяю */
+[data-chk]::before { content: '\25CF\00A0'; }
+[data-chk="ok"]::before { color: #3c3; }
+[data-chk="warn"]::before { color: #fb3; }
+[data-chk="bad"]::before { color: #f44; }
+[data-chk="run"]::before { color: #888; }
