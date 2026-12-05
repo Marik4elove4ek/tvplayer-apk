@@ -10,6 +10,14 @@ const Player = (() => {
   })();
   const lg = !av && /Web0S|webOS/i.test(navigator.userAgent);
   const handlers = {};
+  let avClosedAt = 0, avClosedHost = "", avTry = 0;
+  function hostOf(u) {
+    try {
+      return new URL(String(u).split("|")[0]).host;
+    } catch (e) {
+      return "";
+    }
+  }
   let hls = null, ts = null, token = 0, avSub = -1, buffer = "medium", rect = null;
   let playing = false, avBuf = false, opening = false;
   let videoHidden = false;
@@ -159,10 +167,12 @@ const Player = (() => {
     }
   });
   const BUF = { small: 2, medium: 4, large: 8 };
+  const AV_GAP = 900;
   function setBuffer(b) {
     buffer = BUF[b] ? b : "medium";
   }
   function stop() {
+    const wasAv = !!av && !engineWeb && (playing || opening);
     token++;
     playing = false;
     opening = false;
@@ -178,6 +188,10 @@ const Player = (() => {
       try {
         av.close();
       } catch (e) {
+      }
+      if (wasAv) {
+        avClosedAt = Date.now();
+        avClosedHost = hostOf(curUrl);
       }
     }
     if (hls) {
@@ -268,7 +282,18 @@ const Player = (() => {
     everPlayed = false;
     engineWeb = !!(opts && opts.web) || !(av || lg);
     if (av) mark({ u: curUrl, k: tag ? tag.k : "", n: tag ? tag.n : "", e: engineWeb ? "web" : "av", ph: "open", t: Date.now() });
-    if (av && !engineWeb) return startAv(url, my);
+    avTry = 0;
+    if (av && !engineWeb) {
+      const wait = hostOf(url) && hostOf(url) === avClosedHost ? AV_GAP - (Date.now() - avClosedAt) : 0;
+      if (wait > 0) {
+        opening = true;
+        setTimeout(() => {
+          if (my === token) startAv(url, my);
+        }, wait);
+        return;
+      }
+      return startAv(url, my);
+    }
     if (lg && !engineWeb) {
       video.src = url;
       playing = true;
@@ -441,6 +466,28 @@ const Player = (() => {
     }
   }, 2e3);
   video.addEventListener("ended", () => emit("ended"));
+  function avFail(url, my, msg) {
+    if (my !== token) return;
+    if (/CONNECTION_FAILED/.test(String(msg)) && avTry < 2) {
+      avTry++;
+      try {
+        av.stop();
+      } catch (e) {
+      }
+      try {
+        av.close();
+      } catch (e) {
+      }
+      avClosedAt = Date.now();
+      avClosedHost = hostOf(url);
+      opening = true;
+      setTimeout(() => {
+        if (my === token) startAv(url, my);
+      }, 2e3);
+      return;
+    }
+    fail("AVPlay: " + msg);
+  }
   function startAv(url, my) {
     document.documentElement.classList.add("av-on");
     opening = true;
@@ -480,7 +527,7 @@ const Player = (() => {
           if (my === token) emit("ended");
         },
         onerror(e) {
-          if (my === token) fail("AVPlay: " + e);
+          avFail(url, my, e);
         },
         onsubtitlechange(duration2, text) {
           if (my === token && avSub >= 0) showSub(text);
@@ -511,7 +558,7 @@ const Player = (() => {
           if (my === token) emit("tracks");
         }, 600);
       }, (e) => {
-        if (my === token) fail("AVPlay: " + (e && (e.message || e.name) || e));
+        avFail(url, my, e && (e.message || e.name) || e);
       });
     } catch (e) {
       fail("AVPlay: " + (e.message || e.name || e));

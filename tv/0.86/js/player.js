@@ -1,0 +1,965 @@
+const Player = (() => {
+  const video = document.getElementById("video");
+  const subBox = document.getElementById("subs");
+  const av = (() => {
+    try {
+      return window.webapis && webapis.avplay ? webapis.avplay : null;
+    } catch (e) {
+      return null;
+    }
+  })();
+  const lg = !av && /Web0S|webOS/i.test(navigator.userAgent);
+  const handlers = {};
+  let avClosedAt = 0, avClosedHost = "", avTry = 0;
+  function hostOf(u) {
+    try {
+      return new URL(String(u).split("|")[0]).host;
+    } catch (e) {
+      return "";
+    }
+  }
+  let hls = null, ts = null, token = 0, avSub = -1, buffer = "medium", rect = null;
+  let playing = false, avBuf = false, opening = false;
+  let videoHidden = false;
+  function hideVideo(on2) {
+    on2 = !!on2;
+    if (on2 === videoHidden) return;
+    videoHidden = on2;
+    video.style.visibility = on2 ? "hidden" : "";
+    if (av && playing) {
+      if (on2) {
+        try {
+          av.setDisplayRect(0, 0, 1, 1);
+        } catch (e) {
+        }
+      } else avRect();
+    }
+  }
+  function boxOf(r) {
+    const b = r || { x: 0, y: 0, w: 1920, h: 1080 };
+    if (size === "cinema") {
+      const w = Math.round(b.w * 4 / 3), h2 = Math.round(b.h * 4 / 3);
+      return { x: b.x - Math.round((w - b.w) / 2), y: b.y - Math.round((h2 - b.h) / 2), w, h: h2 };
+    }
+    const k = { "16:9": 16 / 9, "4:3": 4 / 3, "16:10": 16 / 10, "21:9": 21 / 9 }[size] || 0;
+    if (!k) return b;
+    if (b.w / b.h > k) {
+      const w = Math.round(b.h * k);
+      return { x: b.x + Math.round((b.w - w) / 2), y: b.y, w, h: b.h };
+    }
+    const h = Math.round(b.w / k);
+    return { x: b.x, y: b.y + Math.round((b.h - h) / 2), w: b.w, h };
+  }
+  function avRect() {
+    const b = boxOf(rect);
+    try {
+      av.setDisplayRect(b.x, b.y, b.w, b.h);
+    } catch (e) {
+      const f = rect || { x: 0, y: 0, w: 1920, h: 1080 };
+      try {
+        av.setDisplayRect(f.x, f.y, f.w, f.h);
+      } catch (e2) {
+      }
+    }
+  }
+  function placeVideo() {
+    const s = video.style, b = boxOf(rect);
+    if (rect || ["16:9", "4:3", "16:10", "21:9", "cinema"].includes(size)) {
+      s.position = "absolute";
+      s.left = b.x + "px";
+      s.top = b.y + "px";
+      s.width = b.w + "px";
+      s.height = b.h + "px";
+    } else {
+      s.position = "";
+      s.left = "";
+      s.top = "";
+      s.width = "";
+      s.height = "";
+    }
+  }
+  function setRect(r) {
+    rect = r;
+    placeVideo();
+    if (av && playing && !videoHidden) avRect();
+  }
+  function fail(msg) {
+    playing = false;
+    opening = false;
+    mark(null);
+    emit("error", msg);
+  }
+  function emit(name, arg) {
+    (handlers[name] || []).forEach((f) => {
+      try {
+        f(arg);
+      } catch (e) {
+      }
+    });
+  }
+  function on(name, f) {
+    (handlers[name] = handlers[name] || []).push(f);
+  }
+  function showSub(text) {
+    subBox.textContent = text || "";
+    subBox.classList.toggle("hidden", !text);
+  }
+  const MARK = "lupo.avOpen";
+  let died = null, markCur = null, markT = null, nextTag = null;
+  try {
+    died = JSON.parse(localStorage.getItem(MARK) || "null");
+    localStorage.removeItem(MARK);
+  } catch (e) {
+    died = null;
+  }
+  function markWrite() {
+    try {
+      if (markCur) localStorage.setItem(MARK, JSON.stringify(markCur));
+      else localStorage.removeItem(MARK);
+    } catch (e) {
+    }
+  }
+  function mark(o) {
+    clearTimeout(markT);
+    markCur = o || null;
+    markWrite();
+  }
+  function guard() {
+    if (!markCur) return;
+    clearTimeout(markT);
+    markCur.ph = "open";
+    markCur.w = "track";
+    markCur.t = Date.now();
+    markWrite();
+    const my = token;
+    markT = setTimeout(() => {
+      if (my === token && markCur) {
+        markCur.ph = "play";
+        delete markCur.w;
+        markWrite();
+      }
+    }, 15e3);
+  }
+  function setTag(x) {
+    nextTag = x || null;
+  }
+  on("playing", () => {
+    if (!markCur || markCur.ph !== "open") return;
+    const my = token;
+    clearTimeout(markT);
+    markT = setTimeout(() => {
+      if (my === token && markCur) {
+        markCur.ph = "play";
+        markWrite();
+      }
+    }, 3e4);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!markCur) return;
+    if (document.hidden) {
+      try {
+        localStorage.removeItem(MARK);
+      } catch (e) {
+      }
+    } else if (playing) {
+      markCur.ph = "play";
+      markWrite();
+    }
+  });
+  const BUF = { small: 2, medium: 4, large: 8 };
+  const AV_GAP = 900;
+  function setBuffer(b) {
+    buffer = BUF[b] ? b : "medium";
+  }
+  function stop() {
+    const wasAv = !!av && !engineWeb && (playing || opening);
+    token++;
+    playing = false;
+    opening = false;
+    avBuf = false;
+    mark(null);
+    showSub("");
+    splitStop();
+    if (av) {
+      try {
+        av.stop();
+      } catch (e) {
+      }
+      try {
+        av.close();
+      } catch (e) {
+      }
+      if (wasAv) {
+        avClosedAt = Date.now();
+        avClosedHost = hostOf(curUrl);
+      }
+    }
+    if (hls) {
+      hls.destroy();
+      hls = null;
+    }
+    if (ts) {
+      try {
+        ts.destroy();
+      } catch (e) {
+      }
+      ts = null;
+    }
+    video.removeAttribute("src");
+    try {
+      video.load();
+    } catch (e) {
+    }
+    document.documentElement.classList.remove("av-on");
+  }
+  let engineWeb = false;
+  let guessedFmt = null, triedTs = null;
+  function fmtGet(u) {
+    try {
+      const v = JSON.parse(localStorage.getItem("lupo.fmt") || "{}")[u];
+      return v === "hls" || v === "ts" ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function fmtSet(u, v) {
+    try {
+      const m = JSON.parse(localStorage.getItem("lupo.fmt") || "{}");
+      if (m[u] === v) return;
+      m[u] = v;
+      const k = Object.keys(m);
+      if (k.length > 600) delete m[k[0]];
+      localStorage.setItem("lupo.fmt", JSON.stringify(m));
+    } catch (e) {
+    }
+  }
+  function fmtGuessHls(u) {
+    const path = String(u).split("|")[0].split("?")[0].split("#")[0].replace(/\/+$/, "");
+    if (!/^https?:/i.test(path)) return false;
+    if (/\.[A-Za-z0-9]{2,4}$/.test(path.split("/").pop())) return false;
+    return !/\/(movie|series)\/|\/live\/[^/]+\/[^/]+\/\d+$/i.test(path);
+  }
+  let nextUa = "";
+  function setUa(u) {
+    nextUa = u || "";
+  }
+  const tries = {};
+  function tooMany(url) {
+    const now = Date.now(), l = tries[url] = (tries[url] || []).filter((x) => now - x < 9e4);
+    if (l.length >= 6) return true;
+    l.push(now);
+    const k = Object.keys(tries);
+    if (k.length > 50) delete tries[k[0]];
+    return false;
+  }
+  let curUrl = "";
+  function mediaUrl() {
+    try {
+      if (hls && hls.levels && hls.levels.length) {
+        const l = hls.levels[hls.currentLevel >= 0 ? hls.currentLevel : Math.max(0, hls.loadLevel)];
+        const u = l && (l.uri || l.url);
+        if (u) return Array.isArray(u) ? u[0] : u;
+      }
+    } catch (e) {
+    }
+    return playing ? curUrl : "";
+  }
+  let realKbps = 0;
+  function start(url, opts) {
+    const tag = nextTag;
+    nextTag = null;
+    if (tooMany(url)) {
+      stop();
+      playing = false;
+      emit("giveup", url);
+      return;
+    }
+    stop();
+    realKbps = 0;
+    curUrl = String(url || "").split("|")[0];
+    const my = ++token;
+    paused = false;
+    everPlayed = false;
+    engineWeb = !!(opts && opts.web) || !(av || lg);
+    if (av) mark({ u: curUrl, k: tag ? tag.k : "", n: tag ? tag.n : "", e: engineWeb ? "web" : "av", ph: "open", t: Date.now() });
+    avTry = 0;
+    if (av && !engineWeb) {
+      const wait = hostOf(url) && hostOf(url) === avClosedHost ? AV_GAP - (Date.now() - avClosedAt) : 0;
+      if (wait > 0) {
+        opening = true;
+        setTimeout(() => {
+          if (my === token) startAv(url, my);
+        }, wait);
+        return;
+      }
+      return startAv(url, my);
+    }
+    if (lg && !engineWeb) {
+      video.src = url;
+      playing = true;
+      video.play().catch(() => {
+      });
+      if (!/\.(mp4|mkv|avi|mov|m4v|webm)(\?|$)|\/(movie|series)\//i.test(url)) setTimeout(() => {
+        if (my === token && !everPlayed) fail("video: no picture in 12 s");
+      }, 12e3);
+      return;
+    }
+    const mem = opts && opts.tryTs ? "ts" : fmtGet(url);
+    triedTs = opts && opts.tryTs ? url : null;
+    guessedFmt = !/m3u8/i.test(url) && (mem === "hls" || !mem && fmtGuessHls(url)) ? url : null;
+    const isHls = /m3u8/i.test(url) || mem === "hls" || !mem && fmtGuessHls(url);
+    const isTs = !isHls && (mem === "ts" || /\.ts(\?|$)/i.test(url) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(url));
+    const sec = BUF[buffer];
+    if (isHls && window.Hls && Hls.isSupported()) {
+      hls = new Hls({
+        liveSyncDurationCount: Math.max(2, Math.round(sec / 2)),
+        maxBufferLength: sec * 6,
+        enableWorker: true,
+        startFragPrefetch: true,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 6,
+        fragLoadingMaxRetry: 8,
+        nudgeMaxRetry: 10
+      });
+      let netRetries = 0, mediaRetries = 0;
+      hls.on(Hls.Events.FRAG_LOADED, (ev, d) => {
+        netRetries = 0;
+        try {
+          const f = d && d.frag, bytes = f && f.stats && f.stats.loaded || d.payload && d.payload.byteLength || 0;
+          if (f && f.duration >= 0.5 && f.duration <= 60 && bytes) {
+            const k = bytes * 8 / f.duration / 1e3;
+            if (k >= 8) realKbps = realKbps ? realKbps * 0.7 + k * 0.3 : k;
+          }
+        } catch (e) {
+        }
+      });
+      hls.subtitleDisplay = true;
+      hls.on(Hls.Events.ERROR, (ev, d) => {
+        if (!d.fatal) return;
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !/bufferAppend|bufferAddCodec|IncompatibleCodecs/i.test(d.details || "") && mediaRetries++ < 2) hls.recoverMediaError();
+        else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) fail("HLS: " + (d.details || d.type));
+        else if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netRetries++ < 5) setTimeout(() => {
+          if (my === token && hls) hls.startLoad();
+        }, 1e3);
+        else if (guessedFmt === url && !everPlayed) {
+          if (/ParsingError/i.test(d.details || "")) {
+            fmtSet(url, "ts");
+            start(url, opts);
+          } else start(url, Object.assign({}, opts, { tryTs: true }));
+        } else fail("HLS: " + (d.details || d.type) + (d.response && d.response.code ? " (" + d.response.code + ")" : ""));
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, (ev, d) => {
+        const lv = d && d.levels || [];
+        if (lv.length > 1 && lv.every((l) => !l.width && !l.height && !l.videoCodec)) {
+          let top = 0;
+          lv.forEach((l, i) => {
+            if ((l.bitrate || 0) > (lv[top].bitrate || 0)) top = i;
+          });
+          try {
+            hls.currentLevel = top;
+          } catch (e) {
+          }
+        }
+      });
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => emit("tracks"));
+      hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => emit("tracks"));
+      hls.loadSource(url);
+      hls.attachMedia(video);
+    } else if (isTs && window.mpegts && mpegts.isSupported()) {
+      ts = mpegts.createPlayer({ type: "mpegts", isLive: true, url }, { enableWorker: true, liveBufferLatencyChasing: true });
+      ts.on(mpegts.Events.ERROR, (type, detail) => fail("TS: " + type + " " + (detail || "")));
+      ts.attachMediaElement(video);
+      ts.load();
+    } else {
+      video.src = url;
+    }
+    playing = true;
+    video.play().catch(() => {
+    });
+  }
+  video.addEventListener("error", () => {
+    if ((!av || engineWeb) && !hls && !ts && video.error) fail("video: " + (video.error.message || video.error.code));
+  });
+  video.addEventListener("loadedmetadata", () => {
+    if (!hls) emit("tracks");
+  });
+  video.addEventListener("playing", () => {
+    everPlayed = true;
+    if (guessedFmt && hls) fmtSet(guessedFmt, "hls");
+    if (triedTs && ts) {
+      fmtSet(triedTs, "ts");
+      triedTs = null;
+    }
+    if (lg && avBuf) {
+      avBuf = false;
+      emit("buffering", false);
+    }
+    emit("playing");
+  });
+  video.addEventListener("waiting", () => {
+    if (lg && !engineWeb && playing && everPlayed) {
+      avBuf = true;
+      emit("buffering", true);
+    }
+  });
+  let avT = -1, avStuck = 0;
+  setInterval(() => {
+    if (!(av || lg) || engineWeb || !playing || paused || sp.length || !everPlayed || avBuf) {
+      avStuck = 0;
+      avT = -1;
+      return;
+    }
+    let t = -1, st = "";
+    try {
+      if (av) {
+        t = av.getCurrentTime();
+        st = av.getState();
+      } else {
+        t = video.currentTime;
+        st = video.paused || video.ended ? "PAUSED" : "";
+      }
+    } catch (e) {
+      return;
+    }
+    if (st === "PAUSED") {
+      avStuck = 0;
+      return;
+    }
+    if (t !== avT) {
+      avT = t;
+      avStuck = 0;
+      return;
+    }
+    avStuck += 2;
+    if (avStuck >= 8) {
+      avStuck = 0;
+      avT = -1;
+      emit("frozen");
+    }
+  }, 2e3);
+  let everPlayed = false, lastT = -1, stuck = 0;
+  setInterval(() => {
+    if (!playing || !engineWeb || paused || sp.length || !(hls || ts)) {
+      stuck = 0;
+      lastT = -1;
+      return;
+    }
+    const t = video.currentTime;
+    if (t !== lastT) {
+      lastT = t;
+      stuck = 0;
+      return;
+    }
+    stuck += 2;
+    if (stuck === 6 && hls) {
+      try {
+        hls.startLoad();
+        if (hls.liveSyncPosition) video.currentTime = hls.liveSyncPosition;
+        video.play().catch(() => {
+        });
+      } catch (e) {
+      }
+    }
+    if (stuck >= 14) {
+      stuck = 0;
+      emit("ended");
+    }
+  }, 2e3);
+  video.addEventListener("ended", () => emit("ended"));
+  function avFail(url, my, msg) {
+    if (my !== token) return;
+    if (/CONNECTION_FAILED/.test(String(msg)) && avTry < 2) {
+      avTry++;
+      try {
+        av.stop();
+      } catch (e) {
+      }
+      try {
+        av.close();
+      } catch (e) {
+      }
+      avClosedAt = Date.now();
+      avClosedHost = hostOf(url);
+      opening = true;
+      setTimeout(() => {
+        if (my === token) startAv(url, my);
+      }, 2e3);
+      return;
+    }
+    fail("AVPlay: " + msg);
+  }
+  function startAv(url, my) {
+    document.documentElement.classList.add("av-on");
+    opening = true;
+    try {
+      av.open(url);
+      if (nextUa) {
+        try {
+          av.setStreamingProperty("USER_AGENT", nextUa);
+        } catch (e) {
+        }
+      }
+      if (videoHidden) av.setDisplayRect(0, 0, 1, 1);
+      else avRect();
+      applySize();
+      try {
+        av.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", BUF[buffer]);
+      } catch (e) {
+      }
+      try {
+        av.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", Math.max(8, BUF[buffer] * 2));
+      } catch (e) {
+      }
+      av.setListener({
+        onbufferingstart() {
+          if (my === token) {
+            avBuf = true;
+            emit("buffering", true);
+          }
+        },
+        onbufferingcomplete() {
+          if (my === token) {
+            avBuf = false;
+            emit("buffering", false);
+          }
+        },
+        onstreamcompleted() {
+          if (my === token) emit("ended");
+        },
+        onerror(e) {
+          avFail(url, my, e);
+        },
+        onsubtitlechange(duration2, text) {
+          if (my === token && avSub >= 0) showSub(text);
+        },
+        onevent() {
+        }
+      });
+      av.prepareAsync(() => {
+        if (my !== token) return;
+        try {
+          av.play();
+          playing = true;
+          opening = false;
+          everPlayed = true;
+        } catch (e) {
+          fail("AVPlay play: " + (e.message || e.name || e));
+          return;
+        }
+        emit("playing");
+        const again = () => {
+          if (my !== token || !playing) return;
+          applySize();
+          if (!videoHidden) avRect();
+        };
+        again();
+        setTimeout(again, 1e3);
+        setTimeout(() => {
+          if (my === token) emit("tracks");
+        }, 600);
+      }, (e) => {
+        avFail(url, my, e && (e.message || e.name) || e);
+      });
+    } catch (e) {
+      fail("AVPlay: " + (e.message || e.name || e));
+    }
+  }
+  function avInfo(x) {
+    let o = {};
+    try {
+      o = JSON.parse(x.extra_info);
+    } catch (e) {
+      const m = /"?(?:track_lang|language)"?\s*:\s*"([^"]*)"/.exec(x.extra_info || "");
+      if (m) o.language = m[1];
+    }
+    return { lang: o.language || o.track_lang || "", name: "" };
+  }
+  function avList(type) {
+    try {
+      return webapis.avplay.getTotalTrackInfo().filter((x) => x.type === type);
+    } catch (e) {
+      return [];
+    }
+  }
+  function avCurrent(type) {
+    try {
+      const c = av.getCurrentStreamInfo().find((x) => x.type === type);
+      return c ? c.index : -1;
+    } catch (e) {
+      return -1;
+    }
+  }
+  function audioTracks() {
+    if (av && !engineWeb) {
+      const cur = avCurrent("AUDIO");
+      return avList("AUDIO").map((x) => Object.assign(avInfo(x), { on: x.index === cur }));
+    }
+    if (hls) return hls.audioTracks.map((a, i) => ({ lang: a.lang, name: a.name, on: i === hls.audioTrack }));
+    const at = video.audioTracks;
+    if (!at) return [];
+    return [...Array(at.length).keys()].map((i) => ({ lang: at[i].language, name: at[i].label, on: at[i].enabled }));
+  }
+  function setAudio(i) {
+    if (av && !engineWeb) {
+      const x = avList("AUDIO")[i];
+      if (x) try {
+        guard();
+        av.setSelectTrack("AUDIO", x.index);
+      } catch (e) {
+        emit("error", "AVPlay audio: " + (e.message || e));
+      }
+      return;
+    }
+    if (hls) {
+      hls.audioTrack = i;
+      return;
+    }
+    const at = video.audioTracks;
+    if (at) for (let j = 0; j < at.length; j++) at[j].enabled = j === i;
+  }
+  function textTracks() {
+    return [...video.textTracks || []].filter((x) => x.kind === "subtitles" || x.kind === "captions");
+  }
+  function subTracks() {
+    if (av && !engineWeb) return avList("TEXT").map((x) => Object.assign(avInfo(x), { on: x.index === avSub }));
+    if (hls) return hls.subtitleTracks.map((s, i) => ({ lang: s.lang, name: s.name, on: i === hls.subtitleTrack }));
+    return textTracks().map((x) => ({ lang: x.language, name: x.label, on: x.mode === "showing" }));
+  }
+  function setSub(i) {
+    if (av && !engineWeb) {
+      const x = avList("TEXT")[i];
+      avSub = x ? x.index : -1;
+      try {
+        if (x) {
+          guard();
+          av.setSelectTrack("TEXT", x.index);
+          av.setSilentSubtitle(false);
+        } else av.setSilentSubtitle(true);
+      } catch (e) {
+      }
+      if (!x) showSub("");
+      return;
+    }
+    if (hls) {
+      hls.subtitleTrack = i;
+      hls.subtitleDisplay = i >= 0;
+      return;
+    }
+    textTracks().forEach((x, j) => {
+      x.mode = j === i ? "showing" : "disabled";
+    });
+  }
+  function info() {
+    const r = { w: 0, h: 0, kbps: 0, ch: 0 };
+    try {
+      if (av && !engineWeb) {
+        av.getCurrentStreamInfo().forEach((x) => {
+          let o = {};
+          try {
+            o = JSON.parse(x.extra_info);
+          } catch (e) {
+            (x.extra_info || "").replace(/"?(\w+)"?\s*:\s*"([^"]*)"/g, (m, k, v) => {
+              o[k] = v;
+            });
+          }
+          if (x.type === "VIDEO") {
+            r.w = +o.Width || 0;
+            r.h = +o.Height || 0;
+            r.kbps = Math.round((+o.Bit_rate || 0) / 1e3);
+          }
+          if (x.type === "AUDIO") {
+            r.ch = +o.channels || 0;
+            const ab = Math.round((+o.bit_rate || +o.Bit_rate || +o.bitrate || 0) / 1e3);
+            if (ab && !r.kbps) r.akbps = ab;
+          }
+        });
+        if (!r.w && !r.h && r.akbps) r.kbps = r.akbps;
+        delete r.akbps;
+      } else {
+        r.w = video.videoWidth;
+        r.h = video.videoHeight;
+        if (hls) {
+          const l = hls.levels && hls.levels[hls.currentLevel];
+          if (l && l.bitrate) r.kbps = Math.round(l.bitrate / 1e3);
+          if (!r.w && !r.h && realKbps) r.kbps = Math.round(realKbps);
+          const a = hls.audioTracks && hls.audioTracks[hls.audioTrack];
+          if (a && a.channels) r.ch = parseInt(a.channels, 10) || 0;
+        } else if (ts) {
+          const m = ts.mediaInfo || {};
+          r.ch = m.audioChannelCount || 0;
+          const st = ts.statisticsInfo || {};
+          if (st.speed) r.kbps = Math.round(st.speed * 8);
+        }
+      }
+    } catch (e) {
+    }
+    return r;
+  }
+  let ac = null, comp = null, src = null;
+  function setLeveler(on2) {
+    if (av || lg) return;
+    try {
+      if (on2 && !ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        src = ac.createMediaElementSource(video);
+        comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -30;
+        comp.knee.value = 20;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.01;
+        comp.release.value = 0.4;
+        const gain = ac.createGain();
+        gain.gain.value = 1.6;
+        src.connect(comp);
+        comp.connect(gain);
+        gain.connect(ac.destination);
+        comp._out = gain;
+      } else if (ac) {
+        src.disconnect();
+        src.connect(on2 ? comp : ac.destination);
+      }
+      if (ac && ac.state === "suspended") ac.resume();
+    } catch (e) {
+    }
+  }
+  let paused = false;
+  function pause(on2) {
+    paused = on2 === void 0 ? !paused : on2;
+    try {
+      if (av && !engineWeb) {
+        paused ? av.pause() : av.play();
+      } else {
+        paused ? video.pause() : video.play().catch(() => {
+        });
+      }
+    } catch (e) {
+    }
+    return paused;
+  }
+  function pos() {
+    try {
+      return av && !engineWeb ? av.getCurrentTime() : Math.round(video.currentTime * 1e3);
+    } catch (e) {
+      return 0;
+    }
+  }
+  function duration() {
+    try {
+      return av && !engineWeb ? av.getDuration() : isFinite(video.duration) ? Math.round(video.duration * 1e3) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  function seekTo(ms) {
+    try {
+      if (av && !engineWeb) av.seekTo(Math.max(0, ms));
+      else video.currentTime = Math.max(0, ms / 1e3);
+    } catch (e) {
+    }
+  }
+  let size = "fit";
+  function applySize() {
+    const m = { fit: "PLAYER_DISPLAY_MODE_LETTER_BOX", stretch: "PLAYER_DISPLAY_MODE_FULL_SCREEN", zoom: "PLAYER_DISPLAY_MODE_CROPPED_FULL", "16:9": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "4:3": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "16:10": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "21:9": "PLAYER_DISPLAY_MODE_FULL_SCREEN", cinema: "PLAYER_DISPLAY_MODE_FULL_SCREEN" };
+    if (av) {
+      try {
+        av.setDisplayMethod(m[size]);
+      } catch (e) {
+        try {
+          av.setDisplayMethod("PLAYER_DISPLAY_MODE_LETTER_BOX");
+        } catch (e2) {
+        }
+      }
+    }
+    video.style.objectFit = size === "zoom" ? "cover" : size === "fit" ? "contain" : "fill";
+    placeVideo();
+  }
+  function setSize(v) {
+    size = ["fit", "stretch", "zoom", "cinema", "16:9", "4:3", "16:10", "21:9"].includes(v) ? v : "fit";
+    applySize();
+    if (av && playing && !videoHidden) avRect();
+  }
+  const store = (() => {
+    try {
+      return window.webapis && webapis.avplaystore ? webapis.avplaystore : null;
+    } catch (e) {
+      return null;
+    }
+  })();
+  let sp = [], splitWeb = null, video2 = null;
+  function splitStop() {
+    sp.forEach((p) => {
+      try {
+        p.stop();
+      } catch (e) {
+      }
+      try {
+        p.close();
+      } catch (e) {
+      }
+    });
+    sp = [];
+    if (splitWeb) {
+      try {
+        splitWeb.destroy();
+      } catch (e) {
+      }
+      splitWeb = null;
+    }
+    if (video2) {
+      try {
+        video2.remove();
+      } catch (e) {
+      }
+      video2 = null;
+    }
+    document.documentElement.classList.remove("split-web");
+    video.muted = false;
+    const s = video.style, r = rect;
+    if (r) {
+      s.position = "absolute";
+      s.left = r.x + "px";
+      s.top = r.y + "px";
+      s.width = r.w + "px";
+      s.height = r.h + "px";
+    } else {
+      s.position = "";
+      s.left = "";
+      s.top = "";
+      s.width = "";
+      s.height = "";
+    }
+  }
+  function avSplitPlayer(p, u, i, my, res) {
+    p.open(u);
+    if (res) p.setStreamingProperty("IN_APP_MULTIVIEW", res);
+    p.setDisplayRect(i ? 960 : 0, 270, 960, 540);
+    try {
+      p.setDisplayMethod("PLAYER_DISPLAY_MODE_LETTER_BOX");
+    } catch (e) {
+    }
+    try {
+      p.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", 6);
+    } catch (e) {
+    }
+    p.setListener({
+      onerror(e) {
+        if (my === token) emit("splitError", { i, msg: "AVPlay " + (i + 1) + ": " + e });
+      },
+      onstreamcompleted() {
+      },
+      onbufferingstart() {
+      },
+      onbufferingcomplete() {
+      },
+      onevent() {
+      }
+    });
+    p.prepareAsync(() => {
+      if (my !== token) return;
+      try {
+        p.play();
+        if (i === 0) emit("playing");
+      } catch (e) {
+        emit("splitError", { i, msg: "play " + (i + 1) + ": " + (e.message || e.name || e) });
+      }
+    }, (e) => {
+      if (my === token) emit("splitError", { i, msg: "prepare " + (i + 1) + ": " + (e && (e.message || e.name) || e) });
+    });
+  }
+  function splitState() {
+    const out = [];
+    sp.forEach((p, i) => {
+      let st = "?", tm = -1;
+      try {
+        st = p.getState();
+      } catch (e) {
+      }
+      try {
+        tm = p.getCurrentTime();
+      } catch (e) {
+      }
+      out.push({ i, state: st, time: tm });
+    });
+    if (video2) [video, video2].forEach((v, i) => out.push({ i, state: "video rs" + v.readyState + (v.error ? " err" + v.error.code : "") + " " + v.videoWidth + "x" + v.videoHeight, time: Math.round(v.currentTime * 1e3), web: true, pic: v.videoWidth > 0 }));
+    return out;
+  }
+  function split(url1, url2, mode) {
+    stop();
+    splitStop();
+    const my = ++token;
+    document.documentElement.classList.add("av-on");
+    try {
+      if (mode === "web2") {
+        document.documentElement.classList.remove("av-on");
+        document.documentElement.classList.add("split-web");
+        const mk = (el, u, x, i) => {
+          const st = el.style;
+          st.position = "absolute";
+          st.left = x + "px";
+          st.top = "270px";
+          st.width = "960px";
+          st.height = "540px";
+          st.background = "#000";
+          if (/m3u8/i.test(u) && window.Hls && Hls.isSupported()) {
+            const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
+            h.on(Hls.Events.ERROR, (ev, d) => {
+              if (d.fatal && my === token) emit("splitError", { i, msg: "HLS: " + (d.details || d.type) });
+            });
+            h.loadSource(u);
+            h.attachMedia(el);
+            return h;
+          }
+          el.src = u;
+          return { destroy() {
+            el.removeAttribute("src");
+            try {
+              el.load();
+            } catch (e) {
+            }
+          } };
+        };
+        video2 = document.createElement("video");
+        video2.muted = true;
+        video2.playsInline = true;
+        video.parentNode.insertBefore(video2, video.nextSibling);
+        const h1 = mk(video, url1, 0, 0), h2 = mk(video2, url2, 960, 1);
+        splitWeb = { destroy() {
+          try {
+            h1.destroy();
+          } catch (e) {
+          }
+          try {
+            h2.destroy();
+          } catch (e) {
+          }
+        } };
+        video.play().catch(() => {
+        });
+        video2.play().catch(() => {
+        });
+        return;
+      }
+      [url1, url2].forEach((u, i) => {
+        const p = store.getPlayer();
+        sp.push(p);
+        avSplitPlayer(p, u, i, my, i ? "VIDEO_VIEW_RESOURCE_SUB" : "VIDEO_VIEW_RESOURCE_MAIN");
+      });
+    } catch (e) {
+      emit("splitError", { i: 1, msg: e.message || e.name || String(e) });
+    }
+  }
+  function liveInfo() {
+    if (!av || engineWeb) return { ct: pos(), live: "" };
+    let ct = 0, live = "";
+    try {
+      ct = av.getCurrentTime();
+    } catch (e) {
+    }
+    try {
+      live = String(av.getStreamingProperty("GET_LIVE_DURATION") || "");
+    } catch (e) {
+    }
+    return { ct, live };
+  }
+  return { liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+})();
