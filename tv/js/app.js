@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.98';
+  const VERSION = '0.99';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -2798,7 +2798,27 @@ const DvbSub = /* @__PURE__ */ (() => {
       toast(t("channel_locked_on"));
       back();
     }, back) });
+    items.push({ label: t("check_channel"), act: () => {
+      back();
+      checkOne(c);
+    } });
     pick(dispName(c), items.map((i) => ({ label: i.label })), (i) => items[i].act(), back);
+  }
+  async function checkOne(c) {
+    if (!c || !c.url) return;
+    chkRun++;
+    const k = favKey(c);
+    CHK.set(k, "run");
+    chkPaint(k);
+    toast(t("check_one_running"));
+    let v = "bad";
+    try {
+      v = await probeChannel(c.url);
+    } catch (e) {
+    }
+    CHK.set(k, v);
+    chkPaint(k);
+    toast(t(v === "ok" ? "check_one_ok" : v === "warn" ? "check_one_warn" : "check_one_bad", dispName(c)));
   }
   let okHold = null;
   function holdOk(e, onShort, onLong) {
