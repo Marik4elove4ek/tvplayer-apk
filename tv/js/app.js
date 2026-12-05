@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.90';
+  const VERSION = '0.91';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -3539,8 +3539,9 @@ const DvbSub = /* @__PURE__ */ (() => {
       return [];
     }
   }
+  const WEB_FIRST = /^https?:\/\/live\.uspeh\.my\//i;
   function webEngine(c) {
-    return !!c && Player.native && webList().includes(favKey(c));
+    return !!c && Player.native && (webList().includes(favKey(c)) || WEB_FIRST.test(String(c.url || "")));
   }
   function setWeb(c, on) {
     const l = webList().filter((k) => k !== favKey(c));
