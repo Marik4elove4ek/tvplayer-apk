@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.91';
+  const VERSION = '0.92';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -3417,20 +3417,48 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
   }
   const SIZES = ["fit", "stretch", "zoom", "cinema", "16:9", "4:3", "16:10", "21:9"];
-  function sizeNow() {
+  function sizeAll() {
     try {
       return localStorage.getItem("size") || "16:9";
     } catch (e) {
       return "16:9";
     }
   }
-  Player.setSize(sizeNow());
-  function sizeMenu(back) {
-    pick(t("size_title"), SIZES.map((k) => ({ label: k.indexOf(":") > 0 ? k : t("size_" + k), on: k === sizeNow() })), (i) => {
+  function sizeMap() {
+    try {
+      return JSON.parse(localStorage.getItem("lupo.sizeCh") || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function sizeFor(c) {
+    const m = c && !vod ? sizeMap()[favKey(c)] : null;
+    return SIZES.includes(m) ? m : sizeAll();
+  }
+  function sizeNow() {
+    return sizeFor(playingCh);
+  }
+  function sizeSave(k) {
+    if (playingCh && !vod) {
+      const m = sizeMap();
+      m[favKey(playingCh)] = k;
+      const keys = Object.keys(m);
+      if (keys.length > 400) delete m[keys[0]];
       try {
-        localStorage.setItem("size", SIZES[i]);
+        localStorage.setItem("lupo.sizeCh", JSON.stringify(m));
       } catch (e) {
       }
+    } else {
+      try {
+        localStorage.setItem("size", k);
+      } catch (e) {
+      }
+    }
+  }
+  Player.setSize(sizeAll());
+  function sizeMenu(back) {
+    pick(t("size_title"), SIZES.map((k) => ({ label: k.indexOf(":") > 0 ? k : t("size_" + k), on: k === sizeNow() })), (i) => {
+      sizeSave(SIZES[i]);
       Player.setSize(SIZES[i]);
       back();
     }, () => {
@@ -3553,6 +3581,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   function startTagged(c, url, opts) {
     Player.setTag({ k: favKey(c), n: c.name });
+    Player.setSize(sizeFor(c));
     Player.start(url, opts);
     webTrial(c, !!(opts && opts.web));
     if (opts && opts.web && !vod) probeStream(c, c.url);

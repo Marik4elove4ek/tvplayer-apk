@@ -601,6 +601,7 @@ const Player = (() => {
         };
         again();
         setTimeout(again, 1e3);
+        setTimeout(again, 3e3);
         setTimeout(() => {
           if (my === token) emit("tracks");
         }, 600);
