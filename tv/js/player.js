@@ -533,7 +533,7 @@ const Player = (() => {
     }
   }
   function startAv(url, my, resolved) {
-    if (!resolved && /^https?:\/\/[^|]*\.m3u8(\?|$)/i.test(url)) {
+    if (false) {
       opening = true;
       resolveRedirect(url, (u) => {
         if (my === token) startAv(u, my, true);
