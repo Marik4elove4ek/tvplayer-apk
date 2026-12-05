@@ -78,6 +78,9 @@ const Player = (() => {
       s.height = "";
     }
   }
+  video.addEventListener("playing", () => {
+    if (engineWeb) placeVideo();
+  });
   function setRect(r) {
     rect = r;
     placeVideo();
@@ -310,9 +313,10 @@ const Player = (() => {
     const isHls = /m3u8/i.test(url) || mem === "hls" || !mem && fmtGuessHls(url);
     const isTs = !isHls && (mem === "ts" || /\.ts(\?|$)/i.test(url) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(url));
     const sec = BUF[buffer];
+    const slowEdge = /:\/\/(live\.uspeh\.my|[^/]*brdgstealth\.online)\//i.test(url);
     if (isHls && window.Hls && Hls.isSupported()) {
       hls = new Hls({
-        liveSyncDurationCount: Math.max(2, Math.round(sec / 2)),
+        liveSyncDurationCount: slowEdge ? 3 : Math.max(2, Math.round(sec / 2)),
         maxBufferLength: sec * 6,
         enableWorker: true,
         startFragPrefetch: true,
@@ -340,7 +344,7 @@ const Player = (() => {
         else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) fail("HLS: " + (d.details || d.type));
         else if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netRetries++ < 5) setTimeout(() => {
           if (my === token && hls) hls.startLoad();
-        }, 1e3);
+        }, slowEdge ? 15e3 : 1e3);
         else if (guessedFmt === url && !everPlayed) {
           if (/ParsingError/i.test(d.details || "")) {
             fmtSet(url, "ts");
@@ -483,7 +487,7 @@ const Player = (() => {
       opening = true;
       setTimeout(() => {
         if (my === token) startAv(url, my);
-      }, 2e3);
+      }, /uspeh\.my|brdgstealth/i.test(url) ? 15e3 : 2e3);
       return;
     }
     fail("AVPlay: " + msg);
@@ -568,6 +572,10 @@ const Player = (() => {
           if (my === token) {
             avBuf = false;
             emit("buffering", false);
+            if (playing) {
+              applySize();
+              if (!videoHidden) avRect();
+            }
           }
         },
         onstreamcompleted() {
