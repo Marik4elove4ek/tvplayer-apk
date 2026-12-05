@@ -542,6 +542,7 @@ const Player = (() => {
     }
     document.documentElement.classList.add("av-on");
     opening = true;
+    let sized = false;
     try {
       av.open(url);
       if (nextUa) {
@@ -572,7 +573,8 @@ const Player = (() => {
           if (my === token) {
             avBuf = false;
             emit("buffering", false);
-            if (playing) {
+            if (playing && !sized) {
+              sized = true;
               applySize();
               if (!videoHidden) avRect();
             }
