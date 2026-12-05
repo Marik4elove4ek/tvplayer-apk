@@ -490,6 +490,7 @@ const Player = (() => {
   }
   function resolveRedirect(url, done) {
     let fin = false;
+    const t0 = Date.now();
     const end = (u) => {
       if (fin) return;
       fin = true;
@@ -506,9 +507,20 @@ const Player = (() => {
           x.abort();
         } catch (e) {
         }
-        end(r && /^https?:\/\//i.test(r) && x.status > 0 && x.status < 400 ? r : url);
+        const ok = r && /^https?:\/\//i.test(r) && x.status > 0 && x.status < 400;
+        try {
+          Store.addLog((/* @__PURE__ */ new Date()).toLocaleString() + " — redirect\n" + hostOf(url) + " → " + (r ? hostOf(r) : "?") + " (HTTP " + x.status + (ok ? "" : ", не использован") + ") " + (Date.now() - t0) + " ms");
+        } catch (e) {
+        }
+        end(ok ? r : url);
       };
-      x.onerror = x.ontimeout = () => end(url);
+      x.onerror = x.ontimeout = () => {
+        try {
+          Store.addLog((/* @__PURE__ */ new Date()).toLocaleString() + " — redirect\n" + hostOf(url) + ": запрос не прошёл (" + (Date.now() - t0) + " ms)");
+        } catch (e) {
+        }
+        end(url);
+      };
       x.send();
       setTimeout(() => end(url), 4500);
     } catch (e) {
