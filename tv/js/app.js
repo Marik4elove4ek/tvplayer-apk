@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.96';
+  const VERSION = '0.97';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1380,7 +1380,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       }
     });
   }
-  function xget(url, ms, head) {
+  function xget(url, ms, head, bin) {
     return new Promise((res) => {
       let done = false;
       const x = new XMLHttpRequest();
@@ -1407,9 +1407,13 @@ const DvbSub = /* @__PURE__ */ (() => {
         end({ st: 0 });
         return;
       }
+      if (bin) try {
+        x.responseType = "arraybuffer";
+      } catch (e) {
+      }
       x.onreadystatechange = () => {
         if (x.readyState === 2 && head) end({ st: x.status, ct: x.getResponseHeader("content-type") || "", url: x.responseURL || url });
-        else if (x.readyState === 4) end({ st: x.status, ct: x.getResponseHeader("content-type") || "", url: x.responseURL || url, text: head ? "" : x.responseText });
+        else if (x.readyState === 4) end({ st: x.status, ct: x.getResponseHeader("content-type") || "", url: x.responseURL || url, text: head || bin ? "" : x.responseText });
       };
       x.onerror = () => end({ st: 0 });
       try {
@@ -1442,9 +1446,14 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     const segs = txt.split("\n").map((l) => l.trim()).filter((l) => l && l[0] !== "#");
     if (!segs.length) return "bad";
-    const sr = await xget(new URL(segs[segs.length - 1], base).href, 8e3, true);
-    if (!(sr.st >= 200 && sr.st < 400)) return "bad";
-    const win = (txt.match(/#EXTINF:([\d.]+)/g) || []).reduce((a, x) => a + (parseFloat(x.slice(8)) || 0), 0);
+    const durs = (txt.match(/#EXTINF:([\d.]+)/g) || []).map((x) => parseFloat(x.slice(8)) || 0);
+    const segDur = durs[durs.length - 1] || 6;
+    const ts = Date.now();
+    const sr = await xget(new URL(segs[segs.length - 1], base).href, Math.max(8e3, segDur * 2e3), false, true);
+    if (!(sr.st >= 200 && sr.st < 400)) return sr.to ? "warn" : "bad";
+    const slow = (Date.now() - ts) / 1e3 / segDur;
+    if (slow > 0.8) return "warn";
+    const win = durs.reduce((a, b) => a + b, 0);
     if (txt.indexOf("#EXT-X-ENDLIST") < 0 && win < 20) return "warn";
     if (Date.now() - t0 > 6e3) return "warn";
     return "ok";
@@ -1480,7 +1489,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         chkPaint(k);
       }
     };
-    await Promise.all([worker(), worker(), worker()]);
+    await Promise.all([worker(), worker()]);
     if (run === chkRun) toast(t("check_done", n.ok, n.warn, n.bad));
   }
   function groupsOf(list) {

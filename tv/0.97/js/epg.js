@@ -1,0 +1,452 @@
+const Epg = (() => {
+  const maps = /* @__PURE__ */ new Map();
+  let current = null;
+  const EMPTY = /* @__PURE__ */ new Map();
+  const loading = /* @__PURE__ */ new Set();
+  const listeners = [];
+  function norm(s) {
+    let r = norm.re;
+    if (!r) {
+      try {
+        r = new RegExp("[^\\p{L}\\p{N}]+", "gu");
+      } catch (e) {
+        r = /[^0-9A-Za-z\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u0370-\u03FF\u0400-\u052F\u0531-\u0587\u05D0-\u05EA\u0620-\u064A\u0660-\u0669\u066E-\u06D3\u06F0-\u06F9\u10A0-\u10FF\u0E01-\u0E30\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3]+/g;
+      }
+      norm.re = r;
+    }
+    return (s || "").toLowerCase().replace(/ё/g, "е").replace(/\b(hd|fhd|uhd|4k|sd|hevc|orig|\+\d+)\b/g, "").replace(r, "");
+  }
+  function time(v) {
+    const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)?\s*([+-]\d{4})?/.exec(v || "");
+    if (!m) return NaN;
+    let ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    if (m[7]) {
+      const sign = m[7][0] === "-" ? -1 : 1;
+      ms -= sign * (+m[7].slice(1, 3) * 60 + +m[7].slice(3, 5)) * 6e4;
+    }
+    return ms;
+  }
+  function unxml(s) {
+    return (s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&");
+  }
+  async function textChunks(url, onText) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const gz = /\.gz(\?|$)/i.test(url) || /gzip/i.test(r.headers.get("content-type") || "");
+    if (r.body && (!gz || typeof DecompressionStream !== "undefined")) {
+      let stream = r.body;
+      if (gz) stream = stream.pipeThrough(new DecompressionStream("gzip"));
+      const reader = stream.getReader();
+      const dec2 = new TextDecoder("utf-8");
+      const main = typeof window !== "undefined";
+      let since = Date.now();
+      for (; ; ) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        onText(dec2.decode(value, { stream: true }));
+        if (main && Date.now() - since > 50) {
+          await new Promise((r2) => setTimeout(r2, 0));
+          since = Date.now();
+        }
+      }
+      onText(dec2.decode());
+      return;
+    }
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const dec = new TextDecoder("utf-8");
+    const pause = () => new Promise((r2) => setTimeout(r2, 0));
+    const STEP = 32768;
+    if (buf[0] === 31 && buf[1] === 139) {
+      const inf = new pako.Inflate();
+      inf.onData = (chunk) => onText(dec.decode(chunk, { stream: true }));
+      for (let i = 0; i < buf.length; i += STEP) {
+        inf.push(buf.subarray(i, i + STEP), i + STEP >= buf.length);
+        if (inf.err) throw new Error("gzip: " + (inf.msg || inf.err));
+        await pause();
+      }
+    } else {
+      for (let i = 0; i < buf.length; i += STEP) {
+        onText(dec.decode(buf.subarray(i, i + STEP), { stream: true }));
+        await pause();
+      }
+    }
+    onText(dec.decode());
+  }
+  function wanted(channels) {
+    const ids = /* @__PURE__ */ new Map(), names = /* @__PURE__ */ new Map();
+    channels.forEach((c) => {
+      const k = keyOf(c);
+      if (c.epgId) ids.set(c.epgId, k), ids.set(c.epgId.toLowerCase(), k);
+      names.set(norm(c.name), k);
+    });
+    return { ids, names };
+  }
+  function keyOf(c) {
+    return c.epgId ? "id:" + c.epgId : "n:" + norm(c.name);
+  }
+  const DESC = 300;
+  function want(channels) {
+    const { ids, names } = wanted(channels);
+    const deep = /* @__PURE__ */ new Set();
+    let archDays = 0;
+    channels.forEach((c) => {
+      if (typeof Catchup !== "undefined" && Catchup.has(c)) {
+        deep.add(keyOf(c));
+        archDays = Math.max(archDays, Catchup.days(c));
+      }
+    });
+    const near = Date.now() - 3 * 36e5;
+    const from = Math.min(near, Date.now() - archDays * 864e5), to = Date.now() + 4 * 864e5;
+    return { ids, names, deep, near, from, to };
+  }
+  async function parseAll(urls, ctx) {
+    const { ids, names, deep, near, from, to } = ctx;
+    const map = /* @__PURE__ */ new Map(), report2 = [];
+    for (const url of urls) {
+      const t0 = Date.now();
+      let found = 0;
+      const idToKeys = /* @__PURE__ */ new Map();
+      let rest = "";
+      try {
+        await textChunks(url, (text) => {
+          rest += text;
+          let pos = 0;
+          for (; ; ) {
+            const ci = rest.indexOf("<channel", pos), pi = rest.indexOf("<programme", pos);
+            if (ci < 0 && pi < 0) {
+              pos = rest.length;
+              break;
+            }
+            const isCh = ci >= 0 && (pi < 0 || ci < pi);
+            const start = isCh ? ci : pi;
+            const endTag = isCh ? "</channel>" : "</programme>";
+            const end = rest.indexOf(endTag, start);
+            if (end < 0) {
+              pos = start;
+              break;
+            }
+            const block = rest.slice(start, end + endTag.length);
+            pos = end + endTag.length;
+            if (isCh) {
+              const id = (/id="([^"]*)"/.exec(block) || [])[1];
+              if (!id) continue;
+              const keys = /* @__PURE__ */ new Set();
+              if (ids.has(id)) keys.add(ids.get(id));
+              if (ids.has(id.toLowerCase())) keys.add(ids.get(id.toLowerCase()));
+              block.replace(/<display-name[^>]*>([\s\S]*?)<\/display-name>/g, (_, n) => {
+                const k = names.get(norm(unxml(n)));
+                if (k) keys.add(k);
+                return "";
+              });
+              if (keys.size) {
+                idToKeys.set(id, [...keys]);
+                found++;
+              }
+            } else {
+              const ch = (/channel="([^"]*)"/.exec(block) || [])[1];
+              let keys = idToKeys.get(ch);
+              if (!keys && ids.has(ch)) keys = [ids.get(ch)];
+              if (!keys) continue;
+              const s = time((/start="([^"]*)"/.exec(block) || [])[1]);
+              const e = time((/stop="([^"]*)"/.exec(block) || [])[1]);
+              if (!(e > from && s < to)) continue;
+              const t = unxml((/<title[^>]*>([\s\S]*?)<\/title>/.exec(block) || [])[1]).trim();
+              const d = unxml((/<desc[^>]*>([\s\S]*?)<\/desc>/.exec(block) || [])[1]).trim().slice(0, DESC);
+              const item = JSON.parse(JSON.stringify({ s, e, t, d }));
+              keys.forEach((k) => {
+                if (e <= near && !deep.has(k)) return;
+                if (!map.has(k)) map.set(k, []);
+                map.get(k).push(item);
+              });
+            }
+          }
+          rest = rest.slice(pos);
+          if (rest.length > 4e6) rest = rest.slice(-1e6);
+        });
+        report2.push({ url, ok: true, n: found, sec: Math.round((Date.now() - t0) / 1e3) });
+      } catch (e) {
+        console.warn("EPG", url, e);
+        report2.push({ url, ok: false, err: e && (e.message || e.name) || String(e) });
+      }
+    }
+    map.forEach((list2) => list2.sort((a, b) => a.s - b.s));
+    map.forEach((list2, k) => {
+      const out = [];
+      list2.forEach((p) => {
+        if (!out.length || p.s >= out[out.length - 1].e - 6e4) out.push(p);
+      });
+      map.set(k, out);
+    });
+    return { map, report: report2 };
+  }
+  let workerSrc = null;
+  function inWorker(urls, ctx) {
+    return new Promise((res, rej) => {
+      if (typeof Worker === "undefined" || typeof Blob === "undefined") return rej(new Error("no worker"));
+      if (!workerSrc) {
+        workerSrc = URL.createObjectURL(new Blob([
+          "const DESC = " + DESC + ";\n",
+          [norm, time, unxml, textChunks, parseAll].map((f) => f.toString()).join("\n"),
+          "\nself.onmessage = async e => { try { const r = await parseAll(e.data.urls, e.data.ctx); self.postMessage({ ok: true, list: [...r.map], report: r.report }); } catch (x) { self.postMessage({ ok: false, err: String((x && (x.message || x.name)) || x) }); } };"
+        ], { type: "text/javascript" }));
+      }
+      let w;
+      try {
+        w = new Worker(workerSrc);
+      } catch (e) {
+        return rej(e);
+      }
+      const timer = setTimeout(() => {
+        w.terminate();
+        rej(new Error("worker timeout"));
+      }, 10 * 6e4);
+      const done = () => {
+        clearTimeout(timer);
+        w.terminate();
+      };
+      w.onmessage = (e) => {
+        done();
+        e.data.ok ? res({ map: new Map(e.data.list), report: e.data.report }) : rej(new Error(e.data.err));
+      };
+      w.onerror = (e) => {
+        done();
+        e.preventDefault && e.preventDefault();
+        rej(new Error(e && e.message || "worker error"));
+      };
+      w.postMessage({ urls: urls.map((u) => {
+        try {
+          return new URL(u, location.href).href;
+        } catch (e) {
+          return u;
+        }
+      }), ctx });
+    });
+  }
+  async function load(urls, channels) {
+    const ctx = want(channels);
+    let r;
+    try {
+      const here = typeof DecompressionStream === "undefined" ? urls.filter((u) => /\.gz(\?|$)/i.test(u)) : [];
+      const there = urls.filter((u) => !here.includes(u));
+      r = there.length ? await inWorker(there, ctx) : { map: /* @__PURE__ */ new Map(), report: [] };
+      const again = here.concat(r.report.filter((x) => !x.ok).map((x) => x.url));
+      r.report = r.report.concat(here.map((u) => ({ url: u, ok: false, err: "main" })));
+      if (again.length) {
+        const h = await parseAll(again, ctx);
+        h.map.forEach((list2, k) => {
+          if (!r.map.has(k)) r.map.set(k, list2);
+        });
+        r.report = r.report.map((x) => h.report.find((y) => y.url === x.url) || x);
+      }
+    } catch (e) {
+      console.warn("EPG worker", e);
+      r = await parseAll(urls, ctx);
+    }
+    report = r.report;
+    lastLoad = { time: Date.now(), report };
+    return r.map;
+  }
+  function db() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("lupo", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("epg");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  let tight = false;
+  async function saveCache(id, map) {
+    if (tight && id !== current) return;
+    try {
+      const from = Date.now() - 3 * 36e5, to = Date.now() + 36 * 36e5;
+      const data = [];
+      map.forEach((list2, k) => {
+        const l = list2.filter((p) => p.s < to).map((p) => p.e > from ? { s: p.s, e: p.e, t: p.t, d: (p.d || "").slice(0, 200) } : { s: p.s, e: p.e, t: p.t, d: "" });
+        if (l.length) data.push([k, l]);
+      });
+      const d = await db();
+      d.transaction("epg", "readwrite").objectStore("epg").put({ time: Date.now(), data, v: 2 }, id);
+    } catch (e) {
+    }
+  }
+  async function prune(ids) {
+    try {
+      const d = await db();
+      const st = d.transaction("epg", "readwrite").objectStore("epg");
+      const r = st.getAllKeys();
+      r.onsuccess = () => (r.result || []).forEach((k) => {
+        if (!ids.includes(k)) st.delete(k);
+      });
+    } catch (e) {
+    }
+  }
+  async function readCache(id) {
+    try {
+      const d = await db();
+      return await new Promise((res) => {
+        const r = d.transaction("epg").objectStore("epg").get(id);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+  let report = [], lastLoad = null;
+  let queue = Promise.resolve();
+  function queued(fn) {
+    const p = queue.then(fn, fn);
+    queue = p.catch(() => {
+    });
+    return p;
+  }
+  const KEEP_OTHERS = 2;
+  function put(id, map) {
+    maps.delete(id);
+    maps.set(id, map);
+    const others = [...maps.keys()].filter((k) => k !== current);
+    while (others.length > KEEP_OTHERS) {
+      const k = others.shift();
+      maps.delete(k);
+      fetched.delete(k);
+    }
+  }
+  const MARK = "lupo.epgLoading";
+  function log(line) {
+    try {
+      if (typeof Store !== "undefined") Store.addNote((/* @__PURE__ */ new Date()).toLocaleString() + " — " + line);
+    } catch (e) {
+    }
+  }
+  (function lastRun() {
+    try {
+      const m = JSON.parse(localStorage.getItem(MARK) || "null");
+      if (m && !m.logged) {
+        m.logged = true;
+        localStorage.setItem(MARK, JSON.stringify(m));
+        setTimeout(() => log("EPG: Lupo closed while loading the TV guide (" + m.id + ", " + m.n + "x)"), 5e3);
+      }
+    } catch (e) {
+    }
+  })();
+  function blocked(id) {
+    try {
+      const m = JSON.parse(localStorage.getItem(MARK) || "null");
+      return !!(m && m.id === id && m.n >= 2 && Date.now() - m.at < 6 * 36e5);
+    } catch (e) {
+      return false;
+    }
+  }
+  function mark(id) {
+    try {
+      const m = JSON.parse(localStorage.getItem(MARK) || "null");
+      localStorage.setItem(MARK, JSON.stringify({ id, n: m && m.id === id ? m.n + 1 : 1, at: Date.now() }));
+    } catch (e) {
+    }
+  }
+  function unmark() {
+    try {
+      localStorage.removeItem(MARK);
+    } catch (e) {
+    }
+  }
+  async function fetchFresh(playlistId, urls, channels) {
+    if (blocked(playlistId)) {
+      log("EPG: TV guide download skipped for 6 h (" + playlistId + ")");
+      return null;
+    }
+    mark(playlistId);
+    try {
+      return await load(urls, channels);
+    } finally {
+      unmark();
+    }
+  }
+  async function reload(playlistId, urls, channels) {
+    if (!urls.length) return;
+    try {
+      localStorage.removeItem(MARK);
+    } catch (e) {
+    }
+    const fresh = await queued(() => fetchFresh(playlistId, urls, channels));
+    if (!fresh) return;
+    try {
+      localStorage.setItem("epgrep." + playlistId, JSON.stringify(lastLoad));
+    } catch (e) {
+    }
+    if (fresh.size) {
+      put(playlistId, fresh);
+      fetched.set(playlistId, Date.now());
+      saveCache(playlistId, fresh);
+      listeners.forEach((f) => f());
+    }
+  }
+  function lastReport(playlistId) {
+    try {
+      return JSON.parse(localStorage.getItem("epgrep." + playlistId));
+    } catch (e) {
+      return null;
+    }
+  }
+  const fetched = /* @__PURE__ */ new Map();
+  async function ensure(playlistId, urls, channels) {
+    if (loading.has(playlistId)) return;
+    if (maps.has(playlistId) && Date.now() - (fetched.get(playlistId) || 0) < 6 * 36e5) return;
+    loading.add(playlistId);
+    try {
+      const cached = await readCache(playlistId);
+      if (cached) {
+        put(playlistId, new Map(cached.data));
+        fetched.set(playlistId, cached.time);
+        listeners.forEach((f) => f());
+      }
+      if (!urls.length || cached && cached.v === 2 && Date.now() - cached.time < 6 * 36e5) return;
+      if (tight && playlistId !== current) {
+        if (!maps.has(playlistId)) put(playlistId, /* @__PURE__ */ new Map());
+        fetched.set(playlistId, Date.now());
+        return;
+      }
+      const fresh = await queued(() => fetchFresh(playlistId, urls, channels));
+      if (fresh) try {
+        localStorage.setItem("epgrep." + playlistId, JSON.stringify(lastLoad));
+      } catch (e) {
+      }
+      if (fresh && fresh.size) {
+        put(playlistId, fresh);
+        fetched.set(playlistId, Date.now());
+        saveCache(playlistId, fresh);
+        listeners.forEach((f) => f());
+      } else {
+        if (!maps.has(playlistId)) put(playlistId, /* @__PURE__ */ new Map());
+        fetched.set(playlistId, Date.now() - 6 * 36e5 + 6e5);
+      }
+    } finally {
+      loading.delete(playlistId);
+    }
+  }
+  async function open(playlistId, urls, channels) {
+    current = playlistId;
+    return ensure(playlistId, urls, channels);
+  }
+  function list(c) {
+    return (maps.get(c && c._pl || current) || EMPTY).get(keyOf(c)) || [];
+  }
+  function now(c, at) {
+    at = at || Date.now();
+    const l = list(c);
+    const i = l.findIndex((p) => p.s <= at && p.e > at);
+    return i < 0 ? null : { cur: l[i], next: l[i + 1] || null };
+  }
+  async function forget(id) {
+    maps.delete(id);
+    fetched.delete(id);
+    try {
+      const d = await db();
+      d.transaction("epg", "readwrite").objectStore("epg").delete(id);
+    } catch (e) {
+    }
+  }
+  return { prune, forget, setTight: (on) => {
+    tight = !!on;
+  }, open, ensure, reload, lastReport, list, now, onChange: (f) => listeners.push(f) };
+})();
