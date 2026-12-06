@@ -105,17 +105,13 @@ function plFilter(body, hide) {
 // ===== Источники: купленные плейлисты, отдельно от общего списка (4.12) =====
 // У каждого человека свои купленные плейлисты: rec.src = {<id>: {name, pre, url, n, hide:[папки]}}; rec.own === false — мой плейлист ему не виден.
 // sc:<slug>~<id> = {t, body} — копия списка поставщика (обновляется раз в 30 минут).
-// Xtream-код (сервер + логин + пароль) → ссылка на список каналов; и обратно: логин и пароль из ссылки get.php
+// Xtream-код (сервер + логин + пароль) → ссылка на список каналов
 function xtBuild(s, u, p) {
   s = String(s || '').trim().replace(/\/+$/, ''); u = String(u || '').trim(); p = String(p || '').trim();
   if (!s && !u && !p) return null;
   if (s && !/^https?:\/\//i.test(s)) s = 'http://' + s;
   if (!/^https?:\/\/[^\s\/?#]+$/.test(s) || !u || !p || /[\s&#"]/.test(u + p)) return { error: 'Для Xtream-кода впишите сервер (например http://адрес:порт), логин и пароль' };
   return { xt: { s, u, p }, url: s + '/get.php?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p) + '&type=m3u_plus&output=ts' };
-}
-function xtFromUrl(url) {
-  try { const x = new URL(url), u = x.searchParams.get('username'), p = x.searchParams.get('password'); if (u && p && /get\.php$/.test(x.pathname)) return { s: x.origin, u, p }; } catch (e) {}
-  return null;
 }
 async function srcFetch(url) {
   try {
@@ -257,9 +253,7 @@ async function linksRoutes(request, env) {
       const slug = String(q.slug || ''), key = 'u:' + slug;
       const rec = await env.LINKS.get(key, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
-      const xb = xtBuild(q.xs, q.xu, q.xp);
-      if (xb && xb.error) return Response.json({ error: xb.error });
-      const name = String(q.name || '').trim().slice(0, 40), url = xb ? xb.url : String(q.url || '').trim(), pre = String(q.pre || '').replace(/[\r\n"]/g, ' ').replace(/^\s+/, '').slice(0, 30);
+      const name = String(q.name || '').trim().slice(0, 40), url = String(q.url || '').trim(), pre = String(q.pre || '').replace(/[\r\n"]/g, ' ').replace(/^\s+/, '').slice(0, 30);
       if (!name) return Response.json({ error: 'Впишите название' });
       if (!/^https?:\/\/\S+$/.test(url)) return Response.json({ error: 'Нужна ссылка, которая начинается с http' });
       if (Object.keys(rec.src || {}).length >= 5) return Response.json({ error: 'Больше пяти плейлистов одному клиенту нельзя' });
@@ -268,10 +262,24 @@ async function linksRoutes(request, env) {
       const id = 'x' + Date.now().toString(36), n = (r.body.match(/#EXTINF/g) || []).length;
       rec.src = rec.src || {};
       rec.src[id] = { name, pre, url, n, hide: [] };
-      const xt = xb ? xb.xt : xtFromUrl(url); if (xt) rec.src[id].xt = xt;
       await env.LINKS.put('sc:' + slug + '~' + id, JSON.stringify({ t: Date.now(), body: r.body }));
       await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true, n, groups: plGroups(plPrefix(r.body, pre)).length });
+    }
+    if (q.act === 'pk_setxt') {
+      const key = 'u:' + String(q.slug || ''), rec = await env.LINKS.get(key, 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      if (q.clear) { delete rec.xt; await env.LINKS.put(key, JSON.stringify(rec)); return Response.json({ ok: true }); }
+      const xb = xtBuild(q.xs, q.xu, q.xp);
+      if (!xb || xb.error) return Response.json({ error: xb ? xb.error : 'Впишите сервер, логин и пароль' });
+      try {
+        const r = await fetch(xb.xt.s + '/player_api.php?username=' + encodeURIComponent(xb.xt.u) + '&password=' + encodeURIComponent(xb.xt.p), { headers: { 'User-Agent': 'Mozilla/5.0 (Lupo)' } });
+        if (!r.ok) return Response.json({ error: 'Сервер ответил кодом ' + r.status + (r.status === 429 ? ' (слишком много запросов, подождите несколько минут)' : '') });
+        const j = await r.json().catch(() => null);
+        if (!j || !j.user_info || String(j.user_info.auth) !== '1') return Response.json({ error: 'Сервер не принял этот логин и пароль' });
+      } catch (e) { return Response.json({ error: 'Не удалось связаться с сервером Xtream' }); }
+      rec.xt = xb.xt; await env.LINKS.put(key, JSON.stringify(rec));
+      return Response.json({ ok: true, xt: { s: xb.xt.s, u: xb.xt.u } });
     }
     if (q.act === 'pk_get') {
       const slug = String(q.slug || ''), rec = await env.LINKS.get('u:' + slug, 'json');
@@ -283,7 +291,7 @@ async function linksRoutes(request, env) {
         const sr = rec.src[id], b = await srcBody(env, slug + '~' + id, sr, Date.now());
         sources.push({ id, name: sr.name, on: true, hide: sr.hide || [], groups: b === null ? [] : plGroups(plPrefix(b, sr.pre)) });
       }
-      return Response.json({ ok: true, own: { on: rec.own !== false, hide: rec.hide || [], groups: plGroups(full) }, sources, order: plOrder(rec) });
+      return Response.json({ ok: true, own: { on: rec.own !== false, hide: rec.hide || [], groups: plGroups(full) }, sources, order: plOrder(rec), xt: rec.xt ? { s: rec.xt.s, u: rec.xt.u } : null });
     }
     if (q.act === 'pk_set') {
       const slug = String(q.slug || ''), key = 'u:' + slug;
@@ -397,11 +405,14 @@ let h='<div style="background:#1a2230;border-radius:12px;padding:20px;max-width:
 const bl={own:block('own','Мой плейлист',j.own.on,j.own.groups,j.own.hide)};
 j.sources.forEach(x=>{bl[x.id]=block(x.id,x.name,x.on,x.groups,x.hide);});
 h+='<div id="pkl">'+j.order.map(i=>bl[i]).join('')+'</div>';
-h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Добавить плейлист этому клиенту</b><br>Название: <input id="an" placeholder="Например, Антифриз" style="width:min(240px,90%)"> Приставка к папкам: <input id="ap" placeholder="Антифриз · " style="width:min(180px,90%)"><br>Ссылка: <input id="au" placeholder="https://…" style="width:min(520px,95%)"><br>или Xtream-код: сервер <input id="axs" placeholder="http://адрес:порт" style="width:min(260px,90%)"> логин <input id="axu" style="width:min(160px,90%)"> пароль <input id="axp" style="width:min(160px,90%)"> <button id="aa">Добавить</button><div id="am"></div></div>';
+h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Добавить плейлист этому клиенту</b><br>Название: <input id="an" placeholder="Например, Антифриз" style="width:min(240px,90%)"> Приставка к папкам: <input id="ap" placeholder="Антифриз · " style="width:min(180px,90%)"><br>Ссылка: <input id="au" placeholder="https://…" style="width:min(520px,95%)"><button id="aa">Добавить</button><div id="am"></div></div>';
+h+='<div style="border-top:2px solid #345;margin-top:18px;padding-top:10px"><b style="font-size:22px">Xtream-код этого клиента (видеотека)</b><br><span id="xcur">'+(j.xt?'Сейчас: сервер '+esc(j.xt.s)+', логин '+esc(j.xt.u)+' <button type="button" class="gray" id="xdel">Убрать</button>':'Пока не добавлен.')+'</span><br>Сервер: <input id="axs" placeholder="http://адрес:порт" style="width:min(260px,90%)"> Логин: <input id="axu" style="width:min(160px,90%)"> Пароль: <input id="axp" style="width:min(160px,90%)"> <button id="xs">Сохранить Xtream-код</button><div id="xm"></div></div>';
 h+='<br><button id="hs">Сохранить</button> <button class="gray" id="hc">Отмена</button></div>';box.innerHTML=h;document.body.appendChild(box);
 document.getElementById('hc').onclick=()=>box.remove();let bd=null;box.onmousedown=e=>{bd=e.target;};box.onclick=e=>{if(e.target===box&&bd===box)box.remove();};
 window.mv=function(btn,d){const p=btn.closest('.pk'),l=p.parentNode;if(d<0&&p.previousElementSibling)l.insertBefore(p,p.previousElementSibling);if(d>0&&p.nextElementSibling)l.insertBefore(p.nextElementSibling,p);};
-document.getElementById('aa').onclick=async()=>{const m=document.getElementById('am');m.innerHTML='Загружаю…';const r=await api({act:'pk_addsrc',slug:b.dataset.s,name:document.getElementById('an').value,pre:document.getElementById('ap').value,url:document.getElementById('au').value,xs:document.getElementById('axs').value,xu:document.getElementById('axu').value,xp:document.getElementById('axp').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}box.remove();setHide(b);};
+document.getElementById('aa').onclick=async()=>{const m=document.getElementById('am');m.innerHTML='Загружаю…';const r=await api({act:'pk_addsrc',slug:b.dataset.s,name:document.getElementById('an').value,pre:document.getElementById('ap').value,url:document.getElementById('au').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}box.remove();setHide(b);};
+document.getElementById('xs').onclick=async()=>{const m=document.getElementById('xm');m.innerHTML='Проверяю…';const r=await api({act:'pk_setxt',slug:b.dataset.s,xs:document.getElementById('axs').value,xu:document.getElementById('axu').value,xp:document.getElementById('axp').value});if(r.error){m.innerHTML='<span class="err">'+esc(r.error)+'</span>';return;}m.innerHTML='<span class="ok">Xtream-код сохранён.</span>';document.getElementById('xcur').textContent='Сейчас: сервер '+r.xt.s+', логин '+r.xt.u;};
+const xd=document.getElementById('xdel');if(xd)xd.onclick=async()=>{if(!confirm('Убрать Xtream-код у этого клиента?'))return;const r=await api({act:'pk_setxt',slug:b.dataset.s,clear:true});if(r.error){alert(r.error);return;}document.getElementById('xcur').textContent='Пока не добавлен.';};
 document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{},ord:[]};
 box.querySelectorAll('.pk').forEach(p=>{o.ord.push(p.dataset.id);const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
 const r=await api(o);if(r.error){alert(r.error);return;}box.remove();load();};}
