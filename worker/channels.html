@@ -244,6 +244,7 @@ function plDlg() {
   PL = null;
   $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Добавить плейлист</h2>' +
     'Ссылка на плейлист:<br><input id="plurl" placeholder="http://… или https://…"> <button class="small" onclick="plFetch()">Загрузить</button>' +
+    '<br>или Xtream-код: сервер <input id="plxs" placeholder="http://адрес:порт" style="width:min(260px,90%)"> логин <input id="plxu" style="width:min(160px,90%)"> пароль <input id="plxp" style="width:min(160px,90%)"> <button class="small" onclick="plFetch()">Загрузить</button>' +
     '<br>или файл с компьютера: <input type="file" id="plfile" accept=".m3u,.m3u8,.txt" style="display:none" onchange="plFile(this)"><button class="small" onclick="$(\'plfile\').click()">Выбрать файл</button>' +
     '<div id="plmsg" style="margin:10px 0"></div>' +
     '<div id="plfold" style="display:none">Куда положить каналы:<br><select id="plsel" onchange="$(\'plnew\').style.display=this.value===\'new\'?\'\':\'none\'" style="font-size:22px;padding:8px;border-radius:10px;background:#222;color:#fff;border:2px solid #555;margin:10px 0">' +
