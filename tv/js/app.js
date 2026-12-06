@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -2065,6 +2065,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     wantGroup = { pl: p.id, g };
     openGuide(p);
   }
+  function focusGroup(boxId, g, pid) {
+    const el = [...$(boxId).querySelectorAll(".grp")].find((x) => x._g === g && x._pid === pid);
+    if (el) Nav.focus(el);
+  }
   let drExpanded = null;
   function renderDrGroups(focusPid) {
     const box = $("dr-groups");
@@ -2183,8 +2187,13 @@ const DvbSub = /* @__PURE__ */ (() => {
       return true;
     }
     if (e.keyCode === 13 && el && el._g !== void 0 && el.closest("#dr-groups")) {
-      return holdOk(e, () => el.click(), () => groupMenu(el._g, el._pid, () => {
+      const g = el._g, pid = el._pid;
+      return holdOk(e, () => el.click(), () => groupMenu(g, pid, () => {
         openDrawer();
+        $("dr-menu").classList.add("hidden");
+        $("guide").classList.remove("with-menu");
+        shiftVideo();
+        focusGroup("dr-groups", g, pid);
       }));
     }
     if (e.keyCode === 37 && !inMenu) {
@@ -5071,9 +5080,11 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     if (e.keyCode === 13 && el && el._g !== void 0 && el._pid && el.closest("#side-groups")) {
       const pid = el._pid;
-      return holdOk(e, () => el.click(), () => groupMenu(el._g, pid, () => {
+      const g = el._g;
+      return holdOk(e, () => el.click(), () => groupMenu(g, pid, () => {
         sideScope();
         openSideGroups(pid);
+        focusGroup("side-groups", g, pid);
       }));
     }
     if ((e.keyCode === 38 || e.keyCode === 40) && el && el.classList.contains("ch") && el.closest("#side-list")) {
