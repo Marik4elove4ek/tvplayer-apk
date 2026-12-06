@@ -50,7 +50,10 @@ const Player = (() => {
     const h = Math.round(b.w / k);
     return { x: b.x, y: b.y + Math.round((b.h - h) / 2), w: b.w, h };
   }
+  let introHide = false;
+  const INTRO_MS = 2200;
   function avRect() {
+    if (introHide) return;
     const b = boxOf(rect);
     try {
       av.setDisplayRect(b.x, b.y, b.w, b.h);
@@ -175,6 +178,7 @@ const Player = (() => {
     buffer = BUF[b] ? b : "medium";
   }
   function stop() {
+    introHide = false;
     const wasAv = !!av && !engineWeb && (playing || opening);
     token++;
     playing = false;
@@ -532,7 +536,54 @@ const Player = (() => {
       end(url);
     }
   }
+  let warmUrl = "", warmAt = 0;
+  function warmUp(url) {
+    try {
+      const u0 = String(url).split("|")[0];
+      const path = u0.split("?")[0].split("#")[0];
+      if (!/^https?:.*\.m3u8$/i.test(path) || /\/(movie|series)\//i.test(path)) return;
+      const now = Date.now();
+      if (u0 === warmUrl && now - warmAt < 2e4) return;
+      warmUrl = u0;
+      warmAt = now;
+      const get = (u, cb) => {
+        const x = new XMLHttpRequest();
+        x.open("GET", u);
+        x.timeout = 8e3;
+        x.onload = () => cb(x.status < 400 ? x.responseText : "");
+        x.onerror = x.ontimeout = () => cb("");
+        x.send();
+      };
+      get(u0, (t) => {
+        if (!t) return;
+        const lines = t.split("\n").map((l) => l.trim()).filter((l) => l && l[0] !== "#");
+        if (!lines.length) return;
+        const one = (base, txt) => {
+          if (/#EXT-X-ENDLIST/.test(txt)) return;
+          lines.length = 0;
+          txt.split("\n").map((l) => l.trim()).filter((l) => l && l[0] !== "#").slice(-3).forEach((s) => {
+            const sx = new XMLHttpRequest();
+            try {
+              sx.open("GET", new URL(s, base).href);
+              sx.timeout = 15e3;
+              sx.send();
+            } catch (e) {
+            }
+          });
+        };
+        if (/\.m3u8(\?|$)/i.test(lines[0])) {
+          const next = new URL(lines[0], u0).href;
+          get(next, (t2) => {
+            if (t2) one(next, t2);
+          });
+        } else one(u0, t);
+      });
+    } catch (e) {
+    }
+  }
   function startAv(url, my, resolved) {
+    introHide = false;
+    warmUp(url);
     if (false) {
       opening = true;
       resolveRedirect(url, (u) => {
@@ -604,6 +655,18 @@ const Player = (() => {
           return;
         }
         emit("playing");
+        if (!/\/(movie|series)\//i.test(url)) {
+          introHide = true;
+          try {
+            av.setDisplayRect(0, 0, 1, 1);
+          } catch (e) {
+          }
+          setTimeout(() => {
+            if (my !== token) return;
+            introHide = false;
+            if (playing && !videoHidden) avRect();
+          }, INTRO_MS);
+        }
         const again = () => {
           if (my !== token || !playing) return;
           applySize();
