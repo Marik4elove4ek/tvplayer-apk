@@ -834,7 +834,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '0.99';
+  const VERSION = '1.0';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1671,6 +1671,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
       } else {
         channels = noAdult(fresh.channels);
+        keepGroup();
         setShown(inGroup(group));
         Epg.open(pl.id, fresh.epg || [], channels);
       }
@@ -1689,6 +1690,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     let i = shown.findIndex((c) => c.name === last.name && (!last.url || c.url === last.url));
     if (i < 0) i = shown.findIndex((c) => c.name === last.name);
     return i;
+  }
+  function keepGroup() {
+    if (group === ALL || group === GFAV || group === FAV) return;
+    if (!groupsOf(channels).includes(group)) group = ALL;
   }
   function setChannels(data) {
     channels = noAdult(data.channels);
@@ -5555,6 +5560,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           const d = Store.channels(pl.id);
           if (d) {
             channels = noAdult(d.channels);
+            keepGroup();
             setShown(inGroup(group));
           }
         }
