@@ -583,7 +583,6 @@ const Player = (() => {
   }
   function startAv(url, my, resolved) {
     introHide = false;
-    warmUp(url);
     if (false) {
       opening = true;
       resolveRedirect(url, (u) => {
