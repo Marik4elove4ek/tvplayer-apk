@@ -445,9 +445,13 @@ const Player = (() => {
       emit("frozen");
     }
   }, 2e3);
-  let everPlayed = false, lastT = -1, stuck = 0;
+  let everPlayed = false, lastT = -1, stuck = 0, webWeak = false;
   setInterval(() => {
     if (!playing || !engineWeb || paused || sp.length || !(hls || ts)) {
+      if (webWeak) {
+        webWeak = false;
+        emit("buffering", false);
+      }
       stuck = 0;
       lastT = -1;
       return;
@@ -456,9 +460,17 @@ const Player = (() => {
     if (t !== lastT) {
       lastT = t;
       stuck = 0;
+      if (webWeak) {
+        webWeak = false;
+        emit("buffering", false);
+      }
       return;
     }
     stuck += 2;
+    if (stuck === 4 && everPlayed && !webWeak) {
+      webWeak = true;
+      emit("buffering", true);
+    }
     if (stuck === 6 && hls) {
       try {
         hls.startLoad();
@@ -468,8 +480,9 @@ const Player = (() => {
       } catch (e) {
       }
     }
-    if (stuck >= 14) {
+    if (stuck >= 40) {
       stuck = 0;
+      webWeak = false;
       emit("ended");
     }
   }, 2e3);

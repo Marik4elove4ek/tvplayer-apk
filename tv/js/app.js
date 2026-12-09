@@ -409,6 +409,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     screen = name;
     Player.hideVideo(name !== "player");
     if (name !== "player") wantAuto = false;
+    if (name !== "player") {
+      const w = document.getElementById("weakbar");
+      if (w) w.style.display = "none";
+    }
     screens.forEach((s) => $("scr-" + s).classList.toggle("hidden", s !== name));
   }
   function renderPlaylists(focusId) {
@@ -834,7 +838,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '1.4';
+  const VERSION = '1.5';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1428,19 +1432,22 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (!/^https?:\/\//i.test(url)) return "bad";
     const t0 = Date.now();
     const hls = /\.m3u8?(\?|$)/i.test(url) || /m3u/i.test(url);
-    let r = await xget(url, 8e3, !hls);
-    if (!(r.st >= 200 && r.st < 400)) return "bad";
+    const left = () => Math.max(1e3, 35e3 - (Date.now() - t0));
+    const dead = (x) => x.to ? "warn" : "bad";
+    let r = await xget(url, Math.min(2e4, left()), !hls);
+    if (!(r.st >= 200 && r.st < 400)) return dead(r);
     if (!hls) {
-      if (!/mpegurl/i.test(r.ct)) return "ok";
-      r = await xget(url, 8e3, false);
+      if (!/mpegurl/i.test(r.ct)) return Date.now() - t0 > 6e3 ? "warn" : "ok";
+      r = await xget(url, Math.min(2e4, left()), false);
+      if (!(r.st >= 200 && r.st < 400)) return dead(r);
     }
     let txt = r.text || "", base = r.url || url;
     if (txt.indexOf("#EXTM3U") < 0) return /video|mp2t|octet/i.test(r.ct) ? "ok" : "bad";
     if (txt.indexOf("#EXTINF") < 0) {
       const v = (txt.match(/^[^#\s].*$/m) || [])[0];
       if (!v) return "bad";
-      r = await xget(new URL(v.trim(), base).href, 8e3, false);
-      if (!(r.st >= 200 && r.st < 400)) return "bad";
+      r = await xget(new URL(v.trim(), base).href, Math.min(2e4, left()), false);
+      if (!(r.st >= 200 && r.st < 400)) return dead(r);
       txt = r.text || "";
       base = r.url || base;
     }
@@ -1449,7 +1456,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     const durs = (txt.match(/#EXTINF:([\d.]+)/g) || []).map((x) => parseFloat(x.slice(8)) || 0);
     const segDur = durs[durs.length - 1] || 6;
     const ts = Date.now();
-    const sr = await xget(new URL(segs[segs.length - 1], base).href, Math.max(8e3, segDur * 2e3), false, true);
+    const sr = await xget(new URL(segs[segs.length - 1], base).href, Math.min(Math.max(8e3, segDur * 2e3), left()), false, true);
     if (!(sr.st >= 200 && sr.st < 400)) return sr.to ? "warn" : "bad";
     const slow = (Date.now() - ts) / 1e3 / segDur;
     if (slow > 0.8) return "warn";
@@ -1657,6 +1664,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     try {
       const fresh = await M3U.load(p, t("no_group"), (n) => t("channel_n", n));
       Store.saveChannels(p.id, fresh);
+      plFreshAt = Date.now();
       if (!pl || pl.id !== p.id) return;
       if (!data && !channels.length) {
         setChannels(fresh);
@@ -1682,6 +1690,24 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
   }
   const plLoading = /* @__PURE__ */ new Set();
+  async function staleRefresh(p) {
+    if (plLoading.has(p.id)) return;
+    plLoading.add(p.id);
+    plFreshAt = Date.now();
+    try {
+      const fresh = await M3U.load(p, t("no_group"), (n) => t("channel_n", n));
+      Store.saveChannels(p.id, fresh);
+      if (!pl || pl.id !== p.id) return;
+      channels = noAdult(fresh.channels);
+      keepGroup();
+      setShown(inGroup(group));
+      Epg.open(pl.id, fresh.epg || [], channels);
+    } catch (e) {
+    } finally {
+      plLoading.delete(p.id);
+    }
+  }
+  let plFreshAt = Date.now();
   let wantAuto = false;
   let crashHold = false;
   function lastIndex() {
@@ -3714,6 +3740,10 @@ const DvbSub = /* @__PURE__ */ (() => {
   function cancelPending() {
     clearTimeout(retryTimer);
     clearTimeout(stallTimer);
+    try {
+      weakShow(false);
+    } catch (e) {
+    }
     clearInterval(webTrialT);
     webTrialC = null;
     startToken++;
@@ -4423,13 +4453,38 @@ const DvbSub = /* @__PURE__ */ (() => {
     armRetry(c, url);
     if (!$("bar").classList.contains("hidden")) fillBar();
   }
+  const STALL_MS = 4e4;
+  let weakTm = 0;
+  function weakShow(on) {
+    clearTimeout(weakTm);
+    let el = document.getElementById("weakbar");
+    if (!on) {
+      if (el) el.style.display = "none";
+      return;
+    }
+    weakTm = setTimeout(() => {
+      if (screen !== "player" || vod) return;
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "weakbar";
+        el.style.cssText = "position:fixed;top:24px;left:24px;z-index:9998;background:rgba(20,20,28,.92);color:#eee;font-size:26px;line-height:1.35;padding:12px 22px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none";
+        document.body.appendChild(el);
+      }
+      el.textContent = t("weak_signal");
+      el.style.display = "block";
+    }, 4e3);
+  }
   Player.on("buffering", (on) => {
     clearTimeout(stallTimer);
-    if (on && !vod) stallTimer = setTimeout(() => {
-      if (screen === "player" && cur >= 0 && !arch) reconnect("buffering 15 s");
-    }, 15e3);
+    weakShow(on && !vod);
+    if (on && !vod && !Player.usingWeb()) stallTimer = setTimeout(() => {
+      if (screen === "player" && cur >= 0 && !arch) reconnect("buffering 40 s");
+    }, STALL_MS);
   });
-  Player.on("playing", () => clearTimeout(stallTimer));
+  Player.on("playing", () => {
+    clearTimeout(stallTimer);
+    weakShow(false);
+  });
   Player.on("ended", () => {
     if (vod || screen !== "player" || cur < 0) return;
     if (!arch) return reconnect("stream ended");
@@ -4449,6 +4504,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   });
   function playError(msg) {
     $("pl-spinner").classList.add("hidden");
+    weakShow(false);
     if (vod) {
       toast(t("vod_play_error", msg));
       Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + vod.titles[vod.idx] + "\n" + msg);
@@ -5838,6 +5894,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       return;
     }
     quietUpdate("return");
+    if (pl && Date.now() - plFreshAt > 3 * 36e5) staleRefresh(pl);
   });
   setTimeout(() => quietUpdate("start"), 3e4);
   setTimeout(() => quietUpdate("start"), 18e4);
