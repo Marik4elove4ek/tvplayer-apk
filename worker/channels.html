@@ -418,21 +418,30 @@ async function save() {
   $('status').innerHTML = j.warn ? '<span class="warn">' + esc(j.warn) + '</span>' : '<span class="warn">Сохранено. Плейлист обновляется — обычно 3–4 минуты…</span>';
   startPoll(Date.now());
 }
-function startPoll(since) {
-  if (polling) clearInterval(polling);
-  polling = setInterval(async function () {
-    var j = await api({ act: 'chan_status' }); var r = j.run; if (!r) return;
-    if (new Date(r.created).getTime() < since - 60000) return;
-    if (r.status !== 'completed') { $('status').innerHTML = '<span class="warn">Плейлист обновляется — обычно 3–4 минуты…</span>'; return; }
-    clearInterval(polling); polling = null;
-    if (r.conclusion === 'success') { $('status').innerHTML = '<span class="ok">Готово: плейлист обновлён в ' + new Date(r.updated).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.</span>'; if (!dirty) load(); }
-    else $('status').innerHTML = '<span class="err">Сборка плейлиста не прошла. Напишите Claude.</span>';
-  }, 15000);
+function startPoll() { if (!polling) polling = setInterval(tick, 8000); tick(); }
+var wasRunning = false, lastDone = '', tickBusy = false;
+async function tick() {
+  if (tickBusy) return; tickBusy = true;
+  try {
+    var j = await api({ act: 'chan_status' }); var r = j && j.run; if (!r) return;
+    if (r.status !== 'completed') {
+      if (new Date().getTime() - new Date(r.created).getTime() > 20 * 60000) return;
+      wasRunning = true; $('status').innerHTML = '<span class="warn">Плейлист обновляется — обычно 3–4 минуты. Список обновится сам, когда закончится…</span>'; return;
+    }
+    var fresh = wasRunning || (lastDone && r.updated !== lastDone);
+    lastDone = r.updated; wasRunning = false;
+    if (!fresh) return;
+    if (r.conclusion === 'success') {
+      if (!dirty) { await load(); $('status').innerHTML = '<span class="ok">Готово: плейлист обновлён в ' + new Date(r.updated).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '. Список обновлён.</span>'; }
+      else $('status').innerHTML = '<span class="ok">Готово: плейлист обновлён в ' + new Date(r.updated).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.</span> <span class="warn">У вас есть несохранённые изменения, поэтому список не перезагружен.</span>';
+    } else $('status').innerHTML = '<span class="err">Сборка плейлиста не прошла. Напишите Claude.</span>';
+  } catch (e) { } finally { tickBusy = false; }
 }
 function showRun(r) {
   if (!canSave) { $('status').innerHTML = '<span class="err">Сохранение пока не подключено (нет ключа записи).</span>'; return; }
-  if (r && r.status !== 'completed') { $('status').innerHTML = '<span class="warn">Сейчас идёт обновление плейлиста…</span>'; startPoll(new Date(r.created).getTime()); }
-  else $('status').innerHTML = r ? 'Плейлист последний раз обновлён: ' + new Date(r.updated).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  if (r && r.status !== 'completed') { $('status').innerHTML = '<span class="warn">Сейчас идёт обновление плейлиста. Список обновится сам, когда закончится…</span>'; wasRunning = true; }
+  else { if (r) lastDone = r.updated; $('status').innerHTML = r ? 'Плейлист последний раз обновлён: ' + new Date(r.updated).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; }
+  startPoll();
 }
 if (P) load(); else $('login').style.display = '';
 </script></body></html>
