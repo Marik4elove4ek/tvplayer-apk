@@ -838,7 +838,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '1.6';
+  const VERSION = '1.7';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -972,6 +972,45 @@ const DvbSub = /* @__PURE__ */ (() => {
         again("backup")
       )],
       ["update", t("st_check_update"), t("settings_version", VERSION), () => checkUpdate(again("update"))],
+      // 10.12 (Марк): проверка каналов — здесь, а не на папке
+      ["chkf", t("check_folder"), t(chkRunning() ? "check_stop" : "check_folder_value"), () => {
+        if (chkRunning()) {
+          chkStop();
+          toast(t("check_stopped"));
+          return openSettings("chkf");
+        }
+        const fs = chkFolders();
+        if (!fs.length) {
+          toast(t("check_none"));
+          return openSettings("chkf");
+        }
+        pick(t("check_pick_folder"), fs.map((g) => ({ label: groupLabel(g) })), (j) => {
+          const g = fs[j];
+          checkGroup(g, pl && pl.id, (bad, warn) => {
+            if (screen !== "settings") return;
+            let m = "";
+            if (!bad.length && !warn.length) m = t("check_all_ok");
+            if (bad.length) m += t("check_bad_list") + "\n" + bad.map((c) => "● " + dispName(c)).join("\n");
+            if (warn.length) m += (m ? "\n\n" : "") + t("check_warn_list") + "\n" + warn.map((c) => "● " + dispName(c)).join("\n");
+            doc(groupLabel(g), m, again("chkf"));
+          });
+          openSettings("chkf");
+        }, again("chkf"));
+      }],
+      ["chkc", t("check_channel"), t("check_channel_value"), () => {
+        const fs = chkFolders();
+        if (!fs.length) {
+          toast(t("check_none"));
+          return openSettings("chkc");
+        }
+        pick(t("check_pick_folder"), fs.map((g) => ({ label: groupLabel(g) })), (j) => {
+          const list = groupChannels(fs[j]).filter((c) => c.url);
+          pick(groupLabel(fs[j]), list.map((c) => ({ label: dispName(c) })), (k) => {
+            checkOne(list[k]);
+            openSettings("chkc");
+          }, again("chkc"));
+        }, again("chkc"));
+      }],
       ["log", t("log_title"), t("st_exo_log_value", Store.log().length), () => {
         const l = Store.log();
         try {
@@ -1345,13 +1384,6 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   function groupMenu(g, pid, back) {
     const items = [], acts = [];
-    if (g !== ALL) {
-      items.push({ label: t("check_channels") });
-      acts.push(() => {
-        back();
-        checkGroup(g, pid);
-      });
-    }
     if (!(g === FAV || g === ALL || g === GFAV || isAdultFolder(g))) {
       const k = groupKey(g, pid);
       const on = isGroupLocked(g, pid);
@@ -1502,10 +1534,31 @@ const DvbSub = /* @__PURE__ */ (() => {
       el.style.display = "none";
     }, 15e3);
   }
-  async function checkGroup(g, pid) {
+  let chkActive = 0;
+  function chkRunning() {
+    return chkActive !== 0 && chkActive === chkRun;
+  }
+  function chkStop() {
+    chkRun++;
+    chkActive = 0;
+    CHK.forEach((v, k) => {
+      if (v === "run") {
+        CHK.delete(k);
+        chkPaint(k);
+      }
+    });
+    clearTimeout(chkBarTm);
+    const el = document.getElementById("chkbar");
+    if (el) el.style.display = "none";
+  }
+  function chkFolders() {
+    return groupsOf(channels).filter((g) => g !== ALL && !isGroupLocked(g, pl && pl.id) && !(Store.parental() && isAdultName(g)) && groupChannels(g).some((c) => c.url));
+  }
+  async function checkGroup(g, pid, onDone) {
     const list = groupChannels(g, pid).filter((c) => c.url);
     if (!list.length) return;
     const run = ++chkRun;
+    chkActive = run;
     list.forEach((c) => {
       CHK.set(favKey(c), "run");
       chkPaint(favKey(c));
@@ -1530,8 +1583,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     };
     await Promise.all([worker(), worker()]);
     if (run === chkRun) {
+      chkActive = 0;
       toast(t("check_done", n.ok, n.warn, n.bad));
       chkBar(groupLabel(g), list.length, list.length, n, true);
+      if (onDone) onDone(list.filter((c) => CHK.get(favKey(c)) === "bad"), list.filter((c) => CHK.get(favKey(c)) === "warn"));
     }
   }
   function groupsOf(list) {
@@ -2851,7 +2906,8 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   async function checkOne(c) {
     if (!c || !c.url) return;
-    chkRun++;
+    if (chkRunning()) chkStop();
+    else chkRun++;
     const k = favKey(c);
     CHK.set(k, "run");
     chkPaint(k);
@@ -4858,7 +4914,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       const inArch = p.e <= Date.now() && Catchup.available(c, p);
       if (inArch) el.querySelector(".si-time").textContent = "⏪ " + hm(p.s);
       const future = p.s > Date.now();
-      if (future && remHas(c, p)) el.querySelector(".si-time").textContent = "🔔 " + hm(p.s);
+      const remPaint = (on) => {
+        el.querySelector(".si-time").textContent = (on ? "🔔 " : "") + hm(p.s);
+        el.style.color = on ? "#ffc04d" : "";
+      };
+      if (future && remHas(c, p)) remPaint(true);
       el.onclick = () => {
         if (inArch) {
           ghostOut("sched");
@@ -4867,7 +4927,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           if (i >= 0) playArchive(i, p);
           return;
         }
-        if (future) el.querySelector(".si-time").textContent = (remToggle(c, p) ? "🔔 " : "") + hm(p.s);
+        if (future) remPaint(remToggle(c, p));
         desc.classList.toggle("hidden");
       };
       box.appendChild(el);
@@ -5547,8 +5607,8 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (!el) {
       el = document.createElement("div");
       el.id = "nextbanner";
-      el.style.cssText = "position:fixed;left:50%;bottom:150px;z-index:9997;max-width:70%;background:rgba(20,20,28,.94);color:#fff;border-radius:16px;padding:14px 28px 16px;opacity:0;transform:translate(-50%,40px);transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:none";
-      el.innerHTML = '<div class="nb-head" style="font-size:22px;color:#b8c0d0"></div><bdi class="nb-title" style="display:block;font-size:32px;font-weight:700;margin-top:4px"></bdi>';
+      el.style.cssText = "position:fixed;left:50%;bottom:150px;z-index:9997;max-width:70%;background:rgba(20,20,28,.94);color:#fff;border-radius:22px;padding:20px 42px 24px;opacity:0;transform:translate(-50%,40px);transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:none";
+      el.innerHTML = '<div class="nb-head" style="font-size:32px;color:#b8c0d0"></div><bdi class="nb-title" style="display:block;font-size:48px;font-weight:700;margin-top:6px"></bdi>';
       document.body.appendChild(el);
     }
     el.querySelector(".nb-head").textContent = t("next_banner_now") + "  ·  " + hm(p.s);
@@ -5657,12 +5717,65 @@ const DvbSub = /* @__PURE__ */ (() => {
     Store.saveReminders(keep);
     const r = due[0];
     if (!r) return;
+    remCard(r);
+  }
+  function remCard(r) {
     const back = Nav.state();
-    $("pick").classList.add("center");
-    pick(t("remind_now") + ": " + r.t, [{ label: t("watch_now") + "  ·  " + r.n }, { label: t("remind_later") }], (i) => {
-      if (i === 0) openByName(r.n, r.pl);
-      else back();
-    }, back);
+    const old = document.getElementById("remcard");
+    if (old) old.remove();
+    const el = document.createElement("div");
+    el.id = "remcard";
+    el.style.cssText = "position:fixed;right:48px;bottom:48px;z-index:9998;width:620px;max-width:60%;border-radius:28px;overflow:hidden;background:rgba(21,26,33,calc(var(--panel-alpha) * .96));border:2px solid rgba(123,92,255,.45);color:#F3F6FA";
+    const grad = "linear-gradient(90deg,#4C8DFF,#7B5CFF)";
+    el.innerHTML = '<div style="height:7px;background:' + grad + '"></div><div style="padding:22px 32px 26px"><div class="rc-head" style="font-size:24px;color:#9FB8FF"></div><bdi class="rc-title" style="display:block;font-size:38px;font-weight:700;margin-top:8px;line-height:1.25"></bdi><bdi class="rc-ch" style="display:block;font-size:26px;color:#8E9AAB"></bdi><div style="margin-top:22px;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden"><div class="rc-bar" style="height:100%;width:100%;background:' + grad + ';transition:width 1s linear"></div></div><div class="rc-count" style="font-size:22px;color:#8E9AAB;margin-top:8px"></div><div style="display:flex;gap:18px;margin-top:22px"><div class="rc-btn rc-watch focusable" tabindex="0"></div><div class="rc-btn rc-later focusable" tabindex="0"></div></div></div>';
+    el.querySelector(".rc-head").textContent = "🔔  " + t("remind_now") + " · " + hm(r.s);
+    el.querySelector(".rc-title").textContent = r.t;
+    el.querySelector(".rc-ch").textContent = r.n;
+    const watch = el.querySelector(".rc-watch"), later = el.querySelector(".rc-later");
+    watch.textContent = t("watch_now");
+    later.textContent = t("remind_later");
+    [watch, later].forEach((b, i) => {
+      b.style.cssText = "flex:1;text-align:center;font-size:28px;padding:16px 10px;border-radius:18px;border:3px solid transparent;" + (i === 0 ? "background:" + grad + ";color:#fff;font-weight:700" : "background:rgba(255,255,255,.08);color:#D6DEE8");
+      b.addEventListener("focus", () => {
+        b.style.borderColor = "#fff";
+        b.style.transform = "scale(1.05)";
+      });
+      b.addEventListener("blur", () => {
+        b.style.borderColor = "transparent";
+        b.style.transform = "";
+      });
+    });
+    document.body.appendChild(el);
+    let left = 15, tm = 0;
+    const close = () => {
+      clearInterval(tm);
+      el.remove();
+    };
+    const go = () => {
+      close();
+      back();
+      openByName(r.n, r.pl);
+    };
+    watch.onclick = go;
+    later.onclick = () => {
+      close();
+      back();
+    };
+    const draw = () => {
+      el.querySelector(".rc-count").textContent = t("remind_auto", left);
+      el.querySelector(".rc-bar").style.width = left / 15 * 100 + "%";
+    };
+    draw();
+    tm = setInterval(() => {
+      left--;
+      if (left <= 0) return go();
+      draw();
+    }, 1e3);
+    Nav.setScope(el, () => {
+      close();
+      back();
+    });
+    Nav.focus(watch);
   }
   function openByName(name, plId) {
     let i = channels.findIndex((c) => c.name === name && (c._pl || "") === (plId || ""));
