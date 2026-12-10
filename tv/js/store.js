@@ -132,6 +132,14 @@ const Store = (() => {
     saveView: (v) => set("view", v),
     barSec: () => get("barSec", 5),
     saveBarSec: (v) => set("barSec", v),
+    // Плашка «Сейчас начинается» и напоминания о передачах (добавки 10.12)
+    nextBanner: () => get("nextBanner", true),
+    saveNextBanner: (v) => set("nextBanner", !!v),
+    reminders: () => {
+      const l = get("reminders", []);
+      return Array.isArray(l) ? l : [];
+    },
+    saveReminders: (v) => set("reminders", v),
     transp: () => get("transp", 1),
     saveTransp: (v) => set("transp", v),
     // Свои названия каналов, каналы под PIN-кодом и сам PIN (родительский контроль)

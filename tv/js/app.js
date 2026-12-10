@@ -838,7 +838,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '1.5';
+  const VERSION = '1.6';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -931,6 +931,10 @@ const DvbSub = /* @__PURE__ */ (() => {
         },
         again("bar")
       )],
+      ["nbanner", t("st_next_banner"), t(Store.nextBanner() ? "on" : "off"), () => {
+        Store.saveNextBanner(!Store.nextBanner());
+        openSettings("nbanner");
+      }],
       ["tr", t("st_transparency"), tr[Store.transp()] || tr[1], () => pick(
         t("st_transparency"),
         tr.map((x, i) => ({ label: x, on: i === Store.transp() })),
@@ -987,6 +991,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           }], [t("ok"), again("log")]]
         );
       }],
+      ["features", t("features_title"), t("legal_open"), () => doc(t("features_title"), t("features_text"), again("features"))],
       ["privacy", t("legal_privacy"), t("legal_open"), () => doc(t("legal_privacy"), t("legal_privacy_text") + "\n\n" + t("legal_privacy_extra") + "\n\n" + t("legal_privacy_extra2") + "\n\n" + t("legal_privacy_tv"), again("privacy"))],
       ["terms", t("legal_terms"), t("legal_open"), () => doc(t("legal_terms"), t("legal_terms_text") + "\n\n" + t("legal_terms_extra") + "\n\n" + t("legal_terms_extra2"), again("terms"))],
       ["lic", t("legal_licenses"), t("legal_open"), () => doc(t("legal_licenses"), t("legal_licenses_text") + "\n\n• hls.js — Apache License 2.0.\n• mpegts.js — Apache License 2.0.\n• pako — MIT License.", again("lic"))],
@@ -2992,7 +2997,9 @@ const DvbSub = /* @__PURE__ */ (() => {
       { label: t("size_title"), act: () => sizeMenu(playerScope) },
       { label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) },
       { label: t("audio_track"), act: openAudioMenu },
-      { label: t("choose_subtitles"), act: openSubsMenu }
+      { label: t("choose_subtitles"), act: openSubsMenu },
+      { label: t("sleep_title") + ": " + (sleepLeft() ? t("sleep_left", sleepLeft()) : t("off")), act: () => sleepMenu(playerScope) },
+      { label: t("find_prog_title"), act: () => findProgramme(playerScope) }
     ];
     $("pick").classList.add("center");
     pick(dispName(c), items.map((i) => ({ label: i.label })), (i) => items[i].act(), playerScope);
@@ -4495,6 +4502,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   Player.on("error", playError);
   Player.on("giveup", () => {
     $("pl-spinner").classList.add("hidden");
+    if (tryBackupChannel(shown[cur])) return;
     toast(t("play_error"));
   });
   Player.on("frozen", () => {
@@ -4517,9 +4525,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       webCant(c, msg);
       return;
     }
-    toast(t("play_error"));
     const d = /* @__PURE__ */ new Date();
     Store.addLog(d.toLocaleDateString(LANG) + " " + hm(d) + " — " + (c ? c.name : "") + "\n" + msg + (c ? "\n" + c.url : ""));
+    if (tryBackupChannel(c)) return;
+    toast(t("play_error"));
   }
   Player.on("buffering", (on) => $("pl-spinner").classList.toggle("hidden", !on));
   Player.on("playing", () => {
@@ -4585,6 +4594,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       reconnects = [];
       clearTimeout(stallTimer);
       manualAudio = null;
+      if (backupChain) backupChain = false;
+      else backupTried.clear();
     }
     if (next !== cur) prev = cur;
     cur = next;
@@ -4846,6 +4857,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       desc.textContent = p.d || t("info_no_desc");
       const inArch = p.e <= Date.now() && Catchup.available(c, p);
       if (inArch) el.querySelector(".si-time").textContent = "⏪ " + hm(p.s);
+      const future = p.s > Date.now();
+      if (future && remHas(c, p)) el.querySelector(".si-time").textContent = "🔔 " + hm(p.s);
       el.onclick = () => {
         if (inArch) {
           ghostOut("sched");
@@ -4854,6 +4867,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           if (i >= 0) playArchive(i, p);
           return;
         }
+        if (future) el.querySelector(".si-time").textContent = (remToggle(c, p) ? "🔔 " : "") + hm(p.s);
         desc.classList.toggle("hidden");
       };
       box.appendChild(el);
@@ -5527,6 +5541,196 @@ const DvbSub = /* @__PURE__ */ (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
   }
+  let nbCh = null, nbStart = 0, nbHide = null;
+  function nextBannerShow(p) {
+    let el = document.getElementById("nextbanner");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nextbanner";
+      el.style.cssText = "position:fixed;left:50%;bottom:150px;z-index:9997;max-width:70%;background:rgba(20,20,28,.94);color:#fff;border-radius:16px;padding:14px 28px 16px;opacity:0;transform:translate(-50%,40px);transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:none";
+      el.innerHTML = '<div class="nb-head" style="font-size:22px;color:#b8c0d0"></div><bdi class="nb-title" style="display:block;font-size:32px;font-weight:700;margin-top:4px"></bdi>';
+      document.body.appendChild(el);
+    }
+    el.querySelector(".nb-head").textContent = t("next_banner_now") + "  ·  " + hm(p.s);
+    el.querySelector(".nb-title").textContent = p.t;
+    el.style.display = "block";
+    void el.offsetWidth;
+    el.style.opacity = "1";
+    el.style.transform = "translate(-50%,0)";
+    clearTimeout(nbHide);
+    nbHide = setTimeout(nextBannerHide, 8e3);
+  }
+  function nextBannerHide() {
+    clearTimeout(nbHide);
+    const el = document.getElementById("nextbanner");
+    if (!el || el.style.display === "none") return;
+    el.style.opacity = "0";
+    el.style.transform = "translate(-50%,30px)";
+    setTimeout(() => {
+      if (el.style.opacity === "0") el.style.display = "none";
+    }, 320);
+  }
+  setInterval(() => {
+    try {
+      remindersTick();
+    } catch (e) {
+    }
+    try {
+      const c = screen === "player" && !vod && !arch && cur >= 0 ? shown[cur] : null;
+      if (!c || !Store.nextBanner()) {
+        nbCh = null;
+        nextBannerHide();
+        return;
+      }
+      const n = Epg.now(c);
+      const cp = n && n.cur;
+      if (c !== nbCh) {
+        nbCh = c;
+        nbStart = cp ? cp.s : 0;
+        nextBannerHide();
+        return;
+      }
+      if (!cp) return;
+      if (nbStart && cp.s > nbStart && Date.now() - cp.s < 6e4) nextBannerShow(cp);
+      nbStart = cp.s;
+    } catch (e) {
+    }
+  }, 1e3);
+  let sleepAt = 0, sleepT1 = null, sleepT2 = null;
+  function sleepLeft() {
+    return sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 6e4)) : 0;
+  }
+  function sleepSet(min) {
+    clearTimeout(sleepT1);
+    clearTimeout(sleepT2);
+    sleepAt = 0;
+    if (!min) return;
+    const ms = min * 6e4;
+    sleepAt = Date.now() + ms;
+    sleepT1 = setTimeout(() => toast(t("sleep_warning")), Math.max(0, ms - 3e4));
+    sleepT2 = setTimeout(() => {
+      sleepAt = 0;
+      exitApp();
+    }, ms);
+  }
+  function sleepMenu(back) {
+    const opts = [15, 30, 45, 60, 90, 120];
+    const items = opts.map((m) => ({ label: t("minutes_short", m) }));
+    if (sleepLeft()) items.push({ label: t("sleep_cancel") });
+    $("pick").classList.add("center");
+    pick(t("sleep_title") + ": " + (sleepLeft() ? t("sleep_left", sleepLeft()) : t("off")), items, (i) => {
+      if (i < opts.length) {
+        sleepSet(opts[i]);
+        toast(t("sleep_title") + ": " + t("minutes_short", opts[i]));
+      } else {
+        sleepSet(0);
+        toast(t("sleep_title") + ": " + t("off"));
+      }
+      back();
+    }, back);
+  }
+  function remKey(c, p) {
+    return (c._pl || "") + "|" + c.name + "|" + p.s;
+  }
+  function remHas(c, p) {
+    const k = remKey(c, p);
+    return Store.reminders().some((r) => r.k === k);
+  }
+  function remToggle(c, p) {
+    const k = remKey(c, p);
+    let l = Store.reminders();
+    const had = l.some((r) => r.k === k);
+    l = l.filter((r) => r.k !== k && r.s + 9e5 > Date.now());
+    if (!had) l.push({ k, pl: c._pl || "", n: c.name, s: p.s, t: p.t });
+    Store.saveReminders(l);
+    toast(had ? t("remind_removed") : t("remind_set", p.t));
+    return !had;
+  }
+  function remindersTick() {
+    if (screen !== "player" || vod) return;
+    const l = Store.reminders();
+    if (!l.length) return;
+    const now = Date.now();
+    const due = l.filter((r2) => r2.s <= now && r2.s + 9e5 >= now);
+    const keep = l.filter((r2) => r2.s > now);
+    if (!due.length && keep.length === l.length) return;
+    Store.saveReminders(keep);
+    const r = due[0];
+    if (!r) return;
+    const back = Nav.state();
+    $("pick").classList.add("center");
+    pick(t("remind_now") + ": " + r.t, [{ label: t("watch_now") + "  ·  " + r.n }, { label: t("remind_later") }], (i) => {
+      if (i === 0) openByName(r.n, r.pl);
+      else back();
+    }, back);
+  }
+  function openByName(name, plId) {
+    let i = channels.findIndex((c) => c.name === name && (c._pl || "") === (plId || ""));
+    if (i < 0) i = channels.findIndex((c) => c.name === name);
+    if (i < 0) return;
+    group = ALL;
+    setShown(channels);
+    prev = -1;
+    play(i);
+  }
+  function findProgramme(back) {
+    inputDialog(t("find_prog_title"), "", false, (q) => {
+      q = String(q || "").trim().toLowerCase();
+      const hits = [];
+      if (q.length >= 2) {
+        const now = Date.now();
+        channels.forEach((c) => {
+          Epg.list(c).forEach((p) => {
+            if (p.e > now && String(p.t || "").toLowerCase().includes(q)) hits.push({ c, p });
+          });
+        });
+      }
+      hits.sort((a, b) => (a.p.s <= Date.now() ? 0 : 1) - (b.p.s <= Date.now() ? 0 : 1) || a.p.s - b.p.s);
+      const top = hits.slice(0, 60);
+      if (!top.length) {
+        toast(t("find_prog_none"));
+        return back();
+      }
+      const sameDay = (ms) => new Date(ms).toDateString() === (/* @__PURE__ */ new Date()).toDateString();
+      const when = (ms) => ms <= Date.now() ? hm(ms) + " ▶" : sameDay(ms) ? hm(ms) : new Date(ms).toLocaleDateString(LANG, { day: "numeric", month: "numeric" }) + " " + hm(ms);
+      $("pick").classList.add("center");
+      pick(t("find_prog_title"), top.map((h) => ({ label: when(h.p.s) + "  " + h.p.t + "  —  " + dispName(h.c) })), (i) => {
+        const h = top[i];
+        if (h.p.s <= Date.now()) openByName(h.c.name, h.c._pl);
+        else {
+          remToggle(h.c, h.p);
+          back();
+        }
+      }, back);
+    }, back);
+  }
+  let backupTried = /* @__PURE__ */ new Set(), backupChain = false;
+  function bkNorm(s) {
+    return String(s || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, " ").replace(/\b(hd|fhd|uhd|sd|4k|hevc|h265|orig|original|50fps)\b/g, " ").replace(/[^0-9a-zЀ-ӿ֐-׿؀-ۿ぀-ヿ一-鿿가-힯]/g, "");
+  }
+  function tryBackupChannel(c) {
+    if (!c || vod || arch || split >= 0 || screen !== "player") return false;
+    backupTried.add(c.url);
+    const k = bkNorm(c.name), e = String(c.epgId || "").trim().toLowerCase();
+    let best = -1, bd = 1e9;
+    shown.forEach((x, i) => {
+      if (x === c || x.url === c.url || backupTried.has(x.url)) return;
+      const sameE = e && String(x.epgId || "").trim().toLowerCase() === e;
+      const sameN = k && bkNorm(x.name) === k;
+      if (!sameE && !sameN) return;
+      const d = Math.abs(i - cur);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    if (best < 0) return false;
+    Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\n→ " + shown[best].name);
+    toast(t("backup_source_on", dispName(shown[best])));
+    backupChain = true;
+    play(best);
+    return true;
+  }
   try {
     if (window.tizen && tizen.tvinputdevice) {
       ["ChannelUp", "ChannelDown", "ColorF1Green", "ColorF2Yellow", "MediaPlayPause", "MediaPlay", "MediaPause", "MediaRewind", "MediaFastForward", "Info", "Guide", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach((k) => {
@@ -5735,7 +5939,14 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
         check.remove();
         $("doc").classList.add("hidden");
-        then();
+        let seen = false;
+        try {
+          seen = localStorage.getItem("lupo.featSeen") === "1";
+          localStorage.setItem("lupo.featSeen", "1");
+        } catch (e) {
+        }
+        if (seen) then();
+        else doc(t("features_title"), t("features_text"), then, [[t("ok"), then]]);
       });
       ok.disabled = !checked;
       check.onclick = () => {
