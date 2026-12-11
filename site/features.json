@@ -1,0 +1,704 @@
+{
+"ru": {
+"sub": "Lupo Player — проигрыватель для ваших телеканалов. Каналы вы добавляете сами.",
+"items": [
+[
+"Плейлисты",
+"Добавляйте ссылку M3U, файл, Xtream Codes или входите по коду. Можно держать несколько плейлистов и включать или отключать каждый."
+],
+[
+"Папки и избранное",
+"Каналы по папкам, своё избранное, поиск канала по названию."
+],
+[
+"Телепрограмма",
+"Что идёт сейчас и дальше, полная программа, описание передачи."
+],
+[
+"Архив передач",
+"Если провайдер его даёт, можно включить прошедшую передачу и перематывать её."
+],
+[
+"Плашка при начале новой передачи, напоминания о передачах и поиск передачи по названию",
+""
+],
+[
+"Звук и субтитры",
+"Выбор звуковой дорожки и субтитров, выбор запоминается для каждого канала."
+],
+[
+"Фильмы и сериалы из Xtream Codes с продолжением просмотра",
+""
+],
+[
+"Радио с названием песни и обложкой; на телефоне звук идёт и с выключенным экраном",
+""
+],
+[
+"Смотреть рядом",
+"Два канала на одном экране (на подходящих телевизорах)."
+],
+[
+"Размер экрана для каждого канала, вид списка строками или плиткой, часы, прозрачность окон",
+""
+],
+[
+"Таймер сна",
+""
+],
+[
+"Запись эфира в файл (на Android)",
+""
+],
+[
+"Запасной источник",
+"Если канал не открылся, Lupo сам пробует другой источник того же канала."
+],
+[
+"Родительский контроль",
+"PIN-код на каналы и папки, скрытие 18+."
+],
+[
+"Тест скорости интернета и проверка каналов",
+""
+],
+[
+"Резервная копия и восстановление",
+""
+],
+[
+"Обновления программы",
+""
+],
+[
+"Девять языков интерфейса",
+""
+]
+],
+"foot": "Часть возможностей зависит от устройства."
+},
+"en": {
+"sub": "Lupo Player is a player for your TV channels. You add the channels yourself.",
+"items": [
+[
+"Playlists",
+"Add an M3U link, a file, Xtream Codes or sign in by code. Keep several playlists and switch each one on or off."
+],
+[
+"Folders and favorites",
+"Channels in folders, your own favorites, search by channel name."
+],
+[
+"TV guide",
+"What is on now and next, the full schedule, programme descriptions."
+],
+[
+"Catch-up",
+"If your provider offers it, play a past programme and rewind it."
+],
+[
+"A banner when a new programme starts, reminders for programmes, and search for a programme by title",
+""
+],
+[
+"Sound and subtitles",
+"Choose the audio track and subtitles; the choice is remembered for each channel."
+],
+[
+"Movies and series from Xtream Codes, with resume",
+""
+],
+[
+"Radio with song titles and covers; on a phone the sound keeps playing with the screen off",
+""
+],
+[
+"Watch side by side",
+"Two channels on one screen (on suitable TVs)."
+],
+[
+"Screen size for each channel, rows or tiles, a clock, window transparency",
+""
+],
+[
+"Sleep timer",
+""
+],
+[
+"Recording a broadcast to a file (Android)",
+""
+],
+[
+"Backup source",
+"If a channel does not open, Lupo tries another source of the same channel by itself."
+],
+[
+"Parental control",
+"A PIN for channels and folders, hiding 18+."
+],
+[
+"Internet speed test and channel check",
+""
+],
+[
+"Backup and restore",
+""
+],
+[
+"Program updates",
+""
+],
+[
+"Nine interface languages",
+""
+]
+],
+"foot": "Some features depend on your device."
+},
+"he": {
+"sub": "Lupo Player הוא נגן לערוצי הטלוויזיה שלכם. את הערוצים מוסיפים אתם בעצמכם.",
+"items": [
+[
+"רשימות ערוצים",
+"הוסיפו קישור M3U, קובץ, Xtream Codes או כניסה באמצעות קוד. אפשר להחזיק כמה רשימות ולהפעיל או לכבות כל אחת."
+],
+[
+"תיקיות ומועדפים",
+"ערוצים בתיקיות, מועדפים משלכם וחיפוש ערוץ לפי שם."
+],
+[
+"מדריך שידורים",
+"מה משודר עכשיו ומה אחר כך, לוח שידורים מלא ותיאורי תוכניות."
+],
+[
+"ארכיון שידורים",
+"אם הספק מציע זאת, אפשר להפעיל תוכנית שחלפה ולהריץ אותה אחורה."
+],
+[
+"הודעה כשתוכנית חדשה מתחילה, תזכורות לתוכניות וחיפוש תוכנית לפי שם",
+""
+],
+[
+"שמע וכתוביות",
+"בחירת רצועת שמע וכתוביות; הבחירה נשמרת לכל ערוץ."
+],
+[
+"סרטים וסדרות מ-Xtream Codes, עם המשך צפייה",
+""
+],
+[
+"רדיו עם שם השיר ועטיפה; בטלפון הצליל ממשיך גם כשהמסך כבוי",
+""
+],
+[
+"צפייה זו לצד זו",
+"שני ערוצים על מסך אחד (בטלוויזיות מתאימות)."
+],
+[
+"גודל מסך לכל ערוץ, תצוגה בשורות או באריחים, שעון ושקיפות חלונות",
+""
+],
+[
+"טיימר שינה",
+""
+],
+[
+"הקלטת שידור לקובץ (באנדרואיד)",
+""
+],
+[
+"מקור גיבוי",
+"אם ערוץ לא נפתח, Lupo מנסה בעצמו מקור אחר של אותו ערוץ."
+],
+[
+"בקרת הורים",
+"קוד PIN לערוצים ולתיקיות והסתרת תוכן 18+."
+],
+[
+"בדיקת מהירות אינטרנט ובדיקת ערוצים",
+""
+],
+[
+"גיבוי ושחזור",
+""
+],
+[
+"עדכוני התוכנה",
+""
+],
+[
+"תשע שפות ממשק",
+""
+]
+],
+"foot": "חלק מהיכולות תלויות במכשיר."
+},
+"ar": {
+"sub": "Lupo Player مشغّل لقنواتكم التلفزيونية. القنوات تضيفونها أنتم بأنفسكم.",
+"items": [
+[
+"قوائم التشغيل",
+"أضيفوا رابط M3U أو ملفًا أو Xtream Codes أو سجّلوا الدخول برمز. يمكنكم الاحتفاظ بعدة قوائم وتشغيل كل واحدة أو إيقافها."
+],
+[
+"المجلدات والمفضلة",
+"قنوات في مجلدات ومفضلة خاصة بكم وبحث عن قناة بالاسم."
+],
+[
+"دليل البرامج",
+"ما يُعرض الآن وما بعده، والجدول الكامل ووصف البرامج."
+],
+[
+"أرشيف البرامج",
+"إذا وفّره المزوّد، يمكنكم تشغيل برنامج مضى وإرجاعه إلى الخلف."
+],
+[
+"شريط ينبّهكم عند بدء برنامج جديد، وتذكيرات بالبرامج، والبحث عن برنامج بعنوانه",
+""
+],
+[
+"الصوت والترجمة",
+"اختيار المسار الصوتي والترجمة، ويُحفظ الاختيار لكل قناة."
+],
+[
+"أفلام ومسلسلات من Xtream Codes مع متابعة المشاهدة",
+""
+],
+[
+"راديو مع اسم الأغنية وغلافها؛ وعلى الهاتف يستمر الصوت والشاشة مطفأة",
+""
+],
+[
+"مشاهدة جنبًا إلى جنب",
+"قناتان على شاشة واحدة (على التلفزيونات المناسبة)."
+],
+[
+"حجم الشاشة لكل قناة، عرض بالصفوف أو بالبلاطات، ساعة وشفافية النوافذ",
+""
+],
+[
+"مؤقت النوم",
+""
+],
+[
+"تسجيل البث في ملف (على أندرويد)",
+""
+],
+[
+"مصدر احتياطي",
+"إذا لم تُفتح قناة، يجرّب Lupo بنفسه مصدرًا آخر للقناة نفسها."
+],
+[
+"الرقابة الأبوية",
+"رمز PIN للقنوات والمجلدات وإخفاء محتوى +18."
+],
+[
+"اختبار سرعة الإنترنت وفحص القنوات",
+""
+],
+[
+"نسخ احتياطي واستعادة",
+""
+],
+[
+"تحديثات البرنامج",
+""
+],
+[
+"تسع لغات للواجهة",
+""
+]
+],
+"foot": "بعض الميزات تعتمد على جهازكم."
+},
+"fr": {
+"sub": "Lupo Player est un lecteur pour vos chaînes de télévision. Vous ajoutez les chaînes vous-même.",
+"items": [
+[
+"Playlists",
+"Ajoutez un lien M3U, un fichier, Xtream Codes ou connectez-vous par code. Gardez plusieurs playlists et activez ou désactivez chacune."
+],
+[
+"Dossiers et favoris",
+"Chaînes classées par dossiers, vos favoris, recherche d'une chaîne par son nom."
+],
+[
+"Guide des programmes",
+"Ce qui passe maintenant et ensuite, la grille complète, les descriptions."
+],
+[
+"Rattrapage",
+"Si votre fournisseur le propose, regardez une émission passée et revenez en arrière."
+],
+[
+"Un bandeau quand une nouvelle émission commence, des rappels d'émissions et la recherche d'une émission par titre",
+""
+],
+[
+"Son et sous-titres",
+"Choix de la piste audio et des sous-titres, mémorisé pour chaque chaîne."
+],
+[
+"Films et séries via Xtream Codes, avec reprise de la lecture",
+""
+],
+[
+"Radio avec titre du morceau et pochette ; sur téléphone, le son continue écran éteint",
+""
+],
+[
+"Regarder côte à côte",
+"Deux chaînes sur un seul écran (sur les téléviseurs compatibles)."
+],
+[
+"Taille d'écran par chaîne, affichage en lignes ou en tuiles, horloge, transparence des fenêtres",
+""
+],
+[
+"Minuterie de sommeil",
+""
+],
+[
+"Enregistrement d'une émission dans un fichier (sur Android)",
+""
+],
+[
+"Source de secours",
+"Si une chaîne ne s'ouvre pas, Lupo essaie seul une autre source de la même chaîne."
+],
+[
+"Contrôle parental",
+"Code PIN pour les chaînes et les dossiers, masquage du contenu 18+."
+],
+[
+"Test de débit Internet et vérification des chaînes",
+""
+],
+[
+"Sauvegarde et restauration",
+""
+],
+[
+"Mises à jour de l'application",
+""
+],
+[
+"Neuf langues d'interface",
+""
+]
+],
+"foot": "Certaines fonctions dépendent de votre appareil."
+},
+"it": {
+"sub": "Lupo Player è un lettore per i tuoi canali TV. I canali li aggiungi tu.",
+"items": [
+[
+"Playlist",
+"Aggiungi un link M3U, un file, Xtream Codes o accedi con un codice. Puoi tenere più playlist e attivare o disattivare ciascuna."
+],
+[
+"Cartelle e preferiti",
+"Canali in cartelle, i tuoi preferiti, ricerca di un canale per nome."
+],
+[
+"Guida TV",
+"Cosa va in onda adesso e dopo, il palinsesto completo, le descrizioni dei programmi."
+],
+[
+"Archivio",
+"Se il fornitore lo offre, puoi guardare un programma già andato in onda e tornare indietro."
+],
+[
+"Un avviso quando inizia un nuovo programma, promemoria per i programmi e ricerca di un programma per titolo",
+""
+],
+[
+"Audio e sottotitoli",
+"Scelta della traccia audio e dei sottotitoli, ricordata per ogni canale."
+],
+[
+"Film e serie da Xtream Codes, con ripresa della visione",
+""
+],
+[
+"Radio con titolo del brano e copertina; sul telefono l'audio continua a schermo spento",
+""
+],
+[
+"Guarda affiancato",
+"Due canali su uno schermo (sui televisori adatti)."
+],
+[
+"Formato dello schermo per ogni canale, elenco a righe o a riquadri, orologio, trasparenza delle finestre",
+""
+],
+[
+"Timer di spegnimento",
+""
+],
+[
+"Registrazione di una trasmissione su file (su Android)",
+""
+],
+[
+"Fonte di riserva",
+"Se un canale non si apre, Lupo prova da solo un'altra fonte dello stesso canale."
+],
+[
+"Controllo parentale",
+"PIN per canali e cartelle, nascondere i contenuti 18+."
+],
+[
+"Test di velocità di Internet e controllo dei canali",
+""
+],
+[
+"Copia di sicurezza e ripristino",
+""
+],
+[
+"Aggiornamenti dell'app",
+""
+],
+[
+"Nove lingue dell'interfaccia",
+""
+]
+],
+"foot": "Alcune funzioni dipendono dal dispositivo."
+},
+"ja": {
+"sub": "Lupo Playerは、お持ちのテレビチャンネルを再生するプレーヤーです。チャンネルはご自身で追加します。",
+"items": [
+[
+"プレイリスト",
+"M3Uのリンク、ファイル、Xtream Codes、またはコードでのログインで追加できます。複数のプレイリストを持ち、それぞれをオン・オフできます。"
+],
+[
+"フォルダーとお気に入り",
+"フォルダー分け、お気に入り、チャンネル名での検索。"
+],
+[
+"番組表",
+"現在と次の番組、全体の番組表、番組の説明。"
+],
+[
+"見逃し再生",
+"プロバイダーが対応していれば、過去の番組を再生して巻き戻せます。"
+],
+[
+"新しい番組が始まるときのお知らせ、番組のリマインダー、番組名での検索",
+""
+],
+[
+"音声と字幕",
+"音声トラックと字幕を選べ、チャンネルごとに記憶されます。"
+],
+[
+"Xtream Codesの映画とシリーズ（続きから再生）",
+""
+],
+[
+"曲名とジャケット付きのラジオ",
+"スマートフォンでは画面を消しても再生が続きます。"
+],
+[
+"2画面で見る",
+"1つの画面に2チャンネル（対応するテレビ）。"
+],
+[
+"チャンネルごとの画面サイズ、行表示またはタイル表示、時計、ウィンドウの透明度",
+""
+],
+[
+"スリープタイマー",
+""
+],
+[
+"放送をファイルに録画（Android）",
+""
+],
+[
+"予備ソース",
+"チャンネルが開かないとき、Lupoが同じチャンネルの別のソースを自動で試します。"
+],
+[
+"ペアレンタルコントロール",
+"チャンネルとフォルダーのPIN、18歳以上のコンテンツを非表示。"
+],
+[
+"インターネット速度テストとチャンネルのチェック",
+""
+],
+[
+"バックアップと復元",
+""
+],
+[
+"アプリの更新",
+""
+],
+[
+"9言語のインターフェース",
+""
+]
+],
+"foot": "一部の機能はお使いの端末によって異なります。"
+},
+"ko": {
+"sub": "Lupo Player는 TV 채널을 재생하는 플레이어입니다. 채널은 직접 추가합니다.",
+"items": [
+[
+"재생 목록",
+"M3U 링크, 파일, Xtream Codes를 추가하거나 코드로 로그인할 수 있습니다. 여러 재생 목록을 두고 각각 켜거나 끌 수 있습니다."
+],
+[
+"폴더와 즐겨찾기",
+"폴더별 채널, 나만의 즐겨찾기, 채널 이름 검색."
+],
+[
+"편성표",
+"지금과 다음 방송, 전체 편성표, 프로그램 설명."
+],
+[
+"다시 보기",
+"공급자가 지원하면 지난 방송을 재생하고 되감을 수 있습니다."
+],
+[
+"새 프로그램이 시작될 때 알림 띠, 프로그램 알림, 제목으로 프로그램 검색",
+""
+],
+[
+"소리와 자막",
+"오디오 트랙과 자막을 선택하며 채널마다 기억합니다."
+],
+[
+"Xtream Codes의 영화와 시리즈(이어 보기)",
+""
+],
+[
+"곡 제목과 앨범 커버가 표시되는 라디오",
+"휴대폰에서는 화면이 꺼져도 소리가 계속 나옵니다."
+],
+[
+"나란히 보기",
+"한 화면에 채널 두 개(지원하는 TV)."
+],
+[
+"채널별 화면 크기, 줄 또는 타일 보기, 시계, 창 투명도",
+""
+],
+[
+"취침 타이머",
+""
+],
+[
+"방송을 파일로 녹화(Android)",
+""
+],
+[
+"예비 소스",
+"채널이 열리지 않으면 Lupo가 같은 채널의 다른 소스를 스스로 시도합니다."
+],
+[
+"자녀 보호",
+"채널과 폴더용 PIN, 18+ 콘텐츠 숨기기."
+],
+[
+"인터넷 속도 테스트와 채널 점검",
+""
+],
+[
+"백업과 복원",
+""
+],
+[
+"앱 업데이트",
+""
+],
+[
+"9개 언어 인터페이스",
+""
+]
+],
+"foot": "일부 기능은 기기에 따라 다릅니다."
+},
+"zh": {
+"sub": "Lupo Player 是播放您电视频道的播放器。频道由您自己添加。",
+"items": [
+[
+"播放列表",
+"可添加 M3U 链接、文件、Xtream Codes，或用代码登录。可保留多个播放列表，并分别开启或关闭。"
+],
+[
+"文件夹和收藏",
+"频道按文件夹分类，有自己的收藏，可按名称搜索频道。"
+],
+[
+"节目单",
+"正在播出和接下来的节目、完整节目表、节目简介。"
+],
+[
+"回看",
+"如果服务商提供，可播放已播出的节目并倒退。"
+],
+[
+"新节目开始时的提示条、节目提醒，以及按名称搜索节目",
+""
+],
+[
+"声音和字幕",
+"可选择音轨和字幕，并为每个频道记住选择。"
+],
+[
+"来自 Xtream Codes 的电影和剧集，可继续观看",
+""
+],
+[
+"带歌名和封面的广播；手机熄屏后声音仍继续播放",
+""
+],
+[
+"并排观看",
+"一个屏幕上显示两个频道（适用的电视）。"
+],
+[
+"每个频道的屏幕比例、行或平铺显示、时钟、窗口透明度",
+""
+],
+[
+"睡眠定时",
+""
+],
+[
+"将节目录制为文件（Android）",
+""
+],
+[
+"备用源",
+"频道打不开时，Lupo 会自动尝试同一频道的其他源。"
+],
+[
+"家长控制",
+"为频道和文件夹设置 PIN 码，隐藏 18+ 内容。"
+],
+[
+"网速测试和频道检查",
+""
+],
+[
+"备份与恢复",
+""
+],
+[
+"程序更新",
+""
+],
+[
+"九种界面语言",
+""
+]
+],
+"foot": "部分功能取决于您的设备。"
+}
+}

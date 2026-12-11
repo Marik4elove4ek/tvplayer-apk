@@ -36,9 +36,10 @@ h2{font-size:clamp(26px,3.6vw,36px);line-height:1.25;font-weight:800;margin-bott
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .shots figure{border-radius:20px;overflow:hidden;border:1px solid var(--stroke);background:var(--panel);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(76,141,255,.08)}
 .shots img{width:100%;height:auto;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
-.card{background:linear-gradient(180deg,var(--panel),#11161d);border:1px solid var(--stroke);border-radius:22px;padding:22px}
-.ico{min-width:44px;height:44px;padding:0 10px;width:max-content;font-size:16px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--accent) 55%,var(--violet));margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;direction:ltr}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.foot{color:var(--dim);margin-top:18px;font-size:16px}
+.card{position:relative;background:linear-gradient(180deg,var(--panel),#11161d);border:1px solid var(--stroke);border-radius:22px;padding:22px 22px 20px}
+.card::before{content:"";display:block;width:34px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--accent),var(--violet));margin-bottom:14px}
 .card h3{font-size:19px;margin-bottom:6px}
 .card p{color:var(--dim);font-size:16px}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -82,7 +83,9 @@ footer .cp{margin-top:8px}
 </section>
 <section>
   <h2 data-k="feat_t"></h2>
-  <div class="grid"></div>
+  <p class="sub" data-k="feat_sub"></p>
+  <div class="grid" id="fg"></div>
+  <p class="foot" data-k="feat_foot"></p>
 </section>
 <section>
   <h2 data-k="steps_t"></h2>
@@ -114,20 +117,22 @@ var T=__T__;
 var order=['en','ru','he','ar','fr','it','ja','ko','zh'];
 var sel=document.getElementById('lang');
 order.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;sel.appendChild(o);});
-var feats=[['f1t','f1','M3U'],['f2t','f2','EPG'],['f3t','f3','⟲'],['f4t','f4','♪'],['f5t','f5','4K'],['f6t','f6','★'],['f7t','f7','18+'],['f8t','f8','⇄']];
-var grid=document.querySelector('.grid');
-feats.forEach(function(f){
-  var c=document.createElement('div');c.className='card';
-  var i=document.createElement('div');i.className='ico';i.textContent=f[2];
-  var h=document.createElement('h3');h.setAttribute('data-k',f[0]);
-  var p=document.createElement('p');p.setAttribute('data-k',f[1]);
-  c.appendChild(i);c.appendChild(h);c.appendChild(p);grid.appendChild(c);
-});
+var grid=document.getElementById('fg');
+function cards(t){
+  while(grid.firstChild)grid.removeChild(grid.firstChild);
+  t.F.forEach(function(f){
+    var c=document.createElement('div');c.className='card';
+    var h=document.createElement('h3');h.textContent=f[0];c.appendChild(h);
+    if(f[1]){var p=document.createElement('p');p.textContent=f[1];c.appendChild(p);}
+    grid.appendChild(c);
+  });
+}
 function set(l){
   var t=T[l];
   document.documentElement.lang=l;
   document.documentElement.dir=t.d;
   document.title=t.title;
+  cards(t);
   document.querySelectorAll('[data-k]').forEach(function(e){var v=t[e.getAttribute('data-k')];if(v!==undefined)e.textContent=v;});
   var h1=document.querySelector('h1');
   sel.value=l;

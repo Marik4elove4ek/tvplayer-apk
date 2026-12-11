@@ -1,5 +1,5 @@
 import json,re,hashlib,base64
-K=['dl','sup','badge','h1','lead','shots_t','shots_p','feat_t','f1t','f1','f2t','f2','f3t','f3','f4t','f4','f5t','f5','f6t','f6','f7t','f7','f8t','f8','steps_t','s1t','s1','s2t','s2','s3t','s3','priv_t','priv','faq_t','q1','a1','q2','a2','q3','a3','q4','a4','note','ct','pr','title']
+K=['dl','sup','badge','h1','lead','shots_t','shots_p','feat_t','steps_t','s1t','s1','s2t','s2','s3t','s3','priv_t','priv','faq_t','q1','a1','q2','a2','q3','a3','q4','a4','note','ct','pr','title']
 L={}
 L['en']=dict(n='English',d='ltr',dl='Download for Android',sup='Support',badge='Android TV · Android · Samsung · LG',
 h1='The fast, simple player for your own playlists',lead='Lupo Player plays the M3U playlists and Xtream Codes accounts you add yourself — with a TV guide, favourites and a design made for the remote.',
@@ -145,6 +145,12 @@ steps_t='三步开始',s1t='安装',s1='在电视、手机或平板上安装 Lup
 priv_t='默认注重隐私',priv='没有账户、广告和跟踪。您的播放列表、密码和设置只保存在您的设备上。',
 faq_t='常见问题',q1='Lupo Player 自带频道吗？',a1='不带。它只是播放器。您需要添加自己的播放列表或服务商的订阅。',q2='免费吗？',a2='是的，应用免费。',q3='支持哪些设备？',a3='Android TV 和 Google TV、Android 手机和平板、三星和 LG 智能电视。各版本的部分功能略有不同。',q4='你们会收集我的数据吗？',a4='不会。没有账户、广告或分析。详情请见隐私政策。',
 note='Lupo Player 仅是一个媒体播放器，不包含任何频道、播放列表或内容。您需要自己的播放列表或服务商的订阅。请仅用于您有权观看的内容。',ct='联系方式',pr='隐私政策',title='Lupo Player — 您自己的播放列表播放器')
+FE=json.load(open('features.json',encoding='utf-8'))
+import re as _re
+for k,v in L.items():
+    for i in range(1,9):
+        v.pop('f%dt'%i,None);v.pop('f%d'%i,None)
+    v['F']=FE[k]['items'];v['feat_sub']=FE[k]['sub'];v['feat_foot']=FE[k]['foot']
 for k,v in L.items():
     miss=[x for x in K+['n','d'] if x not in v]; assert not miss,(k,miss)
 TPL=open('template.html',encoding='utf-8').read()
