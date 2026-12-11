@@ -25,7 +25,7 @@ F=[['Плейлисти','Додавайте посилання M3U, файл, X
 ['Тест швидкості інтернету та перевірка каналів',''],
 ['Резервна копія та відновлення',''],
 ['Оновлення програми',''],
-['Дев’ять мов інтерфейсу','']])
+['15 мов інтерфейсу','']])
 X['bg']=dict(n='Български',d='ltr',flag='bg',dl='Изтегляне за Android',sup='Поддръжка',badge='Android TV · Android · Samsung · LG',
 h1='Бързият и лесен плейър за вашите плейлисти',lead='Lupo Player възпроизвежда M3U плейлисти и Xtream Codes акаунти, които добавяте сами: с телевизионна програма, любими и дизайн, направен за дистанционното.',
 shots_t='Създаден за дистанционното',shots_p='Големи, ясни екрани и бързо управление със стрелките и бутона OK. Всичко, което промените, се запазва веднага.',
@@ -51,7 +51,7 @@ F=[['Плейлисти','Добавяйте M3U връзка, файл, Xtream 
 ['Тест на скоростта на интернет и проверка на каналите',''],
 ['Резервно копие и възстановяване',''],
 ['Обновяване на програмата',''],
-['Девет езика на интерфейса','']])
+['15 езика на интерфейса','']])
 X['cs']=dict(n='Čeština',d='ltr',flag='cz',dl='Stáhnout pro Android',sup='Podpora',badge='Android TV · Android · Samsung · LG',
 h1='Rychlý a jednoduchý přehrávač pro vaše vlastní playlisty',lead='Lupo Player přehrává playlisty M3U a účty Xtream Codes, které si přidáte sami: s televizním programem, oblíbenými a vzhledem vytvořeným pro dálkový ovladač.',
 shots_t='Vytvořeno pro dálkový ovladač',shots_p='Velké přehledné obrazovky a rychlé ovládání šipkami a tlačítkem OK. Vše, co změníte, se uloží okamžitě.',
@@ -77,7 +77,7 @@ F=[['Playlisty','Přidejte odkaz M3U, soubor, Xtream Codes nebo se přihlaste k�
 ['Test rychlosti internetu a kontrola kanálů',''],
 ['Záloha a obnovení',''],
 ['Aktualizace programu',''],
-['Devět jazyků rozhraní','']])
+['15 jazyků rozhraní','']])
 X['pl']=dict(n='Polski',d='ltr',flag='pl',dl='Pobierz na Androida',sup='Wsparcie',badge='Android TV · Android · Samsung · LG',
 h1='Szybki i prosty odtwarzacz do Twoich własnych playlist',lead='Lupo Player odtwarza playlisty M3U i konta Xtream Codes, które dodajesz sam: z przewodnikiem TV, ulubionymi i wyglądem stworzonym z myślą o pilocie.',
 shots_t='Stworzony dla pilota',shots_p='Duże, czytelne ekrany i szybka nawigacja strzałkami i przyciskiem OK. Wszystko, co zmieniasz, zapisuje się od razu.',
@@ -103,7 +103,7 @@ F=[['Playlisty','Dodaj link M3U, plik, Xtream Codes lub zaloguj się kodem. Moż
 ['Test prędkości internetu i sprawdzanie kanałów',''],
 ['Kopia zapasowa i przywracanie',''],
 ['Aktualizacje programu',''],
-['Dziewięć języków interfejsu','']])
+['15 języków interfejsu','']])
 X['kk']=dict(n='Қазақша',d='ltr',flag='kz',dl='Android үшін жүктеу',sup='Қолдау',badge='Android TV · Android · Samsung · LG',
 h1='Өз ойнату тізімдеріңізге арналған жылдам әрі қарапайым ойнатқыш',lead='Lupo Player өзіңіз қосатын M3U ойнату тізімдерін және Xtream Codes тіркелгілерін ойнатады: телебағдарлама, таңдаулылар және пультке арналған дизайн бар.',
 shots_t='Пультке арналған',shots_p='Үлкен әрі түсінікті экрандар, көрсеткілер мен OK батырмасымен жылдам басқару. Өзгерткеніңіздің бәрі бірден сақталады.',
@@ -129,7 +129,7 @@ F=[['Ойнату тізімдері','M3U сілтемесін, файлды, X
 ['Интернет жылдамдығын тексеру және арналарды тексеру',''],
 ['Сақтық көшірме және қалпына келтіру',''],
 ['Бағдарламаны жаңарту',''],
-['Интерфейстің тоғыз тілі','']])
+['Интерфейстің 15 тілі','']])
 X['uz']=dict(n='Oʻzbekcha',d='ltr',flag='uz',dl='Android uchun yuklab olish',sup='Yordam',badge='Android TV · Android · Samsung · LG',
 h1='Oʻz pleylistlaringiz uchun tez va oddiy pleyer',lead='Lupo Player siz oʻzingiz qoʻshgan M3U pleylistlari va Xtream Codes hisoblarini ijro etadi: teledasturlar jadvali, sevimlilar va pultga moslangan dizayn bilan.',
 shots_t='Pult uchun yaratilgan',shots_p='Katta va tushunarli ekranlar, strelkalar va OK tugmasi bilan tez boshqaruv. Oʻzgartirganingiz zahoti saqlanadi.',
@@ -155,4 +155,4 @@ F=[['Pleylistlar','M3U havolasi, fayl, Xtream Codes qoʻshing yoki kod bilan kir
 ['Internet tezligini tekshirish va kanallarni tekshirish',''],
 ['Zaxira nusxa va tiklash',''],
 ['Dastur yangilanishlari',''],
-['Interfeysning toʻqqiz tili','']])
+['Interfeysning 15 tili','']])
