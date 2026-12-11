@@ -153,7 +153,15 @@ for k,v in L.items():
     v['F']=FE[k]['items'];v['feat_sub']=FE[k]['sub'];v['feat_foot']=FE[k]['foot']
 for k,v in L.items():
     miss=[x for x in K+['n','d'] if x not in v]; assert not miss,(k,miss)
-TPL=open('template.html',encoding='utf-8').read()
+import extra_langs
+for k,v in extra_langs.X.items():
+    d=dict(v); L[k]=d
+FLAGS={'en':'gb','ru':'ru','uk':'ua','bg':'bg','cs':'cz','pl':'pl','kk':'kz','uz':'uz','fr':'fr','it':'it','ja':'jp','ko':'kr','zh':'cn','ar':'ae','he':'il'}
+ORDER=['en','ru','uk','bg','cs','pl','kk','uz','fr','it','ja','ko','zh','ar','he']
+for k in ORDER:
+    v=L[k]; v.pop('flag',None)
+    miss=[x for x in K+['n','d'] if x not in v]; assert not miss,(k,miss)
+TPL=open('template.html',encoding='utf-8').read().replace('__ORDER__',json.dumps(ORDER)).replace('__FLAGS__',json.dumps(FLAGS))
 html=TPL.replace('__T__',json.dumps(L,ensure_ascii=False,separators=(',',':')))
 open('index.html','w',encoding='utf-8').write(html)
 st=re.search(r'<style>(.*?)</style>',html,re.S).group(1)

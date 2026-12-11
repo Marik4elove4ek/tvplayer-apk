@@ -17,8 +17,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 header{position:sticky;top:0;z-index:5;background:rgba(11,14,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(42,51,64,.7)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
 .brand img{height:44px;width:auto;display:block}
-select{background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:12px;padding:9px 14px;font-size:16px;cursor:pointer}
-select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible,li:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.lang{position:relative}
+#lb{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer}
+#lb img,#ll img{width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18);display:block}
+.chev{width:8px;height:8px;border-inline-end:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);margin-top:-4px}
+#ll{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:220px;max-height:72vh;overflow:auto;list-style:none;padding:6px;margin:0;background:var(--panel);border:1px solid var(--stroke);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#ll li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:16px}
+#ll li:hover{background:var(--surface)}
+#ll li[aria-selected=true]{background:rgba(76,141,255,.2)}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:56px 0 40px}
 .badge{display:inline-block;background:rgba(76,141,255,.12);border:1px solid rgba(76,141,255,.4);color:#b9ccff;border-radius:999px;padding:6px 16px;font-size:15px;margin-bottom:18px;direction:ltr}
 h1{font-size:clamp(32px,5.2vw,54px);line-height:1.15;font-weight:800;letter-spacing:-.5px;margin-bottom:18px}
@@ -65,7 +73,7 @@ footer .cp{margin-top:8px}
 <body>
 <header><div class="wrap">
   <a class="brand" href="/"><img src="/s/logo.png" alt="Lupo Player" width="120" height="45"></a>
-  <select id="lang" aria-label="Language"></select>
+  <div class="lang"><button type="button" id="lb" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><img id="lf" alt="" width="24" height="18"><span id="ln"></span><i class="chev"></i></button><ul id="ll" role="listbox" tabindex="-1" hidden></ul></div>
 </div></header>
 <main class="wrap" id="w">
 <div class="hero">
@@ -114,9 +122,27 @@ footer .cp{margin-top:8px}
 <script>
 (function(){
 var T=__T__;
-var order=['en','ru','he','ar','fr','it','ja','ko','zh'];
-var sel=document.getElementById('lang');
-order.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;sel.appendChild(o);});
+var order=__ORDER__;
+var FL=__FLAGS__;
+var btn=document.getElementById('lb'),list=document.getElementById('ll'),cur='en';
+order.forEach(function(k){
+  var li=document.createElement('li');li.setAttribute('role','option');li.tabIndex=-1;li.setAttribute('data-l',k);
+  var im=document.createElement('img');im.alt='';im.width=24;im.height=18;im.src='/s/flags/'+FL[k]+'.svg';
+  var sp=document.createElement('span');sp.textContent=T[k].n;
+  li.appendChild(im);li.appendChild(sp);list.appendChild(li);
+});
+function openL(o){list.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');if(o){var c=list.querySelector('[aria-selected=true]');if(c)c.focus();}}
+btn.onclick=function(){openL(list.hidden);};
+btn.onkeydown=function(e){if(e.key==='ArrowDown'){e.preventDefault();openL(true);}};
+list.onclick=function(e){var li=e.target.closest('li');if(li){set(li.getAttribute('data-l'));openL(false);btn.focus();}};
+list.onkeydown=function(e){
+  var it=[].slice.call(list.children),i=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();it[Math.min(i+1,it.length-1)].focus();}
+  else if(e.key==='ArrowUp'){e.preventDefault();it[Math.max(i-1,0)].focus();}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>=0){set(it[i].getAttribute('data-l'));openL(false);btn.focus();}}
+  else if(e.key==='Escape'||e.key==='Tab'){openL(false);btn.focus();}
+};
+document.addEventListener('click',function(e){if(!list.hidden&&!e.target.closest('.lang'))openL(false);});
 var grid=document.getElementById('fg');
 function cards(t){
   while(grid.firstChild)grid.removeChild(grid.firstChild);
@@ -135,16 +161,17 @@ function set(l){
   cards(t);
   document.querySelectorAll('[data-k]').forEach(function(e){var v=t[e.getAttribute('data-k')];if(v!==undefined)e.textContent=v;});
   var h1=document.querySelector('h1');
-  sel.value=l;
+  cur=l;document.getElementById('lf').src='/s/flags/'+FL[l]+'.svg';document.getElementById('ln').textContent=t.n;
+  [].forEach.call(list.children,function(li){li.setAttribute('aria-selected',li.getAttribute('data-l')===l?'true':'false');});
   try{localStorage.setItem('lupo-site-lang',l);}catch(e){}
 }
-sel.onchange=function(){set(sel.value);};
 var l='';
 try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}
 if(!T[l]){
   var n=(navigator.language||'en').toLowerCase();
   l=n.slice(0,2);
   if(l==='iw')l='he';
+  if(l==='nb'||l==='nn')l='en';
   if(!T[l])l='en';
 }
 set(l);
