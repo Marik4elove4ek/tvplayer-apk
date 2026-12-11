@@ -1,219 +1,1551 @@
-# Lupo Player — Privacy Policy
+# Lupo Player — Privacy Policy / Политика конфиденциальности
 
-*Version of 11 November 2026*
+Edition 4, 11 December 2026. Contact: support@lupoplayer.com
 
-## 1. Who we are
-The operator of Lupo Player (the "App") is Lupo Player. Contact: kobozevhot@gmail.com.
+Languages: [English](#en) · [Русский](#ru) · [עברית](#he) · [Français](#fr) · [العربية](#ar) · [Italiano](#it) · [日本語](#ja) · [한국어](#ko) · [中文](#zh) · [Українська](#uk) · [Български](#bg) · [Čeština](#cs) · [Polski](#pl) · [Қазақша](#kk) · [Oʻzbekcha](#uz)
 
-## 2. We do not collect your data
-The App has no registration, accounts, advertising, analytics or tracking. The operator has no servers that receive information about you. We do not know who you are, which playlists you added or what you watch.
-
-## 3. What is stored on your device
-Stored only on your device: the playlist addresses and credentials you entered (encrypted), favourites, settings, PIN codes (as an irreversible code), recent channels and an error log. This data is not sent to the operator. It is deleted when you uninstall the App or clear its data.
-
-## 4. What the App connects to
-- The sources you added yourself (playlists, streams, programme guides). Their owners see your IP address, device information and the credentials you entered for that source. They act under their own policies; we are not responsible for them.
-- The version installed from a link checks at start-up for an update on the operator's GitHub page. GitHub sees your IP address under its own policy. No personal data is sent in this check.
-
-## 5. Backup copy
-A copy is created only at your request and saved where you choose. It contains playlist addresses and credentials. The copy is protected by the App's own key, not by your personal password, so keep the file in a safe place and do not give it to others.
-
-## 6. Permissions
-Internet: for playback. File access: to find and save a backup copy. Autostart and display over other apps: only if you turn autostart on. Install apps: only to update the App.
-
-## 7. Children
-The App is not intended for children under 13 and does not collect their data. Parents and guardians are responsible for children's use of the App.
-
-## 8. Your rights
-Because the operator holds no data about you, there is nothing for it to provide, correct or delete. You can delete all data yourself by clearing the App's data or uninstalling it. For privacy questions, including rights under the Israeli Privacy Protection Law and the EU GDPR, write to kobozevhot@gmail.com.
-
-## 9. Security
-Data on the device is protected by system encryption. No storage method is completely secure; look after your device and your backup files.
-
-## 10. Changes
-We may update this Policy. The current version is always available in the App's Settings.
 
 ---
 
-# Lupo Player — Политика конфиденциальности
+<a id="en"></a>  
+## English
 
-*Редакция от 11 ноября 2026 г.*
+Privacy Policy — edition 4, 11 December 2026
 
-## 1. Кто мы
-Оператор программы Lupo Player (далее — «Программа»): Lupo Player. Связь: kobozevhot@gmail.com.
+1. Who we are and what this covers  
+The operator of Lupo Player (the "App", the "Programme") is Lupo Player, a private individual in Israel ("we", "the operator"). Privacy contact: support@lupoplayer.com. This Policy covers the Android app, the Samsung and LG TV app, the lupoplayer.com website and the services behind them. It is part of the Terms of Use.
 
-## 2. Мы не собираем ваши данные
-В Программе нет регистрации, учётных записей, рекламы, аналитики и слежения. У оператора нет серверов, которые получают сведения о вас. Мы не знаем, кто вы, какие плейлисты вы добавили и что вы смотрите.
+2. In short  
+• No advertising, no analytics or tracking tools, no sale of data, no accounts, no profiling.  
+• Your playlists, logins, passwords, PIN codes, favourites and settings are stored on your device.  
+• Our server receives data about you only if you use a personal link (lupoplayer.com/p/…) or sign in with a six-digit code, or watch the TV channels and radio features that pass through our relay (sections 4 and 5).  
+• The sources you add, and some third-party services, see your IP address and requests (section 6).
 
-## 3. Что хранится на вашем устройстве
-Только на вашем устройстве хранятся: адреса плейлистов и учётные данные, которые вы ввели (в зашифрованном виде), избранное, настройки, PIN-коды (в виде необратимого кода), история последних каналов и журнал ошибок. Эти данные не передаются оператору. Они удаляются, когда вы удаляете Программу или очищаете её данные.
+3. What is stored on your device  
+Playlist addresses and the logins and passwords you enter; favourites, order, your own channel names; settings; PIN codes; recently watched channels; downloaded guides and channel lists (cache); the error log; a random device number; the record of your consent (version and time); recordings you make. On Android, playlist addresses and passwords are encrypted with a key kept in the system key store and PIN codes are stored as a salted one-way code. On Samsung and LG TVs the web storage does not provide such protection (see section T1 below). This data is not sent to us, except as described in section 4. It is deleted when you delete the app or clear its data.
 
-## 4. С кем соединяется Программа
-- С источниками, которые вы добавили сами (плейлисты, трансляции, телепрограмма). Их владельцы видят ваш IP-адрес, сведения об устройстве и учётные данные, которые вы ввели для этого источника. Их действия регулируются их собственными правилами; мы за них не отвечаем.
-- Версия, установленная по ссылке, при запуске проверяет наличие обновления на странице оператора на GitHub. При этом GitHub видит ваш IP-адрес по своим правилам. Личные данные при этой проверке не отправляются.
+4. What our server receives and stores  
+(a) Personal link or code. If you open a personal link or sign in with a code, our server (a Cloudflare Workers service with Cloudflare storage) receives and stores: the name or label we gave to your link, the six-digit login and password, a random device number generated by the app, your IP address (we keep up to 30 recent different addresses with the number and time of requests), your approximate location (city and country derived from the IP address by Cloudflare), the type of browser or app (User-Agent), the number and time of uses, and the list of devices that used the link. We also keep on that server the source addresses and credentials of the lists we set up for you. Purpose: to deliver your playlist, enforce device limits, prevent sharing and abuse, protect security, and answer your questions. Legal basis (where the law requires one): providing the service you requested and our legitimate interest in security and preventing abuse. Retention: while the link or code is active and until you ask us to delete it; we may also delete inactive records at any time.  
+(b) Update checks. The Samsung and LG app, and the direct (non-Google-Play) Android app, check for new versions on the operator's GitHub page. GitHub sees your IP address under its own policy. The app itself sends no personal data in this check.  
+(c) TV relay. On Samsung and LG TVs, channels of ritsatv.ru and gtrkvainah.ru and the radio song-title feature pass through the operator's relay server on the Cloudflare network. The relay and Cloudflare see your IP address and the address of the channel or radio stream. We do not use the relay to build profiles of users.  
+(d) Messages to us. If you write to us, we receive your email address and message, and use them only to reply and to handle your request.  
+(e) Cloudflare and GitHub may keep their own technical logs under their own policies.
 
-## 5. Резервная копия
-Копия создаётся только по вашей команде и сохраняется туда, куда вы укажете. В ней есть адреса плейлистов и учётные данные. Копия защищена ключом программы, а не вашим личным паролем, поэтому храните файл в надёжном месте и не передавайте его посторонним.
+5. Website  
+lupoplayer.com is a static information page. It sets no cookies, uses no analytics or advertising tools, and stores in your browser only your chosen language and accessibility settings (local storage), which stay on your device. Our hosting provider (Cloudflare) processes your IP address and request to deliver the page.
 
-## 6. Разрешения
-Интернет — для воспроизведения. Доступ к файлам — чтобы найти и сохранить резервную копию. Автозапуск и показ поверх других окон — только если вы включили автозапуск. Установка приложений — только для обновления Программы.
+6. Third parties  
+Your device connects by itself to: the sources you added (playlists, streams, guides, logos); GitHub (update checks); radio station sites and Apple iTunes Search (song titles and covers: they receive the artist and title); logo and guide servers; and, only when you press the speed test, Cloudflare, Hetzner, OVH or Tele2 test servers, ipwho.is (country of the provider's server) and, on TVs, dns.google. Each of them sees your IP address and request and acts under its own policy. The owners of the sources you add may also see the credentials you entered for them and information about your device. We do not control them and are not responsible for what they do. App stores (Google Play, Samsung, LG) collect their own information under their own rules.
 
-## 7. Дети
-Программа не предназначена для детей младше 13 лет и не собирает их данные. Ответственность за использование Программы детьми несут родители и опекуны.
+7. Backup copies  
+A backup is created only at your request and saved where you choose. It contains playlist addresses and credentials. If you set a password, the copy is encrypted with it. Without a password it is protected only by a key built into the app, which is not real protection: keep the file private. Samsung and LG TVs also make an automatic copy (section T2).
 
-## 8. Ваши права
-Так как оператор не хранит ваши данные, ему нечего предоставить, исправить или удалить. Все данные вы можете удалить сами, очистив данные Программы или удалив её. По вопросам о конфиденциальности, включая права по израильскому Закону о защите частной жизни и по европейскому регламенту GDPR, пишите на kobozevhot@gmail.com.
+8. Permissions  
+Internet and network state: playback. Foreground service, wake lock and notifications: sound with the screen off. File access: backups and recordings. Autostart and display over other apps: only if you turn autostart on. Installing packages: only in the direct Android version, for updates.
 
-## 9. Безопасность
-Данные на устройстве защищены шифрованием системы. Ни один способ хранения не даёт полной гарантии; берегите устройство и файлы резервных копий.
+9. Children  
+The App is for persons aged 18 and over. We do not knowingly collect data from anyone younger. If you believe a minor has given us data, write to us and we will delete it.
 
-## 10. Изменения
-Мы можем обновлять эту Политику. Актуальная редакция всегда доступна в Настройках Программы.
+10. Security  
+We use reasonable measures (encrypted connections where available, encrypted storage on Android, limited access to our server). No method is completely secure. You are responsible for your device, PIN codes, passwords and backup files. If we learn of a breach affecting personal data held on our server we will act as the law requires, including notifying the authority and affected persons where required.
 
----
+11. Changes  
+We may update this Policy. If the changes are material, the App will ask for your consent again. The current edition is always available in Settings.
 
-# Lupo Player — מדיניות פרטיות
+Your rights
 
-*נוסח מיום 11 בנובמבר 2026*
+R1. Review, correction and deletion. The data on your device is under your control: you can view, change, export (backup) or delete it in the App, in the system settings ("Clear data") or by deleting the App. For the data we keep on our server (section 4(a), (d)) you may write to support@lupoplayer.com to ask what we hold about you, to correct it, or to have it deleted. To protect others, we may ask you to prove that the link, code or email address is yours. We will reply within 30 days.
 
-## 1. מי אנחנו
-מפעיל האפליקציה Lupo Player (להלן: «האפליקציה») הוא Lupo Player. יצירת קשר: kobozevhot@gmail.com.
+R2. Israel. If the Israeli Protection of Privacy Law, 5741-1981 (as amended, including Amendment 13) applies, you have the rights it gives you, including to review and to request correction or deletion of personal data held about you in a database. You may complain to the Privacy Protection Authority.
 
-## 2. איננו אוספים את המידע שלכם
-באפליקציה אין הרשמה, חשבונות, פרסומות, ניתוח שימוש או מעקב. למפעיל אין שרתים המקבלים מידע עליכם. איננו יודעים מי אתם, אילו פלייליסטים הוספתם ובמה אתם צופים.
+R3. European Economic Area, United Kingdom and similar laws. If the GDPR or a similar law applies to you, you have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent at any time (this does not affect earlier processing). We process data on the basis of providing the service you requested, our legitimate interests in security and abuse prevention, your consent where we ask for it, and legal obligations. You may complain to your supervisory authority. Your data may be processed on the global Cloudflare network and by third parties in other countries; Israel is recognised by the European Commission as providing adequate protection, and our providers use their own transfer safeguards.
 
-## 3. מה נשמר במכשיר שלכם
-רק במכשיר שלכם נשמרים: כתובות הפלייליסטים ופרטי ההתחברות שהזנתם (בצורה מוצפנת), מועדפים, הגדרות, קודי PIN (כקוד שאי אפשר לשחזר ממנו את המספר), הערוצים האחרונים ויומן שגיאות. המידע הזה אינו נשלח למפעיל. הוא נמחק כשמסירים את האפליקציה או מנקים את הנתונים שלה.
+R4. United States and other places. We do not sell or share personal data for advertising and do not use it for profiling or automated decisions with legal effect. If your local law gives you additional rights, write to us and we will respect them to the extent required.
 
-## 4. לאן האפליקציה מתחברת
-- למקורות שהוספתם בעצמכם (פלייליסטים, שידורים, לוח שידורים). בעליהם רואים את כתובת ה-IP שלכם, פרטים על המכשיר ואת פרטי ההתחברות שהזנתם עבור אותו מקור. הם פועלים לפי המדיניות שלהם, ואיננו אחראים להם.
-- הגרסה שהותקנה מקישור בודקת בהפעלה אם יש עדכון בעמוד של המפעיל ב-GitHub. בבדיקה הזו GitHub רואה את כתובת ה-IP שלכם לפי המדיניות שלו. לא נשלח בה מידע אישי.
+R5. Do Not Track. The App and the website do not track you, so there is nothing to switch off.
 
-## 5. עותק גיבוי
-עותק נוצר רק לפי בקשתכם ונשמר במקום שתבחרו. הוא כולל כתובות של פלייליסטים ופרטי התחברות. העותק מוגן במפתח של האפליקציה ולא בסיסמה אישית שלכם, ולכן שמרו את הקובץ במקום בטוח ואל תעבירו אותו לאחרים.
+R6. No obligation to give data. Providing data to us is voluntary, but without it the personal link or code service cannot work.
 
-## 6. הרשאות
-אינטרנט: לצורך ניגון. גישה לקבצים: כדי למצוא ולשמור עותק גיבוי. הפעלה אוטומטית והצגה מעל אפליקציות אחרות: רק אם הפעלתם הפעלה אוטומטית. התקנת אפליקציות: רק לעדכון האפליקציה.
+R7. Changes to rights. Nothing in this Policy reduces rights that cannot be limited by the law of your country.
 
-## 7. ילדים
-האפליקציה אינה מיועדת לילדים מתחת לגיל 13 ואינה אוספת מידע עליהם. האחריות לשימוש של ילדים באפליקציה מוטלת על ההורים והאפוטרופוסים.
+Data overview
 
-## 8. הזכויות שלכם
-מאחר שהמפעיל אינו מחזיק מידע עליכם, אין לו מה למסור, לתקן או למחוק. אתם יכולים למחוק את כל המידע בעצמכם על ידי ניקוי נתוני האפליקציה או הסרתה. בשאלות על פרטיות, לרבות זכויות לפי חוק הגנת הפרטיות בישראל ולפי תקנת GDPR האירופית, אפשר לפנות לכתובת kobozevhot@gmail.com.
+D1. Device (stays with you): playlists, logins and passwords, PIN codes, favourites, settings, cache, error log, recordings, backups. Purpose: the App works. Kept until you delete it.
 
-## 9. אבטחה
-המידע במכשיר מוגן בהצפנה של המערכת. אין שיטת אחסון בטוחה לחלוטין; שמרו על המכשיר ועל קובצי הגיבוי.
+D2. Our server (personal link or code only): link name, code and password, device number, IP addresses (up to 30), city and country, User-Agent, number and time of uses, source addresses and credentials of lists set up for you. Purpose: delivery, device limits, security. Kept while the link or code is active or until deletion on request; inactive records may be deleted at any time. Seen by: the operator and the hosting provider.
 
-## 10. שינויים
-אנו רשאים לעדכן מדיניות זו. הנוסח המעודכן זמין תמיד בהגדרות האפליקציה.
+D3. Relay (Samsung and LG TV channels of two sites, radio song titles): your IP address and the stream address, only while you watch such a channel. We do not store it for profiling.
 
----
+D4. GitHub: IP address and request when checking for updates (Samsung and LG TV; direct Android version).
 
-# Lupo Player — سياسة الخصوصية
+D5. Sources you added: they see your IP address, device information (including the player name the App presents) and the credentials you entered.
 
-*نسخة 11 نوفمبر 2026*
+D6. Other services you trigger: Apple iTunes Search and station sites (artist and title), Cloudflare, Hetzner, OVH, Tele2, ipwho.is and dns.google (speed test).
 
-## 1. من نحن
-مشغّل تطبيق Lupo Player («التطبيق») هو Lupo Player. للتواصل: kobozevhot@gmail.com.
+D7. Error log: stored only on the device and shown only to you. Entries may contain source addresses; when you share the log, you decide what to show.
 
-## 2. نحن لا نجمع بياناتك
-لا يوجد في التطبيق تسجيل أو حسابات أو إعلانات أو تحليلات أو تتبّع. لا يملك المشغّل خوادم تستقبل معلومات عنك. نحن لا نعرف من أنت، ولا قوائم التشغيل التي أضفتها، ولا ما تشاهده.
+D8. No advertising identifiers, no location from the device, no contacts, camera or microphone are used.
 
-## 3. ما يُحفظ على جهازك
-يُحفظ على جهازك فقط: عناوين قوائم التشغيل وبيانات الدخول التي أدخلتها (مشفّرة)، والمفضلة، والإعدادات، ورموز PIN (على شكل رمز لا يمكن استرجاع الرقم منه)، وآخر القنوات، وسجل الأخطاء. هذه البيانات لا تُرسل إلى المشغّل. وتُحذف عند حذف التطبيق أو مسح بياناته.
+D9. Recipients of our data: only the infrastructure providers needed to run the service (Cloudflare, GitHub) and authorities where the law requires. We do not sell data.
 
-## 4. بماذا يتصل التطبيق
-- بالمصادر التي أضفتها بنفسك (قوائم التشغيل، البث، دليل البرامج). يرى أصحابها عنوان IP الخاص بك، ومعلومات عن الجهاز، وبيانات الدخول التي أدخلتها لذلك المصدر. وهم يعملون وفق سياساتهم الخاصة، ولسنا مسؤولين عنهم.
-- النسخة المثبّتة من رابط تتحقق عند التشغيل من وجود تحديث في صفحة المشغّل على GitHub. في هذا التحقق يرى GitHub عنوان IP الخاص بك وفق سياسته. لا تُرسل فيه أي بيانات شخصية.
+D10. Automated decisions: none. Profiling: none.
 
-## 5. النسخة الاحتياطية
-تُنشأ النسخة بطلب منك فقط وتُحفظ في المكان الذي تختاره. وهي تتضمن عناوين قوائم التشغيل وبيانات الدخول. النسخة محمية بمفتاح التطبيق، لا بكلمة مرور شخصية منك، لذا احفظ الملف في مكان آمن ولا تعطه للآخرين.
+D11. Complaints: write to support@lupoplayer.com first; you may also contact the data protection authority of your country (in Israel, the Privacy Protection Authority; in the EU, the supervisory authority).
 
-## 6. الأذونات
-الإنترنت: للتشغيل. الوصول إلى الملفات: للعثور على النسخة الاحتياطية وحفظها. التشغيل التلقائي والظهور فوق التطبيقات الأخرى: فقط إذا فعّلت التشغيل التلقائي. تثبيت التطبيقات: لتحديث التطبيق فقط.
+Samsung and LG TV version — specifics (edition 4, 11 December 2026)
 
-## 7. الأطفال
-التطبيق غير مخصّص للأطفال دون 13 عامًا ولا يجمع بياناتهم. يتحمل الوالدان والأوصياء مسؤولية استخدام الأطفال للتطبيق.
+The following applies to the TV version and prevails over the text above where they differ.
 
-## 8. حقوقك
-لأن المشغّل لا يحتفظ ببيانات عنك، فليس لديه ما يقدّمه أو يصحّحه أو يحذفه. يمكنك حذف جميع البيانات بنفسك بمسح بيانات التطبيق أو حذفه. للأسئلة المتعلقة بالخصوصية، ومنها الحقوق بموجب قانون حماية الخصوصية الإسرائيلي واللائحة الأوروبية GDPR، راسلنا على kobozevhot@gmail.com.
+T1. Storage. Playlists, logins, passwords and PIN codes are stored in the app's web storage on the TV without additional encryption. Anyone with access to the TV can use them.
 
-## 9. الأمان
-البيانات على الجهاز محمية بتشفير النظام. لا توجد طريقة تخزين آمنة تمامًا؛ حافظ على جهازك وعلى ملفات النسخ الاحتياطية.
+T2. Automatic copy. So that settings survive a reinstall, the app saves a copy of them to the TV's Downloads folder. The copy is protected only by a key built into the app, not by a personal password.
 
-## 10. التغييرات
-يحق لنا تحديث هذه السياسة. النسخة الحالية متاحة دائمًا في إعدادات التطبيق.
+T3. Updates. The TV version checks for new versions on the operator's GitHub page and installs them by itself, without a separate prompt, only if the operator's digital signature and the checksums of all files are valid. GitHub sees your IP address.
+
+T4. Relay. Channels of the sites ritsatv.ru and gtrkvainah.ru, and the radio song-title feature, are opened through the operator's relay server on the Cloudflare network: it adds a header without which these sites do not serve the stream. The relay and Cloudflare see your IP address and the address of such a channel or stream. The operator does not use the relay to collect information about you.
+
+T5. Third-party services. The speed test additionally contacts dns.google, and the radio screen contacts station sites, Apple iTunes Search and meta.hostingradio.ru for the song title and cover. They receive your IP address.
+
+T6. Personal link or code. If you use a personal link or a code on the TV, section 4(a) of the Privacy Policy applies.
 
 ---
 
-# Lupo Player — Politique de confidentialité
+<a id="ru"></a>  
+## Русский
 
-*Version du 11 novembre 2026*
+Политика конфиденциальности — редакция 4 от 11 декабря 2026 г.
 
-## 1. Qui nous sommes
-L'exploitant de Lupo Player (l'« Application ») est Lupo Player. Contact : kobozevhot@gmail.com.
+1. Кто мы и на что распространяется Политика  
+Оператор Lupo Player (далее — «Программа») — Lupo Player, частное лицо в Израиле (далее — «мы», «оператор»). Контакт по вопросам конфиденциальности: support@lupoplayer.com. Эта Политика распространяется на приложение для Android, приложение для телевизоров Samsung и LG, сайт lupoplayer.com и службы, которые за ними стоят. Она является частью Условий использования.
 
-## 2. Nous ne collectons pas vos données
-L'Application ne comporte ni inscription, ni compte, ni publicité, ni statistiques, ni suivi. L'exploitant n'a aucun serveur qui reçoit des informations sur vous. Nous ne savons pas qui vous êtes, quelles playlists vous avez ajoutées ni ce que vous regardez.
+2. Коротко  
+• Нет рекламы, нет средств аналитики и слежения, нет продажи данных, нет учётных записей, нет профилирования.  
+• Ваши плейлисты, логины, пароли, PIN-коды, избранное и настройки хранятся на вашем устройстве.  
+• Наш сервер получает сведения о вас только если вы пользуетесь личной ссылкой (lupoplayer.com/p/…) или входите по шестизначному коду, либо смотрите каналы и радио на телевизоре через наш посредник (разделы 4 и 5).  
+• Источники, которые вы добавили, и некоторые сторонние службы видят ваш IP-адрес и запросы (раздел 6).
 
-## 3. Ce qui est enregistré sur votre appareil
-Sont enregistrés uniquement sur votre appareil : les adresses des playlists et les identifiants que vous avez saisis (chiffrés), les favoris, les réglages, les codes PIN (sous forme de code irréversible), les dernières chaînes et un journal des erreurs. Ces données ne sont pas envoyées à l'exploitant. Elles sont supprimées lorsque vous désinstallez l'Application ou effacez ses données.
+3. Что хранится на вашем устройстве  
+Адреса плейлистов и логины с паролями, которые вы ввели; избранное, порядок и ваши названия каналов; настройки; PIN-коды; недавно просмотренные каналы; загруженные телепрограммы и списки каналов (кэш); журнал ошибок; случайный номер устройства; отметка о вашем согласии (редакция и время); записи, которые вы сделали. На Android адреса плейлистов и пароли шифруются ключом из системного хранилища ключей, а PIN-коды хранятся в виде необратимого кода с солью. На телевизорах Samsung и LG такой защиты у веб-хранилища нет (см. пункт T1 ниже). Эти данные не передаются нам, кроме случаев, описанных в разделе 4. Они удаляются, когда вы удаляете программу или очищаете её данные.
 
-## 4. À quoi l'Application se connecte
-- Aux sources que vous avez ajoutées vous-même (playlists, flux, guide des programmes). Leurs propriétaires voient votre adresse IP, des informations sur l'appareil et les identifiants que vous avez saisis pour cette source. Ils agissent selon leurs propres règles ; nous n'en sommes pas responsables.
-- La version installée depuis un lien vérifie au démarrage l'existence d'une mise à jour sur la page GitHub de l'exploitant. GitHub voit alors votre adresse IP selon sa propre politique. Aucune donnée personnelle n'est envoyée lors de cette vérification.
+4. Что получает и хранит наш сервер  
+а) Личная ссылка или код. Если вы открываете личную ссылку или входите по коду, наш сервер (служба Cloudflare Workers с хранилищем Cloudflare) получает и хранит: название или метку, которую мы дали вашей ссылке, шестизначные логин и пароль, случайный номер устройства, созданный программой, ваш IP-адрес (мы храним до 30 последних разных адресов с числом и временем обращений), ваше примерное местоположение (город и страну, которые Cloudflare определяет по IP-адресу), тип браузера или программы (User-Agent), число и время использований и список устройств, которые пользовались ссылкой. Кроме того, на этом сервере хранятся адреса источников и учётные данные списков, которые мы настроили для вас. Цель: выдать вам плейлист, соблюдать ограничение числа устройств, не допускать передачу ссылки другим и злоупотребления, обеспечивать безопасность и отвечать на ваши вопросы. Правовое основание (где закон его требует): оказание запрошенной вами услуги и наш законный интерес в безопасности и предотвращении злоупотреблений. Срок хранения: пока ссылка или код действуют и пока вы не попросите удалить их; неиспользуемые записи мы можем удалять в любое время.  
+б) Проверка обновлений. Приложение для Samsung и LG, а также прямая (не из Google Play) версия для Android проверяют наличие новой версии на странице оператора на GitHub. GitHub видит ваш IP-адрес по своим правилам. Сама программа при этой проверке не отправляет никаких личных данных.  
+в) Посредник на телевизорах. На телевизорах Samsung и LG каналы сайтов ritsatv.ru и gtrkvainah.ru, а также определение названий песен на радио проходят через сервер-посредник оператора в сети Cloudflare. Посредник и Cloudflare видят ваш IP-адрес и адрес канала или радиопотока. Мы не используем посредника для составления профилей пользователей.  
+г) Письма нам. Если вы пишете нам, мы получаем ваш адрес электронной почты и текст письма и используем их только для ответа и обработки вашего обращения.  
+д) Cloudflare и GitHub могут вести собственные технические журналы по своим правилам.
 
-## 5. Copie de sauvegarde
-Une copie n'est créée qu'à votre demande et enregistrée à l'endroit que vous choisissez. Elle contient les adresses des playlists et les identifiants. La copie est protégée par la clé de l'Application, et non par un mot de passe personnel : conservez donc le fichier en lieu sûr et ne le transmettez à personne.
+5. Сайт  
+lupoplayer.com — статичная информационная страница. Она не устанавливает cookie, не использует средства аналитики и рекламы и сохраняет в вашем браузере только выбранный вами язык и настройки доступности (локальное хранилище); они остаются на вашем устройстве. Наш хостинг-провайдер (Cloudflare) обрабатывает ваш IP-адрес и запрос, чтобы отдать страницу.
 
-## 6. Autorisations
-Internet : pour la lecture. Accès aux fichiers : pour trouver et enregistrer une copie de sauvegarde. Démarrage automatique et affichage par-dessus d'autres applications : uniquement si vous activez le démarrage automatique. Installation d'applications : uniquement pour mettre à jour l'Application.
+6. Третьи стороны  
+Ваше устройство само соединяется с: источниками, которые вы добавили (плейлисты, трансляции, телепрограмма, логотипы); GitHub (проверка обновлений); сайтами радиостанций и Apple iTunes Search (названия песен и обложки: им передаются исполнитель и название); серверами логотипов и телепрограммы; а также, только когда вы нажимаете «Тест скорости», с серверами проверки Cloudflare, Hetzner, OVH или Tele2, с ipwho.is (страна сервера провайдера) и, на телевизорах, с dns.google. Каждый из них видит ваш IP-адрес и запрос и действует по собственной политике. Владельцы добавленных вами источников могут также видеть учётные данные, которые вы для них ввели, и сведения о вашем устройстве. Мы их не контролируем и не отвечаем за их действия. Магазины приложений (Google Play, Samsung, LG) собирают собственные сведения по своим правилам.
 
-## 7. Enfants
-L'Application n'est pas destinée aux enfants de moins de 13 ans et ne collecte pas leurs données. Les parents et les tuteurs sont responsables de l'utilisation de l'Application par les enfants.
+7. Резервные копии  
+Копия создаётся только по вашей команде и сохраняется туда, куда вы укажете. В ней есть адреса плейлистов и учётные данные. Если вы задали пароль, копия зашифрована им. Без пароля она защищена только ключом, встроенным в программу, а это не настоящая защита: храните файл в тайне. Телевизоры Samsung и LG также делают автоматическую копию (пункт T2).
 
-## 8. Vos droits
-L'exploitant ne détenant aucune donnée sur vous, il n'a rien à fournir, à corriger ou à supprimer. Vous pouvez supprimer vous-même toutes les données en effaçant les données de l'Application ou en la désinstallant. Pour toute question sur la confidentialité, y compris vos droits au titre de la loi israélienne sur la protection de la vie privée et du RGPD européen, écrivez à kobozevhot@gmail.com.
+8. Разрешения  
+Интернет и состояние сети — для воспроизведения. Служба переднего плана, блокировка сна и уведомления — для звука при выключенном экране. Доступ к файлам — для копий и записей. Автозапуск и показ поверх других окон — только если вы включили автозапуск. Установка пакетов — только в прямой версии для Android, для обновлений.
 
-## 9. Sécurité
-Les données présentes sur l'appareil sont protégées par le chiffrement du système. Aucune méthode de stockage n'est totalement sûre ; prenez soin de votre appareil et de vos fichiers de sauvegarde.
+9. Дети  
+Программа предназначена для лиц от 18 лет. Мы сознательно не собираем данные тех, кто моложе. Если вы считаете, что несовершеннолетний передал нам данные, напишите нам, и мы их удалим.
 
-## 10. Modifications
-Nous pouvons mettre à jour la présente Politique. La version en vigueur est toujours disponible dans les Réglages de l'Application.
+10. Безопасность  
+Мы применяем разумные меры (шифрованные соединения, где они доступны, шифрование хранилища на Android, ограниченный доступ к нашему серверу). Ни один способ не даёт полной гарантии. Вы отвечаете за своё устройство, PIN-коды, пароли и файлы резервных копий. Если мы узнаем об утечке личных данных, хранящихся на нашем сервере, мы поступим так, как требует закон, в том числе уведомим орган власти и пострадавших лиц, если это требуется.
+
+11. Изменения  
+Мы можем обновлять эту Политику. При существенных изменениях программа снова спросит ваше согласие. Актуальная редакция всегда доступна в Настройках.
+
+Ваши права
+
+R1. Просмотр, исправление и удаление. Данные на вашем устройстве находятся под вашим контролем: вы можете просмотреть, изменить, выгрузить (резервная копия) или удалить их в самой программе, в настройках системы («Очистить данные») или удалив программу. По данным, которые мы храним на сервере (раздел 4, пункты а и г), вы можете написать на support@lupoplayer.com и спросить, что мы о вас храним, исправить это или удалить. Чтобы защитить других людей, мы можем попросить подтвердить, что ссылка, код или адрес почты принадлежат вам. Мы ответим в течение 30 дней.
+
+R2. Израиль. Если к вам применяется израильский Закон о защите частной жизни 5741-1981 (с изменениями, включая Поправку № 13), у вас есть права, которые он даёт, в том числе право ознакомиться с личными данными о вас в базе данных и требовать их исправления или удаления. Вы можете пожаловаться в Управление по защите частной жизни.
+
+R3. Европейская экономическая зона, Великобритания и подобные законы. Если к вам применяется GDPR или подобный закон, у вас есть права на доступ, исправление, удаление, ограничение обработки, переносимость и возражение, а также право в любой момент отозвать согласие (это не влияет на прежнюю обработку). Мы обрабатываем данные на основании оказания запрошенной вами услуги, нашего законного интереса в безопасности и предотвращении злоупотреблений, вашего согласия, когда мы его просим, и требований закона. Вы можете пожаловаться в надзорный орган своей страны. Ваши данные могут обрабатываться в глобальной сети Cloudflare и третьими сторонами в других странах; Европейская комиссия признала, что Израиль обеспечивает достаточный уровень защиты, а наши поставщики применяют собственные гарантии при передаче данных.
+
+R4. США и другие страны. Мы не продаём личные данные и не передаём их для рекламы, не используем их для профилирования и для автоматических решений с юридическими последствиями. Если местный закон даёт вам дополнительные права, напишите нам, и мы будем их соблюдать в необходимом объёме.
+
+R5. Do Not Track. Программа и сайт не следят за вами, поэтому отключать нечего.
+
+R6. Передача данных нам добровольна. Но без них служба личной ссылки или кода работать не может.
+
+R7. Неизменность прав. Ничто в этой Политике не уменьшает права, которые нельзя ограничить по закону вашей страны.
+
+Обзор данных
+
+D1. Устройство (остаётся у вас): плейлисты, логины и пароли, PIN-коды, избранное, настройки, кэш, журнал ошибок, записи, резервные копии. Цель: работа программы. Хранится, пока вы не удалите.
+
+D2. Наш сервер (только личная ссылка или код): название ссылки, код и пароль, номер устройства, IP-адреса (до 30), город и страна, User-Agent, число и время использований, адреса источников и учётные данные списков, настроенных для вас. Цель: выдача плейлиста, ограничение устройств, безопасность. Хранится, пока ссылка или код действуют, либо до удаления по вашей просьбе; неиспользуемые записи могут удаляться в любое время. Видят: оператор и хостинг-провайдер.
+
+D3. Посредник (каналы двух сайтов на телевизорах Samsung и LG, названия песен на радио): ваш IP-адрес и адрес потока, только пока вы смотрите такой канал. Мы не храним их для профилирования.
+
+D4. GitHub: IP-адрес и запрос при проверке обновлений (телевизоры Samsung и LG; прямая версия для Android).
+
+D5. Источники, которые вы добавили: видят ваш IP-адрес, сведения об устройстве (в том числе название проигрывателя, которое называет программа) и учётные данные, которые вы ввели.
+
+D6. Другие службы, которые вы запускаете сами: Apple iTunes Search и сайты радиостанций (исполнитель и название), Cloudflare, Hetzner, OVH, Tele2, ipwho.is и dns.google (тест скорости).
+
+D7. Журнал ошибок: хранится только на устройстве и показывается только вам. В записях могут быть адреса источников; когда вы делитесь журналом, вы сами решаете, что показать.
+
+D8. Рекламные идентификаторы, местоположение с устройства, контакты, камера и микрофон не используются.
+
+D9. Получатели наших данных: только поставщики инфраструктуры, нужные для работы службы (Cloudflare, GitHub), и органы власти, если этого требует закон. Мы не продаём данные.
+
+D10. Автоматические решения: нет. Профилирование: нет.
+
+D11. Жалобы: сначала напишите на support@lupoplayer.com; вы также можете обратиться в орган по защите данных своей страны (в Израиле — в Управление по защите частной жизни, в ЕС — в надзорный орган).
+
+Версия для телевизоров Samsung и LG — особенности (редакция 4 от 11 декабря 2026 г.)
+
+Следующее относится к версии для телевизоров и имеет преимущество над текстом выше там, где они расходятся.
+
+T1. Хранение. Плейлисты, логины, пароли и PIN-коды хранятся в веб-хранилище программы на телевизоре без дополнительного шифрования. Любой, у кого есть доступ к телевизору, может ими воспользоваться.
+
+T2. Автоматическая копия. Чтобы настройки пережили переустановку, программа сохраняет их копию в папку «Загрузки» телевизора. Копия защищена только ключом, встроенным в программу, а не личным паролем.
+
+T3. Обновления. Версия для телевизоров проверяет наличие новых версий на странице оператора на GitHub и сама устанавливает их, без отдельного запроса, только если цифровая подпись оператора и контрольные суммы всех файлов верны. GitHub видит ваш IP-адрес.
+
+T4. Посредник. Каналы сайтов ritsatv.ru и gtrkvainah.ru, а также определение названий песен на радио открываются через сервер-посредник оператора в сети Cloudflare: он добавляет заголовок, без которого эти сайты не отдают поток. Посредник и Cloudflare видят ваш IP-адрес и адрес такого канала или потока. Оператор не использует посредника для сбора сведений о вас.
+
+T5. Сторонние службы. Тест скорости дополнительно обращается к dns.google, а экран радио — к сайтам станций, Apple iTunes Search и meta.hostingradio.ru за названием песни и обложкой. Они получают ваш IP-адрес.
+
+T6. Личная ссылка или код. Если вы пользуетесь на телевизоре личной ссылкой или кодом, действует раздел 4, пункт а Политики конфиденциальности.
 
 ---
 
-# Lupo Player — Informativa sulla privacy
+<a id="he"></a>  
+## עברית
 
-*Versione dell'11 novembre 2026*
+מדיניות פרטיות — נוסח 4, 11 בדצמבר 2026
 
-## 1. Chi siamo
-Il gestore di Lupo Player (l'«App») è Lupo Player. Contatto: kobozevhot@gmail.com.
+1. מי אנחנו ומה המדיניות הזו מכסה  
+מפעיל Lupo Player (להלן: «האפליקציה», «התוכנה») הוא Lupo Player, אדם פרטי בישראל (להלן: «אנחנו», «המפעיל»). יצירת קשר בנושאי פרטיות: support@lupoplayer.com. מדיניות זו חלה על אפליקציית Android, על אפליקציית הטלוויזיות של Samsung ו-LG, על אתר lupoplayer.com ועל השירותים העומדים מאחוריהם. היא חלק מתנאי השימוש.
 
-## 2. Non raccogliamo i tuoi dati
-Nell'App non ci sono registrazione, account, pubblicità, statistiche né tracciamento. Il gestore non ha server che ricevono informazioni su di te. Non sappiamo chi sei, quali playlist hai aggiunto né che cosa guardi.
+2. בקצרה  
+• אין פרסומות, אין כלי ניתוח שימוש או מעקב, אין מכירת מידע, אין חשבונות ואין יצירת פרופילים.  
+• הפלייליסטים, שמות המשתמש, הסיסמאות, קודי ה-PIN, המועדפים וההגדרות שלכם נשמרים במכשיר שלכם.  
+• השרת שלנו מקבל מידע עליכם רק אם אתם משתמשים בקישור אישי (lupoplayer.com/p/…) או נכנסים באמצעות קוד בן שש ספרות, או צופים בערוצי הטלוויזיה ובתכונות הרדיו שעוברים דרך השרת המתווך שלנו (סעיפים 4 ו-5).  
+• המקורות שהוספתם, וכן שירותי צד שלישי מסוימים, רואים את כתובת ה-IP שלכם ואת הבקשות שלכם (סעיף 6).
 
-## 3. Che cosa è salvato sul tuo dispositivo
-Sono salvati solo sul tuo dispositivo: gli indirizzi delle playlist e le credenziali che hai inserito (cifrati), i preferiti, le impostazioni, i codici PIN (come codice irreversibile), gli ultimi canali e un registro degli errori. Questi dati non vengono inviati al gestore. Vengono eliminati quando disinstalli l'App o ne cancelli i dati.
+3. מה נשמר במכשיר שלכם  
+כתובות פלייליסטים ושמות המשתמש והסיסמאות שהזנתם; מועדפים, סדר ושמות ערוצים משלכם; הגדרות; קודי PIN; ערוצים שנצפו לאחרונה; מדריכי שידורים ורשימות ערוצים שהורדו (מטמון); יומן השגיאות; מספר מכשיר אקראי; רישום הסכמתכם (הנוסח והמועד); הקלטות שביצעתם. ב-Android כתובות הפלייליסטים והסיסמאות מוצפנות במפתח השמור באחסון המפתחות של המערכת, וקודי ה-PIN נשמרים כקוד חד-כיווני עם מלח (salt). בטלוויזיות Samsung ו-LG אחסון הרשת (web storage) אינו מספק הגנה כזו (ראו סעיף T1 להלן). מידע זה אינו נשלח אלינו, למעט כמתואר בסעיף 4. הוא נמחק כאשר אתם מוחקים את האפליקציה או מנקים את נתוניה.
 
-## 4. A che cosa si collega l'App
-- Alle sorgenti che hai aggiunto tu (playlist, flussi, guida ai programmi). I loro proprietari vedono il tuo indirizzo IP, informazioni sul dispositivo e le credenziali che hai inserito per quella sorgente. Agiscono secondo le proprie regole; noi non ne siamo responsabili.
-- La versione installata da un link verifica all'avvio se c'è un aggiornamento sulla pagina GitHub del gestore. In quel momento GitHub vede il tuo indirizzo IP secondo la propria informativa. In questa verifica non viene inviato alcun dato personale.
+4. מה השרת שלנו מקבל ושומר  
+(א) קישור אישי או קוד. אם אתם פותחים קישור אישי או נכנסים באמצעות קוד, השרת שלנו (שירות Cloudflare Workers עם אחסון של Cloudflare) מקבל ושומר: את השם או התווית שנתנו לקישור שלכם, את שם המשתמש בן שש הספרות ואת הסיסמה, מספר מכשיר אקראי שנוצר על ידי האפליקציה, את כתובת ה-IP שלכם (אנו שומרים עד 30 כתובות שונות אחרונות, עם מספר הבקשות ומועדן), את מיקומכם המשוער (עיר ומדינה הנגזרות מכתובת ה-IP על ידי Cloudflare), את סוג הדפדפן או האפליקציה (User-Agent), את מספר השימושים ומועדם ואת רשימת המכשירים שהשתמשו בקישור. בשרת זה אנו שומרים גם את כתובות המקור ואת פרטי ההתחברות של הרשימות שהכנו עבורכם. מטרה: לספק את הפלייליסטים שלכם, לאכוף מגבלות מכשירים, למנוע שיתוף ושימוש לרעה, להגן על האבטחה ולענות לפניותיכם. בסיס משפטי (כאשר הדין דורש בסיס כזה): מתן השירות שביקשתם ואינטרס לגיטימי שלנו באבטחה ובמניעת שימוש לרעה. תקופת שמירה: כל עוד הקישור או הקוד פעילים ועד שתבקשו מאיתנו למחוק אותם; אנו רשאים גם למחוק רשומות לא פעילות בכל עת.  
+(ב) בדיקות עדכון. אפליקציית Samsung ו-LG, וכן אפליקציית Android הישירה (שאינה מ-Google Play), בודקות אם יש גרסאות חדשות בעמוד של המפעיל ב-GitHub. GitHub רואה את כתובת ה-IP שלכם לפי מדיניותו. האפליקציה עצמה אינה שולחת בבדיקה זו מידע אישי.  
+(ג) שרת מתווך לטלוויזיות. בטלוויזיות Samsung ו-LG ערוצי ritsatv.ru ו-gtrkvainah.ru ותכונת שמות השירים ברדיו עוברים דרך שרת מתווך של המפעיל ברשת Cloudflare. השרת המתווך ו-Cloudflare רואים את כתובת ה-IP שלכם ואת כתובת הערוץ או שידור הרדיו. איננו משתמשים בשרת המתווך כדי לבנות פרופילים של משתמשים.  
+(ד) הודעות אלינו. אם אתם כותבים לנו, אנו מקבלים את כתובת הדוא"ל שלכם ואת ההודעה, ומשתמשים בהן רק כדי להשיב ולטפל בפנייתכם.  
+(ה) ייתכן ש-Cloudflare ו-GitHub שומרים יומנים טכניים משלהם לפי מדיניותם.
 
-## 5. Copia di backup
-Una copia viene creata solo su tua richiesta e salvata dove scegli tu. Contiene gli indirizzi delle playlist e le credenziali. La copia è protetta dalla chiave dell'App e non da una tua password personale: conserva quindi il file in un luogo sicuro e non darlo ad altri.
+5. אתר האינטרנט  
+lupoplayer.com הוא עמוד מידע סטטי. הוא אינו מציב עוגיות, אינו משתמש בכלי ניתוח שימוש או פרסום, ושומר בדפדפן שלכם רק את השפה שבחרתם ואת הגדרות הנגישות (אחסון מקומי), והם נשארים במכשיר שלכם. ספק האחסון שלנו (Cloudflare) מעבד את כתובת ה-IP ואת הבקשה שלכם כדי להציג את העמוד.
 
-## 6. Autorizzazioni
-Internet: per la riproduzione. Accesso ai file: per trovare e salvare una copia di backup. Avvio automatico e visualizzazione sopra altre app: solo se attivi l'avvio automatico. Installazione di app: solo per aggiornare l'App.
+6. צדדים שלישיים  
+המכשיר שלכם מתחבר מעצמו אל: המקורות שהוספתם (פלייליסטים, שידורים, מדריכי שידורים, לוגואים); GitHub (בדיקות עדכון); אתרי תחנות רדיו ו-Apple iTunes Search (שמות שירים ועטיפות: הם מקבלים את שם האמן ואת שם השיר); שרתי לוגואים ומדריכי שידורים; ורק כאשר אתם לוחצים על בדיקת מהירות — אל שרתי בדיקה של Cloudflare, Hetzner, OVH או Tele2, אל ipwho.is (מדינת השרת של הספק) ובטלוויזיות גם אל dns.google. כל אחד מהם רואה את כתובת ה-IP שלכם ואת הבקשה ופועל לפי מדיניותו שלו. בעלי המקורות שהוספתם עשויים לראות גם את פרטי ההתחברות שהזנתם עבורם ומידע על המכשיר שלכם. אין לנו שליטה עליהם ואיננו אחראים למעשיהם. חנויות האפליקציות (Google Play, Samsung, LG) אוספות מידע משלהן לפי כלליהן.
 
-## 7. Bambini
-L'App non è destinata ai bambini di età inferiore a 13 anni e non raccoglie i loro dati. Genitori e tutori sono responsabili dell'uso dell'App da parte dei bambini.
+7. עותקי גיבוי  
+עותק גיבוי נוצר רק לפי בקשתכם ונשמר במקום שתבחרו. הוא כולל כתובות פלייליסטים ופרטי התחברות. אם קבעתם סיסמה, העותק מוצפן בה. ללא סיסמה הוא מוגן רק במפתח מובנה באפליקציה, שאינו הגנה אמיתית: שמרו את הקובץ בסוד. טלוויזיות Samsung ו-LG יוצרות גם עותק אוטומטי (סעיף T2).
 
-## 8. I tuoi diritti
-Poiché il gestore non conserva dati su di te, non ha nulla da fornire, correggere o eliminare. Puoi eliminare tutti i dati da solo cancellando i dati dell'App o disinstallandola. Per domande sulla privacy, compresi i diritti previsti dalla legge israeliana sulla tutela della privacy e dal GDPR europeo, scrivi a kobozevhot@gmail.com.
+8. הרשאות  
+אינטרנט ומצב הרשת: ניגון. שירות חזית (foreground service), מניעת שינה (wake lock) והתראות: שמע כשהמסך כבוי. גישה לקבצים: גיבויים והקלטות. הפעלה אוטומטית והצגה מעל אפליקציות אחרות: רק אם הפעלתם הפעלה אוטומטית. התקנת חבילות: רק בגרסת Android הישירה, לצורך עדכונים.
 
-## 9. Sicurezza
-I dati sul dispositivo sono protetti dalla cifratura del sistema. Nessun metodo di conservazione è del tutto sicuro; abbi cura del dispositivo e dei file di backup.
+9. ילדים  
+האפליקציה מיועדת לבני 18 ומעלה. איננו אוספים ביודעין מידע מצעירים מכך. אם אתם סבורים שקטין מסר לנו מידע, כתבו לנו ונמחק אותו.
 
-## 10. Modifiche
-Possiamo aggiornare la presente Informativa. La versione in vigore è sempre disponibile nelle Impostazioni dell'App.
+10. אבטחה  
+אנו נוקטים אמצעים סבירים (חיבורים מוצפנים במקום שהדבר אפשרי, אחסון מוצפן ב-Android, גישה מוגבלת לשרת שלנו). אין שיטה בטוחה לחלוטין. אתם אחראים למכשיר שלכם, לקודי ה-PIN, לסיסמאות ולקובצי הגיבוי. אם נלמד על פריצה הפוגעת במידע אישי השמור בשרת שלנו, נפעל כנדרש בדין, לרבות הודעה לרשות ולנפגעים במקום שהדבר נדרש.
+
+11. שינויים  
+אנו רשאים לעדכן מדיניות זו. אם השינויים מהותיים, האפליקציה תבקש את הסכמתכם שוב. הנוסח הנוכחי זמין תמיד בהגדרות.
+
+הזכויות שלכם
+
+R1. עיון, תיקון ומחיקה. המידע שבמכשיר שלכם נמצא בשליטתכם: אתם יכולים לצפות בו, לשנות אותו, לייצא אותו (גיבוי) או למחוק אותו באפליקציה, בהגדרות המערכת («ניקוי נתונים») או על ידי מחיקת האפליקציה. לגבי המידע ששמור אצלנו בשרת (סעיף 4(א), (ד)) אתם רשאים לכתוב ל-support@lupoplayer.com כדי לברר איזה מידע יש לנו עליכם, לתקן אותו או לבקש את מחיקתו. כדי להגן על אחרים, ייתכן שנבקש שתוכיחו שהקישור, הקוד או כתובת הדוא"ל שייכים לכם. נשיב בתוך 30 יום.
+
+R2. ישראל. אם חל עליכם חוק הגנת הפרטיות, התשמ"א-1981 (כפי שתוקן, לרבות תיקון 13), עומדות לכם הזכויות שהוא מעניק, לרבות הזכות לעיין במידע אישי עליכם המוחזק במאגר מידע ולבקש את תיקונו או מחיקתו. אתם רשאים להגיש תלונה לרשות להגנת הפרטיות.
+
+R3. האזור הכלכלי האירופי, בריטניה ודינים דומים. אם חל עליכם ה-GDPR או דין דומה, עומדות לכם הזכות לעיין במידע, לתקנו, למחקו, להגביל את עיבודו, לנייד אותו ולהתנגד לעיבודו, והזכות לחזור בכם מהסכמה בכל עת (הדבר אינו משפיע על עיבוד קודם). אנו מעבדים מידע על בסיס מתן השירות שביקשתם, האינטרסים הלגיטימיים שלנו באבטחה ובמניעת שימוש לרעה, הסכמתכם במקום שאנו מבקשים אותה, וחובות חוקיות. אתם רשאים להגיש תלונה לרשות הפיקוח במדינתכם. המידע שלכם עשוי להיות מעובד ברשת הגלובלית של Cloudflare ועל ידי צדדים שלישיים במדינות אחרות; הנציבות האירופית הכירה בישראל כמספקת הגנה הולמת, והספקים שלנו משתמשים בהגנות העברה משלהם.
+
+R4. ארצות הברית ומקומות אחרים. איננו מוכרים או משתפים מידע אישי למטרות פרסום ואיננו משתמשים בו ליצירת פרופילים או להחלטות אוטומטיות בעלות השפעה משפטית. אם הדין המקומי שלכם מעניק לכם זכויות נוספות, כתבו לנו ואנו נכבד אותן במידה הנדרשת.
+
+R5. Do Not Track. האפליקציה והאתר אינם עוקבים אחריכם, ולכן אין מה לכבות.
+
+R6. אין חובה למסור מידע. מסירת מידע אלינו היא וולונטרית, אולם בלעדיה שירות הקישור האישי או הקוד אינו יכול לפעול.
+
+R7. שינויים בזכויות. אין במדיניות זו כדי לצמצם זכויות שאי אפשר להגבילן לפי דין מדינתכם.
+
+סקירת הנתונים
+
+D1. מכשיר (נשאר אצלכם): פלייליסטים, שמות משתמש וסיסמאות, קודי PIN, מועדפים, הגדרות, מטמון, יומן שגיאות, הקלטות, גיבויים. מטרה: פעולת האפליקציה. נשמר עד שתמחקו אותו.
+
+D2. השרת שלנו (קישור אישי או קוד בלבד): שם הקישור, קוד וסיסמה, מספר מכשיר, כתובות IP (עד 30), עיר ומדינה, User-Agent, מספר השימושים ומועדם, כתובות מקור ופרטי התחברות של רשימות שהוכנו עבורכם. מטרה: אספקה, מגבלות מכשירים, אבטחה. נשמר כל עוד הקישור או הקוד פעילים או עד מחיקה לפי בקשה; רשומות לא פעילות עשויות להימחק בכל עת. נגיש ל: המפעיל וספק האחסון.
+
+D3. שרת מתווך (ערוצי טלוויזיה של Samsung ו-LG משני אתרים, שמות שירים ברדיו): כתובת ה-IP שלכם וכתובת השידור, רק בזמן שאתם צופים בערוץ כזה. איננו שומרים אותם ליצירת פרופילים.
+
+D4. GitHub: כתובת IP ובקשה בעת בדיקת עדכונים (טלוויזיות Samsung ו-LG; גרסת Android הישירה).
+
+D5. מקורות שהוספתם: הם רואים את כתובת ה-IP שלכם, מידע על המכשיר (לרבות שם הנגן שהאפליקציה מציגה) ואת פרטי ההתחברות שהזנתם.
+
+D6. שירותים אחרים שאתם מפעילים: Apple iTunes Search ואתרי תחנות (אמן ושם שיר), Cloudflare, Hetzner, OVH, Tele2, ipwho.is ו-dns.google (בדיקת מהירות).
+
+D7. יומן שגיאות: נשמר רק במכשיר ומוצג רק לכם. הרשומות עשויות להכיל כתובות מקור; כאשר אתם משתפים את היומן, אתם מחליטים מה להציג.
+
+D8. אין שימוש במזהי פרסום, אין מיקום מהמכשיר, ואין שימוש באנשי קשר, במצלמה או במיקרופון.
+
+D9. מקבלי המידע שלנו: רק ספקי התשתית הדרושים להפעלת השירות (Cloudflare, GitHub) ורשויות כאשר הדין מחייב. איננו מוכרים מידע.
+
+D10. החלטות אוטומטיות: אין. יצירת פרופילים: אין.
+
+D11. תלונות: כתבו תחילה ל-support@lupoplayer.com; אתם רשאים לפנות גם לרשות להגנת מידע במדינתכם (בישראל — הרשות להגנת הפרטיות; באיחוד האירופי — רשות הפיקוח).
+
+גרסת הטלוויזיות של Samsung ו-LG — מאפיינים מיוחדים (נוסח 4, 11 בדצמבר 2026)
+
+האמור להלן חל על גרסת הטלוויזיה וגובר על הטקסט שלמעלה במקום שבו הם נבדלים.
+
+T1. אחסון. פלייליסטים, שמות משתמש, סיסמאות וקודי PIN נשמרים באחסון הרשת (web storage) של האפליקציה בטלוויזיה ללא הצפנה נוספת. כל מי שיש לו גישה לטלוויזיה יכול להשתמש בהם.
+
+T2. עותק אוטומטי. כדי שההגדרות יישמרו בהתקנה מחדש, האפליקציה שומרת עותק שלהן בתיקיית «הורדות» של הטלוויזיה. העותק מוגן רק במפתח מובנה באפליקציה, ולא בסיסמה אישית.
+
+T3. עדכונים. גרסת הטלוויזיה בודקת אם יש גרסאות חדשות בעמוד של המפעיל ב-GitHub ומתקינה אותן בעצמה, ללא בקשה נפרדת, רק אם החתימה הדיגיטלית של המפעיל וסכומי הביקורת של כל הקבצים תקינים. GitHub רואה את כתובת ה-IP שלכם.
+
+T4. שרת מתווך. ערוצי האתרים ritsatv.ru ו-gtrkvainah.ru ותכונת שמות השירים ברדיו נפתחים דרך שרת מתווך של המפעיל ברשת Cloudflare: הוא מוסיף כותרת (header) שבלעדיה אתרים אלה אינם מספקים את ההזרמה. השרת המתווך ו-Cloudflare רואים את כתובת ה-IP שלכם ואת כתובת הערוץ או ההזרמה הזו. המפעיל אינו משתמש בשרת המתווך כדי לאסוף מידע עליכם.
+
+T5. שירותי צד שלישי. בדיקת המהירות פונה בנוסף אל dns.google, ומסך הרדיו פונה אל אתרי תחנות, אל Apple iTunes Search ואל meta.hostingradio.ru לקבלת שם השיר והעטיפה. הם מקבלים את כתובת ה-IP שלכם.
+
+T6. קישור אישי או קוד. אם אתם משתמשים בקישור אישי או בקוד בטלוויזיה, חל סעיף 4(א) של מדיניות הפרטיות.
+
+---
+
+<a id="fr"></a>  
+## Français
+
+Politique de confidentialité — édition 4, 11 décembre 2026
+
+1. Qui nous sommes et ce que couvre cette Politique  
+L’exploitant de Lupo Player (l’« Application », le « Programme ») est Lupo Player, une personne physique en Israël (« nous », l’« exploitant »). Contact pour la confidentialité : support@lupoplayer.com. La présente Politique couvre l’application Android, l’application pour téléviseurs Samsung et LG, le site lupoplayer.com et les services qui les accompagnent. Elle fait partie des Conditions d’utilisation.
+
+2. En bref  
+• Aucune publicité, aucun outil d’analyse ou de suivi, aucune vente de données, aucun compte, aucun profilage.  
+• Vos playlists, identifiants, mots de passe, codes PIN, favoris et réglages sont stockés sur votre appareil.  
+• Notre serveur ne reçoit de données vous concernant que si vous utilisez un lien personnel (lupoplayer.com/p/…) ou vous connectez avec un code à six chiffres, ou si vous regardez les chaînes de télévision et utilisez les fonctions radio qui passent par notre relais (sections 4 et 5).  
+• Les sources que vous ajoutez, ainsi que certains services tiers, voient votre adresse IP et vos requêtes (section 6).
+
+3. Ce qui est stocké sur votre appareil  
+Adresses des playlists et identifiants et mots de passe que vous saisissez ; favoris, ordre, noms de chaînes que vous avez choisis ; réglages ; codes PIN ; chaînes regardées récemment ; guides et listes de chaînes téléchargés (cache) ; journal des erreurs ; un numéro d’appareil aléatoire ; l’enregistrement de votre consentement (version et heure) ; les enregistrements que vous effectuez. Sur Android, les adresses des playlists et les mots de passe sont chiffrés avec une clé conservée dans le magasin de clés du système, et les codes PIN sont stockés sous forme de code irréversible salé. Sur les téléviseurs Samsung et LG, le stockage web n’offre pas une telle protection (voir la section T1 ci-dessous). Ces données ne nous sont pas envoyées, sauf dans les cas décrits à la section 4. Elles sont supprimées lorsque vous supprimez l’application ou effacez ses données.
+
+4. Ce que notre serveur reçoit et conserve  
+a) Lien personnel ou code. Si vous ouvrez un lien personnel ou vous connectez avec un code, notre serveur (un service Cloudflare Workers avec stockage Cloudflare) reçoit et conserve : le nom ou l’étiquette que nous avons donné à votre lien, l’identifiant à six chiffres et le mot de passe, un numéro d’appareil aléatoire généré par l’application, votre adresse IP (nous conservons jusqu’à 30 adresses différentes récentes, avec le nombre et l’heure des requêtes), votre localisation approximative (ville et pays déduits de l’adresse IP par Cloudflare), le type de navigateur ou d’application (User-Agent), le nombre et l’heure des utilisations, ainsi que la liste des appareils qui ont utilisé le lien. Nous conservons également sur ce serveur les adresses sources et les identifiants des listes que nous avons configurées pour vous. Finalité : fournir votre playlist, appliquer les limites d’appareils, empêcher le partage et les abus, protéger la sécurité et répondre à vos questions. Base juridique (lorsque la loi en exige une) : la fourniture du service que vous avez demandé et notre intérêt légitime à assurer la sécurité et à prévenir les abus. Conservation : tant que le lien ou le code est actif et jusqu’à ce que vous nous demandiez de le supprimer ; nous pouvons aussi supprimer à tout moment les enregistrements inactifs.  
+b) Vérifications de mises à jour. L’application Samsung et LG, ainsi que l’application Android directe (hors Google Play), vérifient la disponibilité de nouvelles versions sur la page GitHub de l’exploitant. GitHub voit votre adresse IP conformément à sa propre politique. L’application elle-même n’envoie aucune donnée personnelle lors de cette vérification.  
+c) Relais TV. Sur les téléviseurs Samsung et LG, les chaînes de ritsatv.ru et gtrkvainah.ru ainsi que la fonction des titres de chansons de la radio passent par le serveur relais de l’exploitant sur le réseau Cloudflare. Le relais et Cloudflare voient votre adresse IP et l’adresse de la chaîne ou du flux radio. Nous n’utilisons pas le relais pour constituer des profils d’utilisateurs.  
+d) Messages qui nous sont adressés. Si vous nous écrivez, nous recevons votre adresse e-mail et votre message, et nous les utilisons uniquement pour répondre et traiter votre demande.  
+e) Cloudflare et GitHub peuvent conserver leurs propres journaux techniques conformément à leurs propres politiques.
+
+5. Site web  
+lupoplayer.com est une page d’information statique. Elle ne dépose aucun cookie, n’utilise aucun outil d’analyse ou de publicité, et ne stocke dans votre navigateur que la langue choisie et vos réglages d’accessibilité (stockage local), qui restent sur votre appareil. Notre hébergeur (Cloudflare) traite votre adresse IP et votre requête afin de fournir la page.
+
+6. Tiers  
+Votre appareil se connecte de lui-même : aux sources que vous avez ajoutées (playlists, flux, guides, logos) ; à GitHub (vérification des mises à jour) ; aux sites des stations de radio et à Apple iTunes Search (titres de chansons et pochettes : ils reçoivent l’artiste et le titre) ; aux serveurs de logos et de guides ; et, uniquement lorsque vous lancez le test de vitesse, aux serveurs de test de Cloudflare, Hetzner, OVH ou Tele2, à ipwho.is (pays du serveur du fournisseur) et, sur les téléviseurs, à dns.google. Chacun d’eux voit votre adresse IP et votre requête et agit selon sa propre politique. Les propriétaires des sources que vous ajoutez peuvent également voir les identifiants que vous avez saisis pour elles et des informations sur votre appareil. Nous ne les contrôlons pas et ne sommes pas responsables de leurs actions. Les magasins d’applications (Google Play, Samsung, LG) collectent leurs propres informations selon leurs propres règles.
+
+7. Copies de sauvegarde  
+Une sauvegarde n’est créée qu’à votre demande et enregistrée à l’endroit que vous choisissez. Elle contient les adresses des playlists et les identifiants. Si vous définissez un mot de passe, la copie est chiffrée avec celui-ci. Sans mot de passe, elle n’est protégée que par une clé intégrée à l’application, ce qui ne constitue pas une véritable protection : gardez le fichier privé. Les téléviseurs Samsung et LG effectuent également une copie automatique (section T2).
+
+8. Autorisations  
+Internet et état du réseau : lecture. Service au premier plan, verrou de réveil et notifications : son avec l’écran éteint. Accès aux fichiers : sauvegardes et enregistrements. Démarrage automatique et affichage par-dessus d’autres applications : uniquement si vous activez le démarrage automatique. Installation de paquets : uniquement dans la version Android directe, pour les mises à jour.
+
+9. Enfants  
+L’Application est destinée aux personnes âgées de 18 ans et plus. Nous ne collectons sciemment aucune donnée de personnes plus jeunes. Si vous pensez qu’un mineur nous a transmis des données, écrivez-nous et nous les supprimerons.
+
+10. Sécurité  
+Nous appliquons des mesures raisonnables (connexions chiffrées lorsqu’elles sont disponibles, stockage chiffré sur Android, accès limité à notre serveur). Aucune méthode n’est totalement sûre. Vous êtes responsable de votre appareil, de vos codes PIN, de vos mots de passe et de vos fichiers de sauvegarde. Si nous apprenons qu’une violation affecte des données personnelles conservées sur notre serveur, nous agirons comme l’exige la loi, y compris en en informant l’autorité et les personnes concernées lorsque cela est requis.
+
+11. Modifications  
+Nous pouvons mettre à jour la présente Politique. Si les modifications sont substantielles, l’Application vous demandera de nouveau votre consentement. L’édition en vigueur est toujours disponible dans les Réglages.
+
+Vos droits
+
+R1. Consultation, rectification et suppression. Les données présentes sur votre appareil sont sous votre contrôle : vous pouvez les consulter, les modifier, les exporter (sauvegarde) ou les supprimer dans l’Application, dans les réglages du système (« Effacer les données ») ou en supprimant l’Application. Pour les données que nous conservons sur notre serveur (section 4 a), d)), vous pouvez écrire à support@lupoplayer.com pour demander ce que nous détenons à votre sujet, pour le faire rectifier ou pour le faire supprimer. Afin de protéger les autres personnes, nous pouvons vous demander de prouver que le lien, le code ou l’adresse e-mail vous appartient. Nous répondrons dans un délai de 30 jours.
+
+R2. Israël. Si la loi israélienne sur la protection de la vie privée, 5741-1981 (telle que modifiée, y compris par l’amendement 13) s’applique, vous disposez des droits qu’elle vous confère, notamment celui de consulter les données personnelles détenues à votre sujet dans une base de données et de demander leur rectification ou leur suppression. Vous pouvez déposer une plainte auprès de l’Autorité de protection de la vie privée.
+
+R3. Espace économique européen, Royaume-Uni et lois similaires. Si le RGPD ou une loi similaire s’applique à vous, vous disposez du droit d’accès, de rectification, d’effacement, de limitation, de portabilité et d’opposition, ainsi que du droit de retirer votre consentement à tout moment (sans effet sur les traitements antérieurs). Nous traitons les données sur la base de la fourniture du service que vous avez demandé, de nos intérêts légitimes en matière de sécurité et de prévention des abus, de votre consentement lorsque nous le demandons, et d’obligations légales. Vous pouvez introduire une réclamation auprès de votre autorité de contrôle. Vos données peuvent être traitées sur le réseau mondial de Cloudflare et par des tiers dans d’autres pays ; Israël est reconnu par la Commission européenne comme offrant un niveau de protection adéquat, et nos prestataires appliquent leurs propres garanties de transfert.
+
+R4. États-Unis et autres pays. Nous ne vendons ni ne partageons de données personnelles à des fins publicitaires et ne les utilisons ni pour le profilage ni pour des décisions automatisées produisant des effets juridiques. Si la loi locale vous confère des droits supplémentaires, écrivez-nous et nous les respecterons dans la mesure requise.
+
+R5. Do Not Track. L’Application et le site web ne vous suivent pas ; il n’y a donc rien à désactiver.
+
+R6. Aucune obligation de fournir des données. La communication de données à notre intention est facultative, mais sans elles, le service de lien personnel ou de code ne peut pas fonctionner.
+
+R7. Modification des droits. Aucune disposition de la présente Politique ne réduit les droits qui ne peuvent pas être limités par la loi de votre pays.
+
+Aperçu des données
+
+D1. Appareil (reste chez vous) : playlists, identifiants et mots de passe, codes PIN, favoris, réglages, cache, journal des erreurs, enregistrements, sauvegardes. Finalité : le fonctionnement de l’Application. Conservées jusqu’à ce que vous les supprimiez.
+
+D2. Notre serveur (uniquement lien personnel ou code) : nom du lien, code et mot de passe, numéro d’appareil, adresses IP (jusqu’à 30), ville et pays, User-Agent, nombre et heure des utilisations, adresses sources et identifiants des listes configurées pour vous. Finalité : fourniture, limites d’appareils, sécurité. Conservées tant que le lien ou le code est actif ou jusqu’à suppression sur demande ; les enregistrements inactifs peuvent être supprimés à tout moment. Vues par : l’exploitant et l’hébergeur.
+
+D3. Relais (chaînes des téléviseurs Samsung et LG de deux sites, titres de chansons de la radio) : votre adresse IP et l’adresse du flux, uniquement pendant que vous regardez une telle chaîne. Nous ne la conservons pas à des fins de profilage.
+
+D4. GitHub : adresse IP et requête lors de la vérification des mises à jour (téléviseurs Samsung et LG ; version Android directe).
+
+D5. Sources que vous avez ajoutées : elles voient votre adresse IP, les informations sur l’appareil (y compris le nom de lecteur que l’Application présente) et les identifiants que vous avez saisis.
+
+D6. Autres services que vous déclenchez : Apple iTunes Search et sites des stations (artiste et titre), Cloudflare, Hetzner, OVH, Tele2, ipwho.is et dns.google (test de vitesse).
+
+D7. Journal des erreurs : stocké uniquement sur l’appareil et affiché uniquement pour vous. Les entrées peuvent contenir des adresses de sources ; lorsque vous partagez le journal, vous décidez de ce que vous montrez.
+
+D8. Aucun identifiant publicitaire, aucune localisation provenant de l’appareil, aucun contact, aucune caméra ni aucun microphone ne sont utilisés.
+
+D9. Destinataires de nos données : uniquement les prestataires d’infrastructure nécessaires au fonctionnement du service (Cloudflare, GitHub) et les autorités lorsque la loi l’exige. Nous ne vendons pas de données.
+
+D10. Décisions automatisées : aucune. Profilage : aucun.
+
+D11. Réclamations : écrivez d’abord à support@lupoplayer.com ; vous pouvez également vous adresser à l’autorité de protection des données de votre pays (en Israël, l’Autorité de protection de la vie privée ; dans l’UE, l’autorité de contrôle).
+
+Version pour téléviseurs Samsung et LG — particularités (édition 4, 11 décembre 2026)
+
+Ce qui suit s’applique à la version TV et prévaut sur le texte ci-dessus en cas de divergence.
+
+T1. Stockage. Les playlists, identifiants, mots de passe et codes PIN sont stockés dans le stockage web de l’application sur le téléviseur, sans chiffrement supplémentaire. Toute personne ayant accès au téléviseur peut les utiliser.
+
+T2. Copie automatique. Afin que les réglages survivent à une réinstallation, l’application en enregistre une copie dans le dossier Téléchargements du téléviseur. La copie n’est protégée que par une clé intégrée à l’application, et non par un mot de passe personnel.
+
+T3. Mises à jour. La version TV recherche de nouvelles versions sur la page GitHub de l’exploitant et les installe elle-même, sans demande séparée, uniquement si la signature numérique de l’exploitant et les sommes de contrôle de tous les fichiers sont valides. GitHub voit votre adresse IP.
+
+T4. Relais. Les chaînes des sites ritsatv.ru et gtrkvainah.ru, ainsi que la fonction des titres de chansons de la radio, sont ouvertes via le serveur relais de l’exploitant sur le réseau Cloudflare : il ajoute un en-tête sans lequel ces sites ne fournissent pas le flux. Le relais et Cloudflare voient votre adresse IP et l’adresse d’une telle chaîne ou d’un tel flux. L’exploitant n’utilise pas le relais pour recueillir des informations sur vous.
+
+T5. Services tiers. Le test de vitesse contacte en outre dns.google, et l’écran radio contacte les sites des stations, Apple iTunes Search et meta.hostingradio.ru pour le titre de la chanson et la pochette. Ils reçoivent votre adresse IP.
+
+T6. Lien personnel ou code. Si vous utilisez un lien personnel ou un code sur le téléviseur, la section 4 a) de la Politique de confidentialité s’applique.
+
+---
+
+<a id="ar"></a>  
+## العربية
+
+سياسة الخصوصية — النسخة 4، 11 ديسمبر 2026
+
+1. من نحن وما نطاق هذه السياسة  
+مشغّل Lupo Player («التطبيق»، «البرنامج») هو Lupo Player، شخص طبيعي في إسرائيل («نحن»، «المشغّل»). جهة الاتصال بشأن الخصوصية: support@lupoplayer.com. تشمل هذه السياسة تطبيق أندرويد، وتطبيق تلفزيونات Samsung وLG، وموقع lupoplayer.com، والخدمات القائمة خلفها. وهي جزء من شروط الاستخدام.
+
+2. باختصار  
+• لا إعلانات، ولا أدوات تحليل أو تتبّع، ولا بيع للبيانات، ولا حسابات، ولا إنشاء ملفات تعريف للمستخدمين.  
+• تُحفظ قوائم التشغيل وبيانات الدخول وكلمات المرور ورموز PIN والمفضلة والإعدادات على جهازك.  
+• لا يستقبل خادمنا بيانات عنك إلا إذا استخدمت رابطًا شخصيًا (lupoplayer.com/p/…) أو سجّلت الدخول برمز سداسي الأرقام، أو شاهدت قنوات التلفزيون وميزات الراديو التي تمر عبر خادم الترحيل لدينا (القسمان 4 و5).  
+• المصادر التي تضيفها وبعض خدمات الأطراف الثالثة ترى عنوان IP الخاص بك وطلباتك (القسم 6).
+
+3. ما يُحفظ على جهازك  
+عناوين قوائم التشغيل وبيانات الدخول وكلمات المرور التي تدخلها؛ المفضلة والترتيب وأسماء القنوات التي تضعها بنفسك؛ الإعدادات؛ رموز PIN؛ القنوات التي شاهدتها مؤخرًا؛ أدلة البرامج وقوائم القنوات التي جرى تنزيلها (ذاكرة التخزين المؤقت)؛ سجل الأخطاء؛ رقم جهاز عشوائي؛ سجل موافقتك (النسخة والوقت)؛ التسجيلات التي تجريها. في أندرويد تُشفَّر عناوين قوائم التشغيل وكلمات المرور بمفتاح محفوظ في مخزن مفاتيح النظام، وتُخزَّن رموز PIN في صورة رمز أحادي الاتجاه مع «ملح» (salt). أما في تلفزيونات Samsung وLG فإن التخزين على الويب لا يوفّر هذه الحماية (انظر القسم T1 أدناه). لا تُرسل هذه البيانات إلينا إلا على النحو المبيّن في القسم 4. وتُحذف عند حذف التطبيق أو مسح بياناته.
+
+4. ما يستقبله خادمنا ويخزّنه  
+(أ) الرابط الشخصي أو الرمز. إذا فتحت رابطًا شخصيًا أو سجّلت الدخول برمز، فإن خادمنا (خدمة Cloudflare Workers مع تخزين Cloudflare) يستقبل ويخزّن: الاسم أو التسمية التي منحناها لرابطك، وبيانات الدخول (رمز سداسي الأرقام وكلمة مرور)، ورقم جهاز عشوائي يولّده التطبيق، وعنوان IP الخاص بك (نحتفظ بما يصل إلى 30 عنوانًا مختلفًا حديثًا مع عدد الطلبات ووقتها)، وموقعك التقريبي (المدينة والبلد المستنتجان من عنوان IP بواسطة Cloudflare)، ونوع المتصفح أو التطبيق (User-Agent)، وعدد مرات الاستخدام ووقتها، وقائمة الأجهزة التي استخدمت الرابط. كما نحتفظ على ذلك الخادم بعناوين المصادر وبيانات الدخول الخاصة بالقوائم التي أعددناها لك. الغرض: تسليم قائمة التشغيل الخاصة بك، وفرض حدود عدد الأجهزة، ومنع المشاركة وإساءة الاستخدام، وحماية الأمان، والإجابة عن أسئلتك. الأساس القانوني (حيث يشترط القانون أساسًا): تقديم الخدمة التي طلبتها ومصلحتنا المشروعة في الأمان ومنع إساءة الاستخدام. مدة الاحتفاظ: ما دام الرابط أو الرمز فعّالًا وحتى تطلب منا حذفه؛ ويجوز لنا أيضًا حذف السجلات غير النشطة في أي وقت.  
+(ب) التحقق من التحديثات. يتحقق تطبيق Samsung وLG، وتطبيق أندرويد المباشر (غير المنزَّل من Google Play)، من وجود نسخ جديدة في صفحة المشغّل على GitHub. يرى GitHub عنوان IP الخاص بك وفق سياسته الخاصة. ولا يرسل التطبيق نفسه أي بيانات شخصية في هذا التحقق.  
+(ج) ترحيل التلفزيون. في تلفزيونات Samsung وLG، تمر قنوات ritsatv.ru وgtrkvainah.ru وميزة عناوين الأغاني في الراديو عبر خادم الترحيل التابع للمشغّل على شبكة Cloudflare. يرى خادم الترحيل وCloudflare عنوان IP الخاص بك وعنوان القناة أو بث الراديو. نحن لا نستخدم خادم الترحيل لإنشاء ملفات تعريف للمستخدمين.  
+(د) الرسائل الموجّهة إلينا. إذا راسلتنا، فإننا نستقبل عنوان بريدك الإلكتروني ورسالتك، ونستخدمهما فقط للرد ولمعالجة طلبك.  
+(هـ) قد تحتفظ Cloudflare وGitHub بسجلاتها التقنية الخاصة وفق سياساتها الخاصة.
+
+5. الموقع الإلكتروني  
+lupoplayer.com صفحة معلومات ثابتة. لا تضع ملفات تعريف ارتباط (كوكيز)، ولا تستخدم أدوات تحليل أو إعلان، ولا تخزّن في متصفحك سوى لغتك المختارة وإعدادات إمكانية الوصول (التخزين المحلي)، وتبقى هذه على جهازك. تعالج شركة الاستضافة لدينا (Cloudflare) عنوان IP الخاص بك وطلبك لتسليم الصفحة.
+
+6. الأطراف الثالثة  
+يتصل جهازك من تلقاء نفسه بما يلي: المصادر التي أضفتها (قوائم التشغيل والبث وأدلة البرامج والشعارات)؛ وGitHub (التحقق من التحديثات)؛ ومواقع محطات الراديو وApple iTunes Search (عناوين الأغاني والأغلفة: تستقبل اسم الفنان والعنوان)؛ وخوادم الشعارات وأدلة البرامج؛ وفقط عندما تضغط على اختبار السرعة: خوادم الاختبار التابعة لـ Cloudflare أو Hetzner أو OVH أو Tele2، وipwho.is (بلد خادم المزوّد)، وفي التلفزيونات dns.google. ترى كل جهة منها عنوان IP الخاص بك وطلبك وتعمل وفق سياستها الخاصة. وقد يرى أصحاب المصادر التي تضيفها أيضًا بيانات الدخول التي أدخلتها لهم ومعلومات عن جهازك. نحن لا نتحكم بهم ولسنا مسؤولين عما يفعلونه. وتجمع متاجر التطبيقات (Google Play وSamsung وLG) معلوماتها الخاصة وفق قواعدها الخاصة.
+
+7. النسخ الاحتياطية  
+تُنشأ النسخة الاحتياطية بطلب منك فقط وتُحفظ في المكان الذي تختاره. وهي تتضمن عناوين قوائم التشغيل وبيانات الدخول. إذا وضعت كلمة مرور فإن النسخة تُشفَّر بها. وبدون كلمة مرور تكون محمية فقط بمفتاح مدمج في التطبيق، وهذه ليست حماية حقيقية: فاحتفظ بالملف سريًا. كما تُنشئ تلفزيونات Samsung وLG نسخة تلقائية أيضًا (القسم T2).
+
+8. الأذونات  
+الإنترنت وحالة الشبكة: للتشغيل. الخدمة في المقدمة وإبقاء الجهاز نشطًا (wake lock) والإشعارات: للصوت أثناء إطفاء الشاشة. الوصول إلى الملفات: للنسخ الاحتياطية والتسجيلات. التشغيل التلقائي والعرض فوق التطبيقات الأخرى: فقط إذا فعّلت التشغيل التلقائي. تثبيت الحزم: فقط في نسخة أندرويد المباشرة، للتحديثات.
+
+9. الأطفال  
+التطبيق مخصّص للأشخاص الذين بلغوا 18 عامًا فأكثر. نحن لا نجمع عن علم بيانات من أي شخص أصغر سنًا. وإذا كنت تعتقد أن قاصرًا قدّم لنا بيانات، فراسلنا وسنحذفها.
+
+10. الأمان  
+نستخدم تدابير معقولة (اتصالات مشفّرة حيثما توفرت، وتخزينًا مشفّرًا في أندرويد، ووصولًا محدودًا إلى خادمنا). لا توجد طريقة آمنة تمامًا. أنت مسؤول عن جهازك ورموز PIN وكلمات المرور وملفات النسخ الاحتياطية. وإذا علمنا بحدوث اختراق يؤثر على بيانات شخصية محفوظة على خادمنا، فسنتصرف وفق ما يقتضيه القانون، بما في ذلك إخطار الجهة المختصة والأشخاص المتضررين حيثما يلزم ذلك.
+
+11. التغييرات  
+يجوز لنا تحديث هذه السياسة. وإذا كانت التغييرات جوهرية، فسيطلب التطبيق موافقتك من جديد. والنسخة الحالية متاحة دائمًا في الإعدادات.
+
+حقوقك
+
+R1. الاطلاع والتصحيح والحذف. البيانات الموجودة على جهازك تحت سيطرتك: يمكنك عرضها أو تغييرها أو تصديرها (نسخة احتياطية) أو حذفها في التطبيق، أو في إعدادات النظام («مسح البيانات»)، أو بحذف التطبيق. أما البيانات التي نحتفظ بها على خادمنا (القسم 4(أ) و(د)) فيمكنك مراسلة support@lupoplayer.com لتسأل عمّا نحتفظ به عنك، أو لتصحيحه، أو لحذفه. ولحماية الآخرين، قد نطلب منك إثبات أن الرابط أو الرمز أو عنوان البريد الإلكتروني يخصك. وسنرد خلال 30 يومًا.
+
+R2. إسرائيل. إذا كان قانون حماية الخصوصية الإسرائيلي، 5741-1981 (بصيغته المعدّلة، بما في ذلك التعديل 13) ينطبق، فلك الحقوق التي يمنحك إياها، ومنها الاطلاع على البيانات الشخصية المحفوظة عنك في قاعدة بيانات وطلب تصحيحها أو حذفها. ويمكنك تقديم شكوى إلى سلطة حماية الخصوصية.
+
+R3. المنطقة الاقتصادية الأوروبية والمملكة المتحدة والقوانين المماثلة. إذا كانت اللائحة العامة لحماية البيانات (GDPR) أو قانون مماثل ينطبق عليك، فلك الحق في الاطلاع والتصحيح والمحو والتقييد وقابلية نقل البيانات والاعتراض، والحق في سحب الموافقة في أي وقت (ولا يؤثر ذلك على المعالجة السابقة). نحن نعالج البيانات استنادًا إلى تقديم الخدمة التي طلبتها، ومصالحنا المشروعة في الأمان ومنع إساءة الاستخدام، وموافقتك حيثما نطلبها، والالتزامات القانونية. ويمكنك تقديم شكوى إلى سلطتك الرقابية. وقد تُعالَج بياناتك على شبكة Cloudflare العالمية ومن قبل أطراف ثالثة في دول أخرى؛ وتعترف المفوضية الأوروبية بأن إسرائيل توفر حماية كافية، ويستخدم مزوّدونا ضماناتهم الخاصة لنقل البيانات.
+
+R4. الولايات المتحدة وأماكن أخرى. نحن لا نبيع البيانات الشخصية ولا نشاركها لأغراض الإعلان، ولا نستخدمها لإنشاء ملفات تعريف أو لاتخاذ قرارات آلية ذات أثر قانوني. وإذا كان قانونك المحلي يمنحك حقوقًا إضافية، فراسلنا وسنحترمها بالقدر المطلوب.
+
+R5. عدم التتبّع (Do Not Track). لا يتتبّعك التطبيق ولا الموقع الإلكتروني، فلا يوجد ما يلزم إيقافه.
+
+R6. لا التزام بتقديم البيانات. تقديم البيانات إلينا طوعي، لكن بدونها لا يمكن أن تعمل خدمة الرابط الشخصي أو الرمز.
+
+R7. تغيير الحقوق. لا يقلّل أي شيء في هذه السياسة من الحقوق التي لا يجوز تقييدها بموجب قانون بلدك.
+
+نظرة عامة على البيانات
+
+D1. الجهاز (يبقى معك): قوائم التشغيل، وبيانات الدخول وكلمات المرور، ورموز PIN، والمفضلة، والإعدادات، وذاكرة التخزين المؤقت، وسجل الأخطاء، والتسجيلات، والنسخ الاحتياطية. الغرض: عمل التطبيق. المدة: حتى تحذفها.
+
+D2. خادمنا (للرابط الشخصي أو الرمز فقط): اسم الرابط، والرمز وكلمة المرور، ورقم الجهاز، وعناوين IP (حتى 30)، والمدينة والبلد، وUser-Agent، وعدد مرات الاستخدام ووقتها، وعناوين المصادر وبيانات الدخول الخاصة بالقوائم المُعدّة لك. الغرض: التسليم، وحدود عدد الأجهزة، والأمان. المدة: ما دام الرابط أو الرمز فعّالًا أو حتى الحذف بناءً على طلبك؛ ويجوز حذف السجلات غير النشطة في أي وقت. يطّلع عليها: المشغّل ومزوّد الاستضافة.
+
+D3. خادم الترحيل (قنوات تلفزيونات Samsung وLG لموقعين، وعناوين أغاني الراديو): عنوان IP الخاص بك وعنوان البث، فقط أثناء مشاهدتك مثل هذه القناة. لا نخزّنه لإنشاء ملفات تعريف.
+
+D4. GitHub: عنوان IP والطلب عند التحقق من التحديثات (تلفزيونات Samsung وLG؛ نسخة أندرويد المباشرة).
+
+D5. المصادر التي أضفتها: ترى عنوان IP الخاص بك، ومعلومات الجهاز (بما في ذلك اسم المشغّل الذي يقدّمه التطبيق)، وبيانات الدخول التي أدخلتها.
+
+D6. خدمات أخرى تستدعيها أنت: Apple iTunes Search ومواقع المحطات (الفنان والعنوان)، وCloudflare وHetzner وOVH وTele2 وipwho.is وdns.google (اختبار السرعة).
+
+D7. سجل الأخطاء: يُخزَّن على الجهاز فقط ويُعرض لك أنت فقط. وقد تحتوي الإدخالات على عناوين مصادر؛ وعندما تشارك السجل فإنك أنت من يقرر ما يُعرض.
+
+D8. لا تُستخدم معرّفات إعلانية، ولا موقع من الجهاز، ولا جهات اتصال، ولا كاميرا، ولا ميكروفون.
+
+D9. متلقّو بياناتنا: مزوّدو البنية التحتية اللازمون لتشغيل الخدمة فقط (Cloudflare وGitHub) والسلطات حيثما يشترط القانون. نحن لا نبيع البيانات.
+
+D10. القرارات الآلية: لا توجد. إنشاء ملفات التعريف: لا يوجد.
+
+D11. الشكاوى: راسلنا أولًا على support@lupoplayer.com؛ ويمكنك أيضًا التواصل مع سلطة حماية البيانات في بلدك (في إسرائيل: سلطة حماية الخصوصية؛ وفي الاتحاد الأوروبي: السلطة الرقابية).
+
+نسخة تلفزيونات Samsung وLG — خصوصيات (النسخة 4، 11 ديسمبر 2026)
+
+ينطبق ما يلي على نسخة التلفزيون ويسود على النص أعلاه عند الاختلاف.
+
+T1. التخزين. تُخزَّن قوائم التشغيل وبيانات الدخول وكلمات المرور ورموز PIN في التخزين على الويب الخاص بالتطبيق على التلفزيون دون تشفير إضافي. ويمكن لأي شخص يتمكن من الوصول إلى التلفزيون استخدامها.
+
+T2. النسخة التلقائية. لكي تبقى الإعدادات بعد إعادة التثبيت، يحفظ التطبيق نسخة منها في مجلد التنزيلات (Downloads) على التلفزيون. وهذه النسخة محمية فقط بمفتاح مدمج في التطبيق، لا بكلمة مرور شخصية.
+
+T3. التحديثات. تتحقق نسخة التلفزيون من وجود نسخ جديدة في صفحة المشغّل على GitHub وتثبّتها من تلقاء نفسها، دون طلب منفصل، فقط إذا كان التوقيع الرقمي للمشغّل ومجاميع التحقق لجميع الملفات صالحة. ويرى GitHub عنوان IP الخاص بك.
+
+T4. خادم الترحيل. تُفتح قنوات الموقعين ritsatv.ru وgtrkvainah.ru، وميزة عناوين الأغاني في الراديو، عبر خادم الترحيل التابع للمشغّل على شبكة Cloudflare: فهو يضيف ترويسة (header) لا يقدّم هذان الموقعان البث بدونها. ويرى خادم الترحيل وCloudflare عنوان IP الخاص بك وعنوان هذه القناة أو البث. ولا يستخدم المشغّل خادم الترحيل لجمع معلومات عنك.
+
+T5. خدمات الأطراف الثالثة. يتصل اختبار السرعة إضافةً بـ dns.google، وتتصل شاشة الراديو بمواقع المحطات وApple iTunes Search وmeta.hostingradio.ru للحصول على عنوان الأغنية والغلاف. وتستقبل هذه الجهات عنوان IP الخاص بك.
+
+T6. الرابط الشخصي أو الرمز. إذا كنت تستخدم رابطًا شخصيًا أو رمزًا على التلفزيون، فينطبق القسم 4(أ) من سياسة الخصوصية.
+
+---
+
+<a id="it"></a>  
+## Italiano
+
+Informativa sulla privacy — versione 4, 11 dicembre 2026
+
+1. Chi siamo e che cosa riguarda questa Informativa  
+Il gestore di Lupo Player (l'«App», il «Programma») è Lupo Player, un privato in Israele («noi», il «gestore»). Contatto per la privacy: support@lupoplayer.com. La presente Informativa riguarda l'app per Android, l'app per TV Samsung e LG, il sito lupoplayer.com e i servizi che vi stanno dietro. Fa parte delle Condizioni d'uso.
+
+2. In sintesi  
+• Nessuna pubblicità, nessuno strumento di analisi o tracciamento, nessuna vendita di dati, nessun account, nessuna profilazione.  
+• Le tue playlist, i nomi utente, le password, i codici PIN, i preferiti e le impostazioni sono salvati sul tuo dispositivo.  
+• Il nostro server riceve dati su di te solo se usi un link personale (lupoplayer.com/p/…) o accedi con un codice di sei cifre, oppure se guardi i canali TV e le funzioni radio che passano dal nostro relay (sezioni 4 e 5).  
+• Le sorgenti che aggiungi e alcuni servizi di terzi vedono il tuo indirizzo IP e le tue richieste (sezione 6).
+
+3. Che cosa è salvato sul tuo dispositivo  
+Indirizzi delle playlist e nomi utente e password che inserisci; preferiti, ordine, nomi dei canali scelti da te; impostazioni; codici PIN; canali guardati di recente; guide ai programmi ed elenchi di canali scaricati (cache); registro degli errori; un numero casuale del dispositivo; la registrazione del tuo consenso (versione e ora); le registrazioni che effettui. Su Android gli indirizzi delle playlist e le password sono cifrati con una chiave conservata nell'archivio chiavi del sistema, e i codici PIN sono conservati come codice irreversibile con salt. Sui televisori Samsung e LG la memoria web non offre tale protezione (vedi la sezione T1 più avanti). Questi dati non vengono inviati a noi, salvo quanto descritto nella sezione 4. Vengono eliminati quando disinstalli l'App o ne cancelli i dati.
+
+4. Che cosa riceve e conserva il nostro server  
+(a) Link personale o codice. Se apri un link personale o accedi con un codice, il nostro server (un servizio Cloudflare Workers con archiviazione Cloudflare) riceve e conserva: il nome o l'etichetta che abbiamo dato al tuo link, il nome utente di sei cifre e la password, un numero casuale del dispositivo generato dall'app, il tuo indirizzo IP (conserviamo fino a 30 indirizzi diversi recenti, con il numero e l'ora delle richieste), la tua posizione approssimativa (città e paese ricavati dall'indirizzo IP da Cloudflare), il tipo di browser o di app (User-Agent), il numero e l'ora degli utilizzi e l'elenco dei dispositivi che hanno usato il link. Su quel server conserviamo anche gli indirizzi delle sorgenti e le credenziali degli elenchi che abbiamo configurato per te. Finalità: consegnarti la playlist, far rispettare i limiti di dispositivi, prevenire la condivisione e gli abusi, proteggere la sicurezza e rispondere alle tue domande. Base giuridica (dove la legge ne richiede una): fornire il servizio da te richiesto e il nostro legittimo interesse alla sicurezza e alla prevenzione degli abusi. Conservazione: finché il link o il codice è attivo e fino a quando non ne chiedi l'eliminazione; possiamo inoltre eliminare in qualsiasi momento i record inattivi.  
+(b) Verifica degli aggiornamenti. L'app per Samsung e LG e l'app Android diretta (non da Google Play) verificano la presenza di nuove versioni sulla pagina GitHub del gestore. GitHub vede il tuo indirizzo IP secondo la propria informativa. L'app stessa non invia alcun dato personale in questa verifica.  
+(c) Relay TV. Sui televisori Samsung e LG, i canali di ritsatv.ru e gtrkvainah.ru e la funzione dei titoli delle canzoni radio passano dal server relay del gestore sulla rete Cloudflare. Il relay e Cloudflare vedono il tuo indirizzo IP e l'indirizzo del canale o del flusso radio. Non usiamo il relay per creare profili degli utenti.  
+(d) Messaggi a noi. Se ci scrivi, riceviamo il tuo indirizzo e-mail e il tuo messaggio e li usiamo solo per risponderti e gestire la tua richiesta.  
+(e) Cloudflare e GitHub possono conservare propri registri tecnici secondo le proprie informative.
+
+5. Sito web  
+lupoplayer.com è una pagina informativa statica. Non imposta cookie, non usa strumenti di analisi o pubblicitari e salva nel tuo browser soltanto la lingua scelta e le impostazioni di accessibilità (archiviazione locale), che restano sul tuo dispositivo. Il nostro fornitore di hosting (Cloudflare) tratta il tuo indirizzo IP e la tua richiesta per consegnare la pagina.
+
+6. Terzi  
+Il tuo dispositivo si collega da solo a: le sorgenti che hai aggiunto (playlist, flussi, guide, loghi); GitHub (verifica degli aggiornamenti); i siti delle stazioni radio e Apple iTunes Search (titoli delle canzoni e copertine: ricevono l'artista e il titolo); i server di loghi e guide; e, solo quando premi il test di velocità, i server di prova di Cloudflare, Hetzner, OVH o Tele2, ipwho.is (paese del server del provider) e, sui televisori, dns.google. Ognuno di essi vede il tuo indirizzo IP e la tua richiesta e agisce secondo la propria informativa. I proprietari delle sorgenti che aggiungi possono vedere anche le credenziali che hai inserito per esse e informazioni sul tuo dispositivo. Non li controlliamo e non siamo responsabili di ciò che fanno. Gli store di app (Google Play, Samsung, LG) raccolgono proprie informazioni secondo le proprie regole.
+
+7. Copie di backup  
+Un backup viene creato solo su tua richiesta e salvato dove scegli tu. Contiene gli indirizzi delle playlist e le credenziali. Se imposti una password, la copia è cifrata con essa. Senza password è protetta solo da una chiave integrata nell'app, che non è una vera protezione: tieni il file riservato. I televisori Samsung e LG creano inoltre una copia automatica (sezione T2).
+
+8. Autorizzazioni  
+Internet e stato della rete: riproduzione. Servizio in primo piano, wake lock e notifiche: audio a schermo spento. Accesso ai file: backup e registrazioni. Avvio automatico e visualizzazione sopra altre app: solo se attivi l'avvio automatico. Installazione di pacchetti: solo nella versione Android diretta, per gli aggiornamenti.
+
+9. Minori  
+L'App è destinata a persone di almeno 18 anni. Non raccogliamo consapevolmente dati di persone più giovani. Se ritieni che un minore ci abbia fornito dati, scrivici e li elimineremo.
+
+10. Sicurezza  
+Adottiamo misure ragionevoli (connessioni cifrate dove disponibili, archiviazione cifrata su Android, accesso limitato al nostro server). Nessun metodo è completamente sicuro. Sei responsabile del tuo dispositivo, dei codici PIN, delle password e dei file di backup. Se veniamo a conoscenza di una violazione che riguarda dati personali conservati sul nostro server, agiremo come richiesto dalla legge, compresa, dove prescritta, la notifica all'autorità e alle persone interessate.
+
+11. Modifiche  
+Possiamo aggiornare la presente Informativa. Se le modifiche sono sostanziali, l'App chiederà di nuovo il tuo consenso. La versione in vigore è sempre disponibile nelle Impostazioni.
+
+I tuoi diritti
+
+R1. Consultazione, rettifica ed eliminazione. I dati sul tuo dispositivo sono sotto il tuo controllo: puoi vederli, modificarli, esportarli (backup) o eliminarli nell'App, nelle impostazioni di sistema («Cancella dati») o disinstallando l'App. Per i dati che conserviamo sul nostro server (sezione 4(a), (d)) puoi scrivere a support@lupoplayer.com per chiedere quali dati abbiamo su di te, per farli rettificare o per farli eliminare. Per tutelare gli altri, possiamo chiederti di dimostrare che il link, il codice o l'indirizzo e-mail è tuo. Risponderemo entro 30 giorni.
+
+R2. Israele. Se si applica la legge israeliana sulla tutela della privacy, 5741-1981 (e successive modifiche, compreso l'Emendamento 13), hai i diritti che essa ti riconosce, tra cui consultare e chiedere la rettifica o l'eliminazione dei dati personali che ti riguardano conservati in una banca dati. Puoi presentare reclamo all'Autorità per la protezione della privacy.
+
+R3. Spazio economico europeo, Regno Unito e leggi analoghe. Se si applica il GDPR o una legge analoga, hai il diritto di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione, e il diritto di revocare il consenso in qualsiasi momento (ciò non pregiudica i trattamenti precedenti). Trattiamo i dati sulla base della fornitura del servizio da te richiesto, dei nostri legittimi interessi alla sicurezza e alla prevenzione degli abusi, del tuo consenso dove lo chiediamo e degli obblighi di legge. Puoi presentare reclamo alla tua autorità di controllo. I tuoi dati possono essere trattati sulla rete globale di Cloudflare e da terzi in altri paesi; Israele è riconosciuto dalla Commissione europea come paese che offre una protezione adeguata, e i nostri fornitori applicano proprie garanzie per i trasferimenti.
+
+R4. Stati Uniti e altri luoghi. Non vendiamo né condividiamo dati personali a fini pubblicitari e non li usiamo per la profilazione o per decisioni automatizzate con effetti giuridici. Se la tua legge locale ti riconosce diritti ulteriori, scrivici e li rispetteremo nella misura richiesta.
+
+R5. Do Not Track. L'App e il sito non ti tracciano, quindi non c'è nulla da disattivare.
+
+R6. Nessun obbligo di fornire dati. Fornirci dati è facoltativo, ma senza di essi il servizio di link personale o codice non può funzionare.
+
+R7. Modifiche ai diritti. Nulla nella presente Informativa riduce i diritti che non possono essere limitati dalla legge del tuo paese.
+
+Panoramica dei dati
+
+D1. Dispositivo (resta con te): playlist, nomi utente e password, codici PIN, preferiti, impostazioni, cache, registro degli errori, registrazioni, backup. Finalità: far funzionare l'App. Conservati finché non li elimini.
+
+D2. Il nostro server (solo link personale o codice): nome del link, codice e password, numero del dispositivo, indirizzi IP (fino a 30), città e paese, User-Agent, numero e ora degli utilizzi, indirizzi delle sorgenti e credenziali degli elenchi configurati per te. Finalità: consegna, limiti di dispositivi, sicurezza. Conservati finché il link o il codice è attivo o fino all'eliminazione su richiesta; i record inattivi possono essere eliminati in qualsiasi momento. Visibili a: il gestore e il fornitore di hosting.
+
+D3. Relay (canali TV Samsung e LG di due siti, titoli delle canzoni radio): il tuo indirizzo IP e l'indirizzo del flusso, solo mentre guardi un tale canale. Non lo conserviamo per la profilazione.
+
+D4. GitHub: indirizzo IP e richiesta durante la verifica degli aggiornamenti (TV Samsung e LG; versione Android diretta).
+
+D5. Sorgenti che hai aggiunto: vedono il tuo indirizzo IP, le informazioni sul dispositivo (compreso il nome del lettore con cui l'App si presenta) e le credenziali che hai inserito.
+
+D6. Altri servizi che attivi tu: Apple iTunes Search e siti delle stazioni (artista e titolo), Cloudflare, Hetzner, OVH, Tele2, ipwho.is e dns.google (test di velocità).
+
+D7. Registro degli errori: conservato solo sul dispositivo e mostrato solo a te. Le voci possono contenere indirizzi di sorgenti; quando condividi il registro, decidi tu che cosa mostrare.
+
+D8. Non vengono usati identificatori pubblicitari, né la posizione del dispositivo, né i contatti, la fotocamera o il microfono.
+
+D9. Destinatari dei nostri dati: solo i fornitori di infrastruttura necessari per far funzionare il servizio (Cloudflare, GitHub) e le autorità dove la legge lo richiede. Non vendiamo i dati.
+
+D10. Decisioni automatizzate: nessuna. Profilazione: nessuna.
+
+D11. Reclami: scrivi prima a support@lupoplayer.com; puoi anche rivolgerti all'autorità per la protezione dei dati del tuo paese (in Israele, l'Autorità per la protezione della privacy; nell'UE, l'autorità di controllo).
+
+Versione per TV Samsung e LG — particolarità (versione 4, 11 dicembre 2026)
+
+Quanto segue vale per la versione TV e prevale sul testo sopra in caso di differenze.
+
+T1. Archiviazione. Playlist, nomi utente, password e codici PIN sono conservati nella memoria web dell'app sul televisore senza cifratura aggiuntiva. Chiunque abbia accesso al televisore può usarli.
+
+T2. Copia automatica. Perché le impostazioni non vadano perse con una reinstallazione, l'app ne salva una copia nella cartella Download del televisore. La copia è protetta solo da una chiave integrata nell'app, non da una password personale.
+
+T3. Aggiornamenti. La versione TV verifica la presenza di nuove versioni sulla pagina GitHub del gestore e le installa da sola, senza una richiesta separata, solo se la firma digitale del gestore e le somme di controllo di tutti i file sono valide. GitHub vede il tuo indirizzo IP.
+
+T4. Relay. I canali dei siti ritsatv.ru e gtrkvainah.ru e la funzione dei titoli delle canzoni radio vengono aperti tramite il server relay del gestore sulla rete Cloudflare: esso aggiunge un'intestazione senza la quale questi siti non forniscono il flusso. Il relay e Cloudflare vedono il tuo indirizzo IP e l'indirizzo di tale canale o flusso. Il gestore non usa il relay per raccogliere informazioni su di te.
+
+T5. Servizi di terzi. Il test di velocità contatta inoltre dns.google, e la schermata radio contatta i siti delle stazioni, Apple iTunes Search e meta.hostingradio.ru per il titolo della canzone e la copertina. Ricevono il tuo indirizzo IP.
+
+T6. Link personale o codice. Se usi un link personale o un codice sul televisore, si applica la sezione 4(a) dell'Informativa sulla privacy.
+
+---
+
+<a id="ja"></a>  
+## 日本語
+
+プライバシーポリシー — 第4版、2026年12月11日
+
+1. 運営者と適用範囲  
+Lupo Player（以下「本アプリ」「本プログラム」）の運営者は、イスラエルの個人である Lupo Player（以下「当社」「運営者」）です。プライバシーに関する連絡先: support@lupoplayer.com。本ポリシーは、Android アプリ、Samsung および LG の TV アプリ、ウェブサイト lupoplayer.com、およびそれらを支えるサービスに適用されます。本ポリシーは利用規約の一部です。
+
+2. 要約  
+• 広告、分析・トラッキングツール、データの販売、アカウント、プロファイリングはありません。  
+• プレイリスト、ログイン情報、パスワード、PIN コード、お気に入り、設定は端末内に保存されます。  
+• 当社のサーバーが利用者に関するデータを受信するのは、個人用リンク（lupoplayer.com/p/…）を使用する場合、6桁のコードでサインインする場合、または当社のリレーを経由するテレビチャンネルやラジオ機能を視聴する場合に限られます（第4条および第5条）。  
+• 利用者が追加したソースや一部の第三者サービスは、利用者の IP アドレスとリクエストを見ることができます（第6条）。
+
+3. 端末に保存されるもの  
+プレイリストのアドレスと、入力したログイン情報およびパスワード、お気に入り、並び順、利用者が付けたチャンネル名、設定、PIN コード、最近視聴したチャンネル、ダウンロードした番組表とチャンネルリスト（キャッシュ）、エラーログ、ランダムな端末番号、同意の記録（版と日時）、利用者が作成した録画。Android では、プレイリストのアドレスとパスワードはシステムのキーストアに保管された鍵で暗号化され、PIN コードはソルト付きの不可逆なコードとして保存されます。Samsung および LG の TV では、ウェブストレージにそのような保護はありません（後述の T1 を参照）。これらのデータは、第4条に記載する場合を除き、当社には送信されません。アプリを削除するか、そのデータを消去すると削除されます。
+
+4. 当社のサーバーが受信・保存するもの  
+(a) 個人用リンクまたはコード。個人用リンクを開く、またはコードでサインインすると、当社のサーバー（Cloudflare Workers サービスと Cloudflare のストレージ）は次を受信・保存します: 当社が利用者のリンクに付けた名前またはラベル、6桁のログインとパスワード、アプリが生成するランダムな端末番号、利用者の IP アドレス（リクエストの回数と日時とともに、最近の異なるアドレスを最大30件保持します）、おおよその位置情報（Cloudflare が IP アドレスから割り出した都市と国）、ブラウザまたはアプリの種類（User-Agent）、利用の回数と日時、およびそのリンクを使用した端末の一覧。また、当社が利用者のために設定したリストの接続元アドレスと認証情報も、そのサーバーに保管します。目的: プレイリストの配信、端末数の制限の適用、共有や不正利用の防止、セキュリティの確保、およびお問い合わせへの対応。法的根拠（法律が根拠を要求する場合）: 利用者が求めたサービスの提供、ならびにセキュリティと不正利用防止に関する当社の正当な利益。保持期間: リンクまたはコードが有効である間、および利用者が削除を求めるまで。当社は、使用されていない記録をいつでも削除することがあります。  
+(b) 更新の確認。Samsung および LG のアプリ、ならびに直接配布（Google Play を経由しない）の Android アプリは、運営者の GitHub ページで新しいバージョンを確認します。GitHub は、独自のポリシーに基づき利用者の IP アドレスを見ることができます。この確認で、アプリ自体が個人データを送信することはありません。  
+(c) TV リレー。Samsung および LG の TV では、ritsatv.ru と gtrkvainah.ru のチャンネル、およびラジオの曲名表示機能は、Cloudflare ネットワーク上にある運営者のリレーサーバーを経由します。リレーと Cloudflare は、利用者の IP アドレスと、チャンネルまたはラジオストリームのアドレスを見ることができます。当社は、利用者のプロファイルを作成するためにリレーを使用することはありません。  
+(d) 当社へのメッセージ。利用者が当社に書き送った場合、当社は利用者のメールアドレスとメッセージを受信し、返信と依頼への対応のためにのみ使用します。  
+(e) Cloudflare と GitHub は、それぞれ独自のポリシーに基づき、独自の技術ログを保持することがあります。
+
+5. ウェブサイト  
+lupoplayer.com は静的な情報ページです。Cookie を設定せず、分析ツールや広告ツールを使用せず、利用者が選んだ言語とアクセシビリティの設定のみをブラウザ（ローカルストレージ）に保存します。これらは利用者の端末内にとどまります。当社のホスティング事業者（Cloudflare）は、ページを配信するために利用者の IP アドレスとリクエストを処理します。
+
+6. 第三者  
+利用者の端末は、次のものに自ら接続します: 利用者が追加したソース（プレイリスト、ストリーム、番組表、ロゴ）、GitHub（更新の確認）、ラジオ局のサイトと Apple iTunes Search（曲名とカバー画像: アーティスト名と曲名が送信されます）、ロゴおよび番組表のサーバー、そして、利用者が速度テストを押した場合に限り、Cloudflare、Hetzner、OVH、Tele2 のテストサーバー、ipwho.is（プロバイダーのサーバーの国）、および TV では dns.google。これらはいずれも利用者の IP アドレスとリクエストを見ることができ、それぞれ独自のポリシーに従って動作します。利用者が追加したソースの所有者は、利用者がそのために入力した認証情報や端末に関する情報を見ることもあります。当社はこれらを管理しておらず、その行為について責任を負いません。アプリストア（Google Play、Samsung、LG）は、それぞれの規則に従って独自に情報を収集します。
+
+7. バックアップ  
+バックアップは利用者の求めに応じてのみ作成され、利用者が選んだ場所に保存されます。バックアップにはプレイリストのアドレスと認証情報が含まれます。パスワードを設定すると、そのパスワードでコピーが暗号化されます。パスワードがない場合、コピーはアプリに組み込まれた鍵でのみ保護されますが、これは実質的な保護ではありません。ファイルは他人に渡さず、大切に保管してください。Samsung および LG の TV は自動コピーも作成します（T2）。
+
+8. 権限  
+インターネットおよびネットワーク状態: 再生のため。フォアグラウンドサービス、ウェイクロック、通知: 画面オフ時の音声再生のため。ファイルへのアクセス: バックアップと録画のため。自動起動と他のアプリの上への表示: 自動起動をオンにした場合のみ。パッケージのインストール: 直接配布の Android 版で、更新のためにのみ使用します。
+
+9. 子ども  
+本アプリは18歳以上の方を対象としています。当社は、それより若い方のデータを意図的に収集しません。未成年者が当社にデータを提供したとお考えの場合は、ご連絡ください。当社はそれを削除します。
+
+10. セキュリティ  
+当社は、合理的な措置（可能な場合は暗号化された通信、Android での暗号化ストレージ、当社サーバーへのアクセス制限）を講じています。完全に安全な方法は存在しません。端末、PIN コード、パスワード、バックアップファイルについては、利用者ご自身が責任を負います。当社のサーバーに保管されている個人データに影響する侵害を把握した場合、当社は、必要に応じて監督当局や影響を受ける方々への通知を含め、法律の要求に従って対応します。
+
+11. 変更  
+当社は本ポリシーを更新することがあります。変更が重要なものである場合、アプリは再度同意を求めます。現行の版は、設定でいつでも確認できます。
+
+利用者の権利
+
+R1. 閲覧、訂正、削除。端末上のデータは利用者の管理下にあります。アプリ内、システム設定（「データを消去」）、またはアプリの削除により、閲覧、変更、エクスポート（バックアップ）、削除ができます。当社のサーバーに保管されているデータ（第4条(a)、(d)）については、support@lupoplayer.com に連絡して、当社が利用者について保有している情報の確認、訂正、または削除を求めることができます。他の方を保護するため、そのリンク、コード、またはメールアドレスが利用者のものであることの証明をお願いする場合があります。当社は30日以内に回答します。
+
+R2. イスラエル。イスラエルのプライバシー保護法（1981年、修正を含み、改正第13号を含む）が適用される場合、利用者は同法が認める権利を有します。これには、データベースに保管されている自己の個人データの閲覧、ならびにその訂正または削除を請求する権利が含まれます。利用者はプライバシー保護局に苦情を申し立てることができます。
+
+R3. 欧州経済領域、英国および同様の法律。GDPR または同様の法律が適用される場合、利用者は、アクセス、訂正、消去、制限、ポータビリティ、異議の権利、およびいつでも同意を撤回する権利（これは撤回前の処理に影響しません）を有します。当社は、利用者が求めたサービスの提供、セキュリティと不正利用防止に関する当社の正当な利益、当社が求めた場合の利用者の同意、および法的義務に基づいてデータを処理します。利用者は、所管の監督機関に苦情を申し立てることができます。利用者のデータは、グローバルな Cloudflare ネットワーク上で、また他国の第三者によって処理されることがあります。イスラエルは欧州委員会により十分な保護水準を有する国と認められており、当社のプロバイダーは各自の移転保護措置を用いています。
+
+R4. 米国およびその他の地域。当社は、個人データを広告目的で販売または共有せず、プロファイリングや法的効果を伴う自動化された決定に使用しません。お住まいの地域の法律が追加の権利を認めている場合は、当社にご連絡ください。必要とされる範囲でそれを尊重します。
+
+R5. Do Not Track。本アプリとウェブサイトは利用者を追跡しないため、オフにするものはありません。
+
+R6. データ提供の義務はないこと。当社へのデータの提供は任意ですが、提供がなければ個人用リンクまたはコードのサービスは機能しません。
+
+R7. 権利の変更。本ポリシーのいかなる内容も、お住まいの国の法律により制限できない権利を減じるものではありません。
+
+データの概要
+
+D1. 端末（利用者のもとにとどまるもの）: プレイリスト、ログイン情報とパスワード、PIN コード、お気に入り、設定、キャッシュ、エラーログ、録画、バックアップ。目的: アプリを動作させるため。利用者が削除するまで保持されます。
+
+D2. 当社のサーバー（個人用リンクまたはコードの場合のみ）: リンク名、コードとパスワード、端末番号、IP アドレス（最大30件）、都市と国、User-Agent、利用の回数と日時、利用者のために設定したリストの接続元アドレスと認証情報。目的: 配信、端末数の制限、セキュリティ。リンクまたはコードが有効である間、または依頼による削除まで保持されます。使用されていない記録は、いつでも削除されることがあります。閲覧できる者: 運営者とホスティング事業者。
+
+D3. リレー（Samsung および LG の TV における2つのサイトのチャンネル、ラジオの曲名）: 利用者の IP アドレスとストリームのアドレス。そのようなチャンネルを視聴している間のみ。プロファイリングのために保存することはありません。
+
+D4. GitHub: 更新の確認時の IP アドレスとリクエスト（Samsung および LG の TV、直接配布の Android 版）。
+
+D5. 利用者が追加したソース: 利用者の IP アドレス、端末情報（アプリが示すプレーヤー名を含む）、および利用者が入力した認証情報を見ることができます。
+
+D6. 利用者の操作で起動するその他のサービス: Apple iTunes Search とラジオ局のサイト（アーティスト名と曲名）、Cloudflare、Hetzner、OVH、Tele2、ipwho.is、dns.google（速度テスト）。
+
+D7. エラーログ: 端末内にのみ保存され、利用者にのみ表示されます。エントリにはソースのアドレスが含まれることがあります。ログを共有する場合、何を見せるかは利用者が決めます。
+
+D8. 広告 ID、端末からの位置情報、連絡先、カメラ、マイクは使用しません。
+
+D9. 当社のデータの受領者: サービスの運営に必要なインフラ事業者（Cloudflare、GitHub）のみ、および法律で求められる場合の当局。当社はデータを販売しません。
+
+D10. 自動化された決定: ありません。プロファイリング: ありません。
+
+D11. 苦情: まず support@lupoplayer.com にご連絡ください。お住まいの国のデータ保護当局（イスラエルではプライバシー保護局、EU では監督機関）に連絡することもできます。
+
+Samsung および LG の TV 版 — 個別事項（第4版、2026年12月11日）
+
+以下は TV 版に適用され、上記の本文と異なる場合は以下が優先します。
+
+T1. ストレージ。プレイリスト、ログイン情報、パスワード、PIN コードは、追加の暗号化なしに、TV 上のアプリのウェブストレージに保存されます。TV にアクセスできる人は誰でも、それらを使用できます。
+
+T2. 自動コピー。再インストール後も設定が残るように、アプリは設定のコピーを TV の Downloads フォルダーに保存します。このコピーは、個人のパスワードではなく、アプリに組み込まれた鍵でのみ保護されます。
+
+T3. 更新。TV 版は、運営者の GitHub ページで新しいバージョンを確認し、運営者のデジタル署名とすべてのファイルのチェックサムが有効である場合に限り、個別の確認なしに自動でインストールします。GitHub は利用者の IP アドレスを見ることができます。
+
+T4. リレー。サイト ritsatv.ru と gtrkvainah.ru のチャンネル、およびラジオの曲名表示機能は、Cloudflare ネットワーク上にある運営者のリレーサーバー経由で開かれます。リレーは、これらのサイトがストリームを提供するために必要なヘッダーを追加します。リレーと Cloudflare は、利用者の IP アドレスと、そのようなチャンネルまたはストリームのアドレスを見ることができます。運営者は、利用者に関する情報を収集するためにリレーを使用しません。
+
+T5. 第三者のサービス。速度テストは追加で dns.google に接続し、ラジオ画面は、曲名とカバー画像のために、ラジオ局のサイト、Apple iTunes Search、meta.hostingradio.ru に接続します。これらは利用者の IP アドレスを受信します。
+
+T6. 個人用リンクまたはコード。TV で個人用リンクまたはコードを使用する場合、プライバシーポリシーの第4条(a)が適用されます。
+
+---
+
+<a id="ko"></a>  
+## 한국어
+
+개인정보 처리방침 — 제4판, 2026년 12월 11일
+
+1. 운영자 및 적용 범위  
+Lupo Player(이하 “앱” 또는 “프로그램”)의 운영자는 이스라엘에 거주하는 개인 Lupo Player(이하 “저희” 또는 “운영자”)입니다. 개인정보 문의처: support@lupoplayer.com. 본 방침은 Android 앱, Samsung 및 LG TV 앱, lupoplayer.com 웹사이트와 그 뒤의 서비스에 적용됩니다. 본 방침은 이용약관의 일부입니다.
+
+2. 요약  
+• 광고, 분석 또는 추적 도구, 데이터 판매, 계정, 프로파일링이 없습니다.  
+• 재생목록, 로그인 정보, 비밀번호, PIN 코드, 즐겨찾기, 설정은 사용자의 기기에 저장됩니다.  
+• 저희 서버가 사용자에 관한 데이터를 받는 경우는 개인 링크(lupoplayer.com/p/…)를 사용하거나 6자리 코드로 로그인하거나 저희 중계 서버를 거치는 TV 채널과 라디오 기능을 시청하는 경우뿐입니다(제4조 및 제5조).  
+• 사용자가 추가한 소스와 일부 제3자 서비스는 사용자의 IP 주소와 요청을 볼 수 있습니다(제6조).
+
+3. 기기에 저장되는 정보  
+재생목록 주소와 사용자가 입력한 로그인 정보 및 비밀번호, 즐겨찾기, 순서, 사용자가 지정한 채널 이름, 설정, PIN 코드, 최근 시청한 채널, 내려받은 편성표와 채널 목록(캐시), 오류 로그, 무작위 기기 번호, 동의 기록(버전과 시각), 사용자가 만든 녹화본. Android에서는 재생목록 주소와 비밀번호가 시스템 키 저장소에 보관된 키로 암호화되며, PIN 코드는 솔트가 적용된 일방향 코드로 저장됩니다. Samsung 및 LG TV에서는 웹 저장소가 이러한 보호를 제공하지 않습니다(아래 T1 참조). 이 데이터는 제4조에 설명된 경우를 제외하고 저희에게 전송되지 않습니다. 앱을 삭제하거나 앱 데이터를 지우면 삭제됩니다.
+
+4. 저희 서버가 받고 저장하는 정보  
+(a) 개인 링크 또는 코드. 개인 링크를 열거나 코드로 로그인하면 저희 서버(Cloudflare 스토리지를 사용하는 Cloudflare Workers 서비스)가 다음을 받아 저장합니다. 저희가 사용자의 링크에 붙인 이름 또는 라벨, 6자리 로그인 정보와 비밀번호, 앱이 생성한 무작위 기기 번호, 사용자의 IP 주소(요청 횟수와 시각과 함께 최근 서로 다른 주소를 최대 30개까지 보관), 대략적인 위치(Cloudflare가 IP 주소로부터 파악한 도시와 국가), 브라우저 또는 앱의 종류(User-Agent), 사용 횟수와 시각, 해당 링크를 사용한 기기 목록. 또한 저희는 사용자를 위해 설정한 목록의 소스 주소와 인증 정보도 해당 서버에 보관합니다. 목적: 재생목록 제공, 기기 수 제한 적용, 공유와 남용 방지, 보안 보호, 사용자 문의 응대. 법적 근거(법률이 근거를 요구하는 경우): 사용자가 요청한 서비스의 제공, 그리고 보안과 남용 방지에 대한 저희의 정당한 이익. 보관 기간: 링크 또는 코드가 활성 상태인 동안 그리고 사용자가 삭제를 요청할 때까지이며, 저희는 비활성 기록을 언제든지 삭제할 수 있습니다.  
+(b) 업데이트 확인. Samsung 및 LG 앱과 직접 배포(Google Play 외) Android 앱은 운영자의 GitHub 페이지에서 새 버전을 확인합니다. GitHub는 자체 정책에 따라 사용자의 IP 주소를 볼 수 있습니다. 앱 자체는 이 확인에서 개인 데이터를 보내지 않습니다.  
+(c) TV 중계 서버. Samsung 및 LG TV에서 ritsatv.ru와 gtrkvainah.ru의 채널과 라디오 곡 제목 기능은 Cloudflare 네트워크에 있는 운영자의 중계 서버를 거칩니다. 중계 서버와 Cloudflare는 사용자의 IP 주소와 채널 또는 라디오 스트림의 주소를 볼 수 있습니다. 저희는 중계 서버를 사용자 프로필 작성에 사용하지 않습니다.  
+(d) 저희에게 보내는 메시지. 저희에게 글을 보내시면 저희는 사용자의 이메일 주소와 메시지를 받으며, 이를 답변과 요청 처리에만 사용합니다.  
+(e) Cloudflare와 GitHub는 각자의 정책에 따라 자체 기술 로그를 보관할 수 있습니다.
+
+5. 웹사이트  
+lupoplayer.com은 정적 안내 페이지입니다. 쿠키를 설정하지 않고, 분석 또는 광고 도구를 사용하지 않으며, 사용자가 선택한 언어와 접근성 설정만 브라우저(로컬 저장소)에 저장하고, 이 정보는 사용자의 기기에 남습니다. 저희의 호스팅 제공업체(Cloudflare)는 페이지를 전달하기 위해 사용자의 IP 주소와 요청을 처리합니다.
+
+6. 제3자  
+사용자의 기기는 다음에 스스로 연결됩니다. 사용자가 추가한 소스(재생목록, 스트림, 편성표, 로고), GitHub(업데이트 확인), 라디오 방송국 사이트와 Apple iTunes Search(곡 제목과 커버: 이들은 아티스트와 제목을 받음), 로고 및 편성표 서버, 그리고 사용자가 속도 테스트를 누를 때에 한하여 Cloudflare, Hetzner, OVH 또는 Tele2 테스트 서버, ipwho.is(제공업체 서버의 국가), TV에서는 dns.google. 이들 각각은 사용자의 IP 주소와 요청을 볼 수 있으며 자체 정책에 따라 운영됩니다. 사용자가 추가한 소스의 소유자는 사용자가 해당 소스에 입력한 인증 정보와 기기 정보도 볼 수 있습니다. 저희는 이들을 통제하지 않으며 이들의 행위에 대해 책임지지 않습니다. 앱 스토어(Google Play, Samsung, LG)는 각자의 규칙에 따라 자체 정보를 수집합니다.
+
+7. 백업  
+백업은 사용자의 요청이 있을 때만 만들어지며 사용자가 선택한 곳에 저장됩니다. 백업에는 재생목록 주소와 인증 정보가 들어 있습니다. 비밀번호를 설정하면 사본이 그 비밀번호로 암호화됩니다. 비밀번호가 없으면 앱에 내장된 키로만 보호되는데, 이는 실질적인 보호가 아니므로 파일을 비공개로 보관하세요. Samsung 및 LG TV도 자동 사본을 만듭니다(T2 참조).
+
+8. 권한  
+인터넷 및 네트워크 상태: 재생. 포그라운드 서비스, 절전 방지(wake lock), 알림: 화면이 꺼진 상태에서의 소리. 파일 접근: 백업과 녹화. 자동 시작과 다른 앱 위에 표시: 사용자가 자동 시작을 켠 경우에만. 패키지 설치: 직접 배포 Android 버전에서 업데이트를 위해서만.
+
+9. 어린이  
+앱은 만 18세 이상을 위한 것입니다. 저희는 그보다 어린 사람의 데이터를 고의로 수집하지 않습니다. 미성년자가 저희에게 데이터를 제공했다고 생각되면 저희에게 알려 주세요. 삭제하겠습니다.
+
+10. 보안  
+저희는 합리적인 조치(가능한 경우 암호화된 연결, Android의 암호화된 저장, 저희 서버에 대한 접근 제한)를 사용합니다. 완전히 안전한 방법은 없습니다. 기기, PIN 코드, 비밀번호, 백업 파일은 사용자의 책임입니다. 저희 서버에 보관된 개인정보에 영향을 주는 침해를 알게 되면, 필요한 경우 당국과 영향을 받는 사람에게 통지하는 것을 포함하여 법이 요구하는 대로 조치하겠습니다.
+
+11. 변경  
+저희는 본 방침을 업데이트할 수 있습니다. 변경이 중요한 경우 앱이 다시 동의를 요청합니다. 최신 판은 설정에서 언제든지 볼 수 있습니다.
+
+사용자의 권리
+
+R1. 열람, 정정 및 삭제. 사용자의 기기에 있는 데이터는 사용자가 통제합니다. 앱 안에서, 시스템 설정(“데이터 지우기”)에서, 또는 앱을 삭제하여 데이터를 보고, 변경하고, 내보내거나(백업) 삭제할 수 있습니다. 저희 서버에 보관된 데이터(제4조 (a), (d))에 대해서는 support@lupoplayer.com으로 연락하여 저희가 사용자에 관해 어떤 정보를 보유하는지 문의하거나, 정정 또는 삭제를 요청할 수 있습니다. 다른 사람을 보호하기 위해 저희는 해당 링크, 코드 또는 이메일 주소가 사용자의 것임을 증명하도록 요청할 수 있습니다. 저희는 30일 이내에 답변하겠습니다.
+
+R2. 이스라엘. 이스라엘 개인정보 보호법(5741-1981, 제13차 개정을 포함한 개정본)이 적용되는 경우, 사용자는 해당 법이 부여하는 권리, 즉 데이터베이스에 보관된 자신의 개인정보를 열람하고 정정 또는 삭제를 요청할 권리를 포함한 권리를 가집니다. 개인정보 보호청에 민원을 제기할 수 있습니다.
+
+R3. 유럽경제지역, 영국 및 유사한 법률. GDPR 또는 유사한 법률이 적용되는 경우, 사용자는 열람, 정정, 삭제, 처리 제한, 이동성, 반대의 권리와 언제든지 동의를 철회할 권리(이는 이전의 처리에 영향을 주지 않음)를 가집니다. 저희는 사용자가 요청한 서비스의 제공, 보안과 남용 방지에 대한 저희의 정당한 이익, 저희가 요청하는 경우 사용자의 동의, 그리고 법적 의무를 근거로 데이터를 처리합니다. 사용자는 관할 감독 기관에 민원을 제기할 수 있습니다. 사용자의 데이터는 전 세계 Cloudflare 네트워크와 다른 국가의 제3자에 의해 처리될 수 있습니다. 이스라엘은 유럽연합 집행위원회로부터 적정한 보호 수준을 제공하는 국가로 인정받았으며, 저희의 제공업체는 각자의 이전 보호조치를 사용합니다.
+
+R4. 미국 및 기타 지역. 저희는 광고를 위해 개인정보를 판매하거나 공유하지 않으며, 법적 효력이 있는 프로파일링이나 자동화된 결정에 사용하지 않습니다. 사용자의 현지 법률이 추가 권리를 부여하는 경우 저희에게 연락하시면 요구되는 범위에서 이를 존중하겠습니다.
+
+R5. Do Not Track. 앱과 웹사이트는 사용자를 추적하지 않으므로 끌 것이 없습니다.
+
+R6. 데이터 제공 의무 없음. 저희에게 데이터를 제공하는 것은 자발적이지만, 제공하지 않으면 개인 링크 또는 코드 서비스가 작동할 수 없습니다.
+
+R7. 권리의 변경. 본 방침의 어떤 내용도 사용자 국가의 법률상 제한할 수 없는 권리를 축소하지 않습니다.
+
+데이터 개요
+
+D1. 기기(사용자에게 남음): 재생목록, 로그인 정보와 비밀번호, PIN 코드, 즐겨찾기, 설정, 캐시, 오류 로그, 녹화본, 백업. 목적: 앱의 작동. 사용자가 삭제할 때까지 보관됩니다.
+
+D2. 저희 서버(개인 링크 또는 코드에 한함): 링크 이름, 코드와 비밀번호, 기기 번호, IP 주소(최대 30개), 도시와 국가, User-Agent, 사용 횟수와 시각, 사용자를 위해 설정한 목록의 소스 주소와 인증 정보. 목적: 제공, 기기 수 제한, 보안. 링크 또는 코드가 활성 상태인 동안 또는 요청에 따른 삭제 시까지 보관되며, 비활성 기록은 언제든지 삭제될 수 있습니다. 열람 주체: 운영자와 호스팅 제공업체.
+
+D3. 중계 서버(두 사이트의 Samsung 및 LG TV 채널, 라디오 곡 제목): 사용자의 IP 주소와 스트림 주소이며, 사용자가 해당 채널을 시청하는 동안에만 해당합니다. 저희는 프로파일링을 위해 이를 저장하지 않습니다.
+
+D4. GitHub: 업데이트 확인 시의 IP 주소와 요청(Samsung 및 LG TV, 직접 배포 Android 버전).
+
+D5. 사용자가 추가한 소스: 이들은 사용자의 IP 주소, 기기 정보(앱이 표시하는 플레이어 이름 포함), 사용자가 입력한 인증 정보를 볼 수 있습니다.
+
+D6. 사용자가 실행하는 기타 서비스: Apple iTunes Search와 방송국 사이트(아티스트와 제목), Cloudflare, Hetzner, OVH, Tele2, ipwho.is, dns.google(속도 테스트).
+
+D7. 오류 로그: 기기에만 저장되며 사용자에게만 표시됩니다. 항목에 소스 주소가 포함될 수 있으며, 로그를 공유할 때 무엇을 보여 줄지는 사용자가 결정합니다.
+
+D8. 광고 식별자, 기기의 위치 정보, 연락처, 카메라 또는 마이크는 사용되지 않습니다.
+
+D9. 저희 데이터의 수령인: 서비스 운영에 필요한 인프라 제공업체(Cloudflare, GitHub)와 법률이 요구하는 경우의 당국뿐입니다. 저희는 데이터를 판매하지 않습니다.
+
+D10. 자동화된 결정: 없음. 프로파일링: 없음.
+
+D11. 민원: 먼저 support@lupoplayer.com으로 연락해 주세요. 사용자 국가의 개인정보 보호 기관(이스라엘에서는 개인정보 보호청, EU에서는 감독 기관)에 문의할 수도 있습니다.
+
+Samsung 및 LG TV 버전 — 특이 사항 (제4판, 2026년 12월 11일)
+
+아래 내용은 TV 버전에 적용되며, 위 본문과 다를 경우 아래 내용이 우선합니다.
+
+T1. 저장. 재생목록, 로그인 정보, 비밀번호 및 PIN 코드는 추가 암호화 없이 TV에 있는 앱의 웹 저장소에 저장됩니다. TV에 접근할 수 있는 사람은 누구나 이를 사용할 수 있습니다.
+
+T2. 자동 사본. 재설치 후에도 설정이 유지되도록 앱은 설정의 사본을 TV의 다운로드 폴더에 저장합니다. 이 사본은 개인 비밀번호가 아니라 앱에 내장된 키로만 보호됩니다.
+
+T3. 업데이트. TV 버전은 운영자의 GitHub 페이지에서 새 버전을 확인하며, 운영자의 디지털 서명과 모든 파일의 체크섬이 유효한 경우에만 별도의 확인 요청 없이 스스로 설치합니다. GitHub는 사용자의 IP 주소를 볼 수 있습니다.
+
+T4. 중계 서버. ritsatv.ru와 gtrkvainah.ru 사이트의 채널과 라디오 곡 제목 기능은 Cloudflare 네트워크에 있는 운영자의 중계 서버를 통해 열립니다. 이 서버는 해당 사이트가 스트림을 제공하는 데 필요한 헤더를 추가합니다. 중계 서버와 Cloudflare는 사용자의 IP 주소와 해당 채널 또는 스트림의 주소를 볼 수 있습니다. 운영자는 중계 서버를 사용자에 관한 정보를 수집하는 데 사용하지 않습니다.
+
+T5. 제3자 서비스. 속도 테스트는 추가로 dns.google에 접속하며, 라디오 화면은 곡 제목과 커버를 위해 방송국 사이트, Apple iTunes Search 및 meta.hostingradio.ru에 접속합니다. 이들은 사용자의 IP 주소를 받습니다.
+
+T6. 개인 링크 또는 코드. TV에서 개인 링크나 코드를 사용하는 경우 개인정보 처리방침 제4조 (a)가 적용됩니다.
+
+---
+
+<a id="zh"></a>  
+## 中文
+
+隐私政策——第 4 版，2026 年 12 月 11 日
+
+1. 我们是谁以及本政策的适用范围  
+Lupo Player（以下称“应用”“本程序”）的运营者是 Lupo Player，一名以色列的自然人（以下称“我们”“运营者”）。隐私事务联系方式：support@lupoplayer.com。本政策适用于 Android 应用、Samsung 和 LG 电视应用、lupoplayer.com 网站以及其背后的服务。本政策是《使用条款》的组成部分。
+
+2. 简要说明  
+• 没有广告，没有分析或跟踪工具，不出售数据，没有账户，不进行用户画像。  
+• 您的播放列表、登录名、密码、PIN 码、收藏和设置保存在您的设备上。  
+• 只有在您使用个人链接（lupoplayer.com/p/…）、使用六位数代码登录，或观看经由我们中继的电视频道和广播功能时，我们的服务器才会接收到有关您的数据（第 4 条和第 5 条）。  
+• 您添加的来源以及部分第三方服务会看到您的 IP 地址和请求（第 6 条）。
+
+3. 您的设备上保存的内容  
+播放列表地址以及您输入的登录名和密码；收藏、排序、您自己设置的频道名称；设置；PIN 码；最近观看的频道；已下载的节目指南和频道列表（缓存）；错误日志；随机生成的设备编号；您的同意记录（版本和时间）；您制作的录制内容。在 Android 上，播放列表地址和密码使用保存在系统密钥库中的密钥加密，PIN 码以加盐的单向编码形式保存。在 Samsung 和 LG 电视上，网页存储不提供此类保护（见下文第 T1 条）。除第 4 条所述情形外，这些数据不会发送给我们。删除应用或清除其数据时，这些数据将被删除。
+
+4. 我们的服务器接收和保存的内容  
+(a) 个人链接或代码。如果您打开个人链接或使用代码登录，我们的服务器（Cloudflare Workers 服务及 Cloudflare 存储）会接收并保存：我们为您的链接指定的名称或标签、六位数的登录名和密码、应用生成的随机设备编号、您的 IP 地址（我们保存最近最多 30 个不同的地址，以及请求的次数和时间）、您的大致位置（由 Cloudflare 根据 IP 地址得出的城市和国家）、浏览器或应用的类型（User-Agent）、使用次数和时间，以及使用过该链接的设备列表。我们还在该服务器上保存为您设置的列表的来源地址和凭据。目的：向您提供播放列表、执行设备数量限制、防止共享和滥用、保护安全，以及回答您的问题。法律依据（在法律要求提供依据的情况下）：提供您所请求的服务，以及我们在安全和防止滥用方面的合法利益。保存期限：在链接或代码有效期间，直至您要求我们删除为止；我们也可以随时删除不活跃的记录。  
+(b) 更新检查。Samsung 和 LG 应用，以及直接下载（非 Google Play）的 Android 应用，会在运营者的 GitHub 页面上检查新版本。GitHub 会按其自身政策看到您的 IP 地址。应用本身在此检查中不发送任何个人数据。  
+(c) 电视中继。在 Samsung 和 LG 电视上，ritsatv.ru 和 gtrkvainah.ru 的频道以及广播歌曲名称功能会经由运营者位于 Cloudflare 网络上的中继服务器。中继服务器和 Cloudflare 会看到您的 IP 地址以及频道或广播流的地址。我们不使用中继服务器建立用户画像。  
+(d) 发送给我们的消息。如果您给我们写信，我们会收到您的电子邮件地址和消息，并仅将其用于答复和处理您的请求。  
+(e) Cloudflare 和 GitHub 可能会按其自身政策保存各自的技术日志。
+
+5. 网站  
+lupoplayer.com 是静态信息页面。它不设置 Cookie，不使用分析或广告工具，仅在您的浏览器中保存您选择的语言和无障碍设置（本地存储），这些设置保留在您的设备上。我们的托管服务提供商（Cloudflare）会处理您的 IP 地址和请求，以便提供页面。
+
+6. 第三方  
+您的设备会自行连接到：您添加的来源（播放列表、流、指南、标志）；GitHub（更新检查）；广播电台网站和 Apple iTunes Search（歌曲名称和封面：它们会收到艺人和曲名）；标志和指南服务器；以及仅在您点击速度测试时连接的 Cloudflare、Hetzner、OVH 或 Tele2 测试服务器、ipwho.is（提供商服务器所在国家），在电视上还有 dns.google。上述每一方都会看到您的 IP 地址和请求，并按其自身政策行事。您所添加来源的所有者还可能看到您为其输入的凭据以及有关您设备的信息。我们不控制这些第三方，也不对其行为负责。应用商店（Google Play、Samsung、LG）按其自身规则收集其自己的信息。
+
+7. 备份副本  
+仅在您要求时才会创建备份，并保存到您选择的位置。备份包含播放列表地址和凭据。如果您设置了密码，备份副本将用该密码加密。如果没有密码，则仅由应用内置的密钥保护，这不是真正的保护：请妥善保管该文件，不要外泄。Samsung 和 LG 电视还会自动生成副本（第 T2 条）。
+
+8. 权限  
+互联网和网络状态：用于播放。前台服务、唤醒锁和通知：用于熄屏时播放声音。文件访问：用于备份和录制。开机自启和显示在其他应用上层：仅在您开启自启时使用。安装软件包：仅在直接下载的 Android 版本中用于更新。
+
+9. 儿童  
+本应用仅供年满 18 周岁的人士使用。我们不会有意收集任何更年轻者的数据。如果您认为有未成年人向我们提供了数据，请写信告知我们，我们将予以删除。
+
+10. 安全  
+我们采取合理的措施（在可用时使用加密连接，在 Android 上使用加密存储，限制对我们服务器的访问）。没有任何方法是绝对安全的。您须对您的设备、PIN 码、密码和备份文件负责。如果我们得知存在影响保存在我们服务器上的个人数据的数据泄露，我们将依照法律要求采取行动，包括在需要时通知主管机关和受影响的人员。
+
+11. 变更  
+我们可能会更新本政策。如果变更是重大的，应用会再次征求您的同意。当前版本始终可在设置中查看。
+
+您的权利
+
+R1. 查阅、更正和删除。您设备上的数据由您自行掌控：您可以在应用中、在系统设置中（“清除数据”）或通过删除应用来查看、更改、导出（备份）或删除这些数据。对于我们保存在服务器上的数据（第 4 条 (a)、(d) 项），您可以写信至 support@lupoplayer.com，询问我们持有您的哪些数据、要求更正或要求删除。为保护他人，我们可能会要求您证明该链接、代码或电子邮件地址属于您。我们将在 30 天内答复。
+
+R2. 以色列。如果适用以色列《隐私保护法》5741-1981（经修订，包括第 13 号修正案），您享有该法赋予您的权利，包括查阅数据库中持有的关于您的个人数据，并要求更正或删除。您可以向隐私保护局投诉。
+
+R3. 欧洲经济区、英国及类似法律。如果 GDPR 或类似法律适用于您，您享有访问权、更正权、删除权、限制处理权、数据可携权和反对权，并有权随时撤回同意（这不影响此前的处理）。我们处理数据的依据是提供您所请求的服务、我们在安全和防止滥用方面的合法利益、在我们征求同意时您的同意，以及法律义务。您可以向您所在地的监管机构投诉。您的数据可能在 Cloudflare 全球网络上以及由其他国家的第三方处理；欧盟委员会认定以色列提供充分的保护，我们的服务提供商使用其自身的传输保障措施。
+
+R4. 美国及其他地区。我们不为广告目的出售或共享个人数据，也不将其用于用户画像或具有法律效力的自动化决策。如果您当地的法律赋予您额外的权利，请写信告知我们，我们将在要求的范围内予以尊重。
+
+R5. 请勿跟踪（Do Not Track）。应用和网站均不跟踪您，因此无需关闭任何功能。
+
+R6. 无提供数据的义务。向我们提供数据是自愿的，但没有这些数据，个人链接或代码服务将无法运作。
+
+R7. 权利的变更。本政策中的任何内容均不减损依您所在国家法律不得限制的权利。
+
+数据概览
+
+D1. 设备（保留在您处）：播放列表、登录名和密码、PIN 码、收藏、设置、缓存、错误日志、录制内容、备份。目的：使应用正常运行。保存至您删除为止。
+
+D2. 我们的服务器（仅限个人链接或代码）：链接名称、代码和密码、设备编号、IP 地址（最多 30 个）、城市和国家、User-Agent、使用次数和时间、为您设置的列表的来源地址和凭据。目的：提供服务、设备数量限制、安全。保存期限：在链接或代码有效期间，或应要求删除为止；不活跃的记录可随时删除。可见方：运营者和托管服务提供商。
+
+D3. 中继（两个网站的 Samsung 和 LG 电视频道、广播歌曲名称）：您的 IP 地址和流地址，仅在您观看此类频道期间。我们不为建立用户画像而保存这些数据。
+
+D4. GitHub：检查更新时的 IP 地址和请求（Samsung 和 LG 电视；直接下载的 Android 版本）。
+
+D5. 您添加的来源：它们会看到您的 IP 地址、设备信息（包括应用所呈现的播放器名称）以及您输入的凭据。
+
+D6. 由您触发的其他服务：Apple iTunes Search 和电台网站（艺人和曲名）、Cloudflare、Hetzner、OVH、Tele2、ipwho.is 和 dns.google（速度测试）。
+
+D7. 错误日志：仅保存在设备上，仅向您显示。条目中可能包含来源地址；当您分享日志时，由您决定显示哪些内容。
+
+D8. 不使用广告标识符，不使用设备的位置信息，不使用通讯录、摄像头或麦克风。
+
+D9. 我们数据的接收方：仅限运行服务所需的基础设施提供商（Cloudflare、GitHub），以及在法律要求时的主管机关。我们不出售数据。
+
+D10. 自动化决策：无。用户画像：无。
+
+D11. 投诉：请先写信至 support@lupoplayer.com；您也可以联系您所在国家的数据保护机构（在以色列为隐私保护局；在欧盟为监管机构）。
+
+Samsung 和 LG 电视版本——特别说明（第 4 版，2026 年 12 月 11 日）
+
+以下内容适用于电视版本，与上文不一致之处以本部分为准。
+
+T1. 存储。播放列表、登录名、密码和 PIN 码保存在电视上应用的网页存储中，没有额外加密。任何能够接触该电视的人都可以使用它们。
+
+T2. 自动副本。为了使设置在重新安装后得以保留，应用会将设置的副本保存到电视的“下载”文件夹。该副本仅由应用内置的密钥保护，而不受个人密码保护。
+
+T3. 更新。电视版本会在运营者的 GitHub 页面上检查新版本，并且仅在运营者的数字签名和所有文件的校验和均有效时，才会自行安装，无需单独提示。GitHub 会看到您的 IP 地址。
+
+T4. 中继。ritsatv.ru 和 gtrkvainah.ru 网站的频道以及广播歌曲名称功能，是通过运营者位于 Cloudflare 网络上的中继服务器打开的：它会添加一个标头，没有该标头这些网站不会提供流。中继服务器和 Cloudflare 会看到您的 IP 地址以及此类频道或流的地址。运营者不使用中继服务器收集有关您的信息。
+
+T5. 第三方服务。速度测试还会额外连接 dns.google，广播界面会连接电台网站、Apple iTunes Search 和 meta.hostingradio.ru 以获取歌曲名称和封面。它们会收到您的 IP 地址。
+
+T6. 个人链接或代码。如果您在电视上使用个人链接或代码，则适用《隐私政策》第 4 条 (a) 项。
+
+---
+
+<a id="uk"></a>  
+## Українська
+
+Політика конфіденційності — редакція 4 від 11 грудня 2026 року
+
+1. Хто ми та що охоплює ця Політика  
+Оператор Lupo Player («Програма») — Lupo Player, приватна особа в Ізраїлі («ми», «оператор»). Контакт з питань конфіденційності: support@lupoplayer.com. Ця Політика охоплює програму для Android, програму для телевізорів Samsung і LG, сайт lupoplayer.com і сервіси, що за ними стоять. Вона є частиною Умов використання.
+
+2. Коротко  
+• Жодної реклами, жодних засобів аналітики чи стеження, жодного продажу даних, жодних облікових записів, жодного профілювання.  
+• Ваші плейлисти, логіни, паролі, PIN-коди, обране й налаштування зберігаються на вашому пристрої.  
+• Наш сервер отримує дані про вас, лише якщо ви користуєтеся персональним посиланням (lupoplayer.com/p/…) або входите за шестизначним кодом, або дивитеся телеканали й користуєтеся радіофункціями, що проходять через наш ретранслятор (розділи 4 і 5).  
+• Джерела, які ви додаєте, і деякі сторонні сервіси бачать вашу IP-адресу та запити (розділ 6).
+
+3. Що зберігається на вашому пристрої  
+Адреси плейлистів, а також логіни й паролі, які ви вводите; обране, порядок, ваші власні назви каналів; налаштування; PIN-коди; нещодавно переглянуті канали; завантажені телепрограми та списки каналів (кеш); журнал помилок; випадковий номер пристрою; запис про вашу згоду (версія й час); записи, які ви робите. В Android адреси плейлистів і паролі шифруються ключем, що зберігається в системному сховищі ключів, а PIN-коди зберігаються у вигляді одностороннього коду із сіллю. На телевізорах Samsung і LG вебсховище такого захисту не забезпечує (див. розділ T1 нижче). Ці дані не надсилаються нам, за винятком випадків, описаних у розділі 4. Вони видаляються, коли ви видаляєте програму або очищуєте її дані.
+
+4. Що отримує й зберігає наш сервер  
+(а) Персональне посилання або код. Якщо ви відкриваєте персональне посилання або входите за кодом, наш сервер (сервіс Cloudflare Workers із сховищем Cloudflare) отримує й зберігає: назву чи мітку, яку ми дали вашому посиланню, шестизначні логін і пароль, випадковий номер пристрою, згенерований програмою, вашу IP-адресу (ми зберігаємо до 30 останніх різних адрес із кількістю й часом запитів), ваше приблизне місцезнаходження (місто й країну, визначені Cloudflare за IP-адресою), тип браузера або програми (User-Agent), кількість і час використань та список пристроїв, що використовували посилання. На цьому сервері ми також зберігаємо адреси джерел і облікові дані списків, які ми налаштували для вас. Мета: доставка вашого плейлиста, дотримання обмежень на кількість пристроїв, запобігання передачі доступу іншим особам і зловживанням, захист безпеки та відповіді на ваші запитання. Правова підстава (там, де закон її вимагає): надання запитаної вами послуги та наш законний інтерес у безпеці й запобіганні зловживанням. Строк зберігання: поки посилання чи код активні й доки ви не попросите нас їх видалити; ми також можемо в будь-який час видалити неактивні записи.  
+(б) Перевірка оновлень. Програма для Samsung і LG, а також пряма (не з Google Play) програма для Android перевіряють наявність нових версій на сторінці оператора на GitHub. GitHub бачить вашу IP-адресу відповідно до власної політики. Сама програма під час цієї перевірки не надсилає жодних персональних даних.  
+(в) Ретранслятор для ТБ. На телевізорах Samsung і LG канали ritsatv.ru і gtrkvainah.ru та функція назв пісень на радіо проходять через ретрансляційний сервер оператора в мережі Cloudflare. Ретранслятор і Cloudflare бачать вашу IP-адресу та адресу каналу чи радіопотоку. Ми не використовуємо ретранслятор для створення профілів користувачів.  
+(г) Повідомлення нам. Якщо ви нам пишете, ми отримуємо вашу адресу електронної пошти й повідомлення та використовуємо їх лише для відповіді й обробки вашого запиту.  
+(ґ) Cloudflare і GitHub можуть вести власні технічні журнали відповідно до власних політик.
+
+5. Сайт  
+lupoplayer.com — це статична інформаційна сторінка. Вона не встановлює cookie, не використовує засобів аналітики чи реклами й зберігає у вашому браузері лише вибрану вами мову та налаштування доступності (локальне сховище), які залишаються на вашому пристрої. Наш хостинг-провайдер (Cloudflare) обробляє вашу IP-адресу та запит, щоб доставити сторінку.
+
+6. Треті сторони  
+Ваш пристрій самостійно з’єднується з: джерелами, які ви додали (плейлисти, потоки, телепрограми, логотипи); GitHub (перевірка оновлень); сайтами радіостанцій та Apple iTunes Search (назви пісень і обкладинки: вони отримують виконавця й назву); серверами логотипів і телепрограм; а також, лише коли ви запускаєте тест швидкості, з тестовими серверами Cloudflare, Hetzner, OVH або Tele2, ipwho.is (країна сервера провайдера) і, на телевізорах, dns.google. Кожен із них бачить вашу IP-адресу та запит і діє згідно зі своєю політикою. Власники доданих вами джерел також можуть бачити облікові дані, які ви для них ввели, та інформацію про ваш пристрій. Ми їх не контролюємо й не відповідаємо за їхні дії. Магазини програм (Google Play, Samsung, LG) збирають власну інформацію за своїми правилами.
+
+7. Резервні копії  
+Резервна копія створюється лише на ваш запит і зберігається там, де ви вкажете. Вона містить адреси плейлистів і облікові дані. Якщо ви задаєте пароль, копія шифрується ним. Без пароля вона захищена лише ключем, вбудованим у програму, а це не є справжнім захистом: зберігайте файл у таємниці. Телевізори Samsung і LG також створюють автоматичну копію (розділ T2).
+
+8. Дозволи  
+Інтернет і стан мережі: відтворення. Служба переднього плану, блокування сну й сповіщення: звук при вимкненому екрані. Доступ до файлів: резервні копії та записи. Автозапуск і показ поверх інших додатків: лише якщо ви вмикаєте автозапуск. Встановлення пакетів: лише в прямій версії для Android, для оновлень.
+
+9. Діти  
+Програма призначена для осіб віком від 18 років. Ми свідомо не збираємо даних про осіб молодшого віку. Якщо ви вважаєте, що неповнолітній передав нам дані, напишіть нам, і ми їх видалимо.
+
+10. Безпека  
+Ми застосовуємо обґрунтовані заходи (шифровані з’єднання, де вони доступні, зашифроване сховище в Android, обмежений доступ до нашого сервера). Жоден метод не є абсолютно безпечним. Ви відповідаєте за свій пристрій, PIN-коди, паролі та файли резервних копій. Якщо ми дізнаємося про порушення, що стосується персональних даних на нашому сервері, ми діятимемо так, як вимагає закон, зокрема повідомимо орган нагляду й постраждалих осіб, якщо це потрібно.
+
+11. Зміни  
+Ми можемо оновлювати цю Політику. Якщо зміни суттєві, Програма знову запитає вашої згоди. Чинна редакція завжди доступна в Налаштуваннях.
+
+Ваші права
+
+R1. Перегляд, виправлення й видалення. Дані на вашому пристрої перебувають під вашим контролем: ви можете переглядати, змінювати, експортувати (резервна копія) або видаляти їх у Програмі, в системних налаштуваннях («Очистити дані») або видаливши Програму. Щодо даних, які ми зберігаємо на своєму сервері (розділ 4(а), (г)), ви можете написати на support@lupoplayer.com, щоб дізнатися, що ми про вас зберігаємо, виправити це або видалити. Щоб захистити інших, ми можемо попросити вас підтвердити, що посилання, код чи адреса електронної пошти належать вам. Ми відповімо протягом 30 днів.
+
+R2. Ізраїль. Якщо застосовується ізраїльський Закон про захист приватності 5741-1981 (зі змінами, включно з Поправкою 13), ви маєте права, які він надає, зокрема право переглядати персональні дані про вас у базі даних та вимагати їх виправлення або видалення. Ви можете звернутися зі скаргою до Органу із захисту приватності.
+
+R3. Європейська економічна зона, Велика Британія та подібні закони. Якщо до вас застосовується GDPR або подібний закон, ви маєте право на доступ, виправлення, видалення, обмеження, перенесення даних і заперечення, а також право будь-коли відкликати згоду (це не впливає на попередню обробку). Ми обробляємо дані на підставі надання запитаної вами послуги, наших законних інтересів у сфері безпеки та запобігання зловживанням, вашої згоди, коли ми її запитуємо, і юридичних зобов’язань. Ви можете звернутися зі скаргою до свого наглядового органу. Ваші дані можуть оброблятися в глобальній мережі Cloudflare та третіми сторонами в інших країнах; Європейська комісія визнає, що Ізраїль забезпечує належний рівень захисту, а наші постачальники застосовують власні гарантії передавання даних.
+
+R4. Сполучені Штати та інші місця. Ми не продаємо персональні дані й не передаємо їх для реклами та не використовуємо їх для профілювання чи автоматизованих рішень із правовими наслідками. Якщо місцеве законодавство надає вам додаткові права, напишіть нам, і ми дотримаємося їх у необхідному обсязі.
+
+R5. Do Not Track. Програма й сайт не стежать за вами, тож вимикати нічого.
+
+R6. Відсутність обов’язку надавати дані. Надання нам даних добровільне, але без них послуга персонального посилання чи коду не може працювати.
+
+R7. Зміни прав. Ніщо в цій Політиці не зменшує прав, які не можуть бути обмежені законодавством вашої країни.
+
+Огляд даних
+
+D1. Пристрій (залишається у вас): плейлисти, логіни й паролі, PIN-коди, обране, налаштування, кеш, журнал помилок, записи, резервні копії. Мета: робота Програми. Зберігається, доки ви не видалите.
+
+D2. Наш сервер (лише для персонального посилання чи коду): назва посилання, код і пароль, номер пристрою, IP-адреси (до 30), місто й країна, User-Agent, кількість і час використань, адреси джерел і облікові дані списків, налаштованих для вас. Мета: доставка, обмеження кількості пристроїв, безпека. Зберігається, поки посилання чи код активні, або до видалення на запит; неактивні записи можуть бути видалені в будь-який час. Бачать: оператор і хостинг-провайдер.
+
+D3. Ретранслятор (канали двох сайтів на телевізорах Samsung і LG, назви пісень на радіо): ваша IP-адреса й адреса потоку, лише поки ви дивитеся такий канал. Ми не зберігаємо їх для профілювання.
+
+D4. GitHub: IP-адреса й запит під час перевірки оновлень (телевізори Samsung і LG; пряма версія для Android).
+
+D5. Джерела, які ви додали: вони бачать вашу IP-адресу, інформацію про пристрій (включно з назвою програвача, яку подає Програма) та облікові дані, які ви ввели.
+
+D6. Інші сервіси, які ви запускаєте: Apple iTunes Search і сайти радіостанцій (виконавець і назва), Cloudflare, Hetzner, OVH, Tele2, ipwho.is і dns.google (тест швидкості).
+
+D7. Журнал помилок: зберігається лише на пристрої й показується лише вам. Записи можуть містити адреси джерел; коли ви ділитеся журналом, ви самі вирішуєте, що показати.
+
+D8. Рекламні ідентифікатори, місцезнаходження з пристрою, контакти, камера й мікрофон не використовуються.
+
+D9. Отримувачі наших даних: лише постачальники інфраструктури, потрібні для роботи сервісу (Cloudflare, GitHub), і органи влади, коли цього вимагає закон. Ми не продаємо дані.
+
+D10. Автоматизовані рішення: немає. Профілювання: немає.
+
+D11. Скарги: спершу напишіть на support@lupoplayer.com; ви також можете звернутися до органу із захисту даних вашої країни (в Ізраїлі — Орган із захисту приватності; в ЄС — наглядовий орган).
+
+Версія для телевізорів Samsung і LG — особливості (редакція 4 від 11 грудня 2026 року)
+
+Нижченаведене стосується версії для ТБ і має перевагу над текстом вище там, де вони розходяться.
+
+T1. Сховище. Плейлисти, логіни, паролі та PIN-коди зберігаються у вебсховищі програми на телевізорі без додаткового шифрування. Будь-хто, хто має доступ до телевізора, може ними користуватися.
+
+T2. Автоматична копія. Щоб налаштування зберігалися після перевстановлення, програма зберігає їхню копію в папці «Завантаження» телевізора. Копія захищена лише ключем, вбудованим у програму, а не особистим паролем.
+
+T3. Оновлення. Версія для ТБ перевіряє наявність нових версій на сторінці оператора на GitHub і встановлює їх сама, без окремого запиту, лише якщо цифровий підпис оператора та контрольні суми всіх файлів дійсні. GitHub бачить вашу IP-адресу.
+
+T4. Ретранслятор. Канали сайтів ritsatv.ru і gtrkvainah.ru та функція назв пісень на радіо відкриваються через ретрансляційний сервер оператора в мережі Cloudflare: він додає заголовок, без якого ці сайти не віддають потік. Ретранслятор і Cloudflare бачать вашу IP-адресу та адресу такого каналу чи потоку. Оператор не використовує ретранслятор для збирання інформації про вас.
+
+T5. Сторонні сервіси. Тест швидкості додатково звертається до dns.google, а екран радіо звертається до сайтів радіостанцій, Apple iTunes Search і meta.hostingradio.ru по назву пісні й обкладинку. Вони отримують вашу IP-адресу.
+
+T6. Персональне посилання або код. Якщо ви користуєтеся персональним посиланням або кодом на телевізорі, застосовується розділ 4(а) Політики конфіденційності.
+
+---
+
+<a id="bg"></a>  
+## Български
+
+Политика за поверителност — редакция 4, 11 декември 2026 г.
+
+1. Кои сме ние и какво обхваща документът  
+Операторът на Lupo Player („Приложението“, „Програмата“) е Lupo Player, физическо лице в Израел („ние“, „операторът“). Контакт по въпроси на поверителността: support@lupoplayer.com. Тази Политика обхваща приложението за Android, приложението за телевизори Samsung и LG, уебсайта lupoplayer.com и услугите зад тях. Тя е част от Условията за ползване.
+
+2. Накратко  
+• Няма реклама, няма анализи или средства за проследяване, няма продажба на данни, няма акаунти, няма профилиране.  
+• Вашите плейлисти, потребителски имена, пароли, PIN кодове, любими и настройки се съхраняват на вашето устройство.  
+• Нашият сървър получава данни за вас само ако използвате лична връзка (lupoplayer.com/p/…) или влезете с шестцифрен код, или гледате телевизионните канали и радио функциите, които минават през нашето реле (раздели 4 и 5).  
+• Източниците, които добавяте, и някои услуги на трети страни виждат вашия IP адрес и заявките (раздел 6).
+
+3. Какво се съхранява на вашето устройство  
+Адреси на плейлисти и въведените от вас потребителски имена и пароли; любими, подредба, собствени имена на канали; настройки; PIN кодове; наскоро гледани канали; изтеглени програми и списъци с канали (кеш); дневникът на грешките; случаен номер на устройството; записът за вашето съгласие (версия и време); записите, които правите. В Android адресите на плейлистите и паролите се криптират с ключ, пазен в системното хранилище за ключове, а PIN кодовете се съхраняват като еднопосочен код със сол. При телевизори Samsung и LG уеб хранилището не осигурява такава защита (вж. раздел T1 по-долу). Тези данни не се изпращат до нас, освен както е описано в раздел 4. Те се изтриват, когато изтриете приложението или изчистите данните му.
+
+4. Какво получава и съхранява нашият сървър  
+(а) Лична връзка или код. Ако отворите лична връзка или влезете с код, нашият сървър (услуга Cloudflare Workers със съхранение в Cloudflare) получава и съхранява: името или етикета, който сме дали на вашата връзка, шестцифреното потребителско име и парола, случаен номер на устройството, генериран от приложението, вашия IP адрес (пазим до 30 последни различни адреса с броя и времето на заявките), вашето приблизително местоположение (град и държава, определени от Cloudflare по IP адреса), типа на браузъра или приложението (User-Agent), броя и времето на използванията и списъка с устройствата, използвали връзката. На същия сървър пазим и адресите на източниците и данните за достъп на списъците, които сме настроили за вас. Цел: да доставим вашия плейлист, да прилагаме ограниченията за устройства, да предотвратяваме споделяне и злоупотреба, да защитаваме сигурността и да отговаряме на вашите въпроси. Правно основание (където законът изисква такова): предоставяне на услугата, която сте поискали, и нашият законен интерес от сигурност и предотвратяване на злоупотреби. Срок на съхранение: докато връзката или кодът са активни и докато не поискате изтриване; можем също да изтриваме неактивни записи по всяко време.  
+(б) Проверки за обновявания. Приложението за Samsung и LG и директното (извън Google Play) приложение за Android проверяват за нови версии на страницата на оператора в GitHub. GitHub вижда вашия IP адрес съгласно собствената си политика. Самото приложение не изпраща лични данни при тази проверка.  
+(в) Релето за телевизори. При телевизори Samsung и LG каналите на ritsatv.ru и gtrkvainah.ru и функцията за заглавия на песни в радиото минават през релейния сървър на оператора в мрежата на Cloudflare. Релето и Cloudflare виждат вашия IP адрес и адреса на канала или радиопотока. Не използваме релето за изграждане на профили на потребителите.  
+(г) Съобщения до нас. Ако ни пишете, получаваме вашия имейл адрес и съобщение и ги използваме само за да отговорим и да обработим вашето искане.  
+(д) Cloudflare и GitHub могат да водят свои технически дневници съгласно собствените си политики.
+
+5. Уебсайт  
+lupoplayer.com е статична информационна страница. Тя не задава бисквитки, не използва средства за анализ или реклама и съхранява във вашия браузър само избрания от вас език и настройките за достъпност (локално хранилище), които остават на вашето устройство. Нашият хостинг доставчик (Cloudflare) обработва вашия IP адрес и заявката, за да достави страницата.
+
+6. Трети страни  
+Вашето устройство се свързва само с: източниците, които сте добавили (плейлисти, потоци, програми, лога); GitHub (проверки за обновявания); сайтове на радиостанции и Apple iTunes Search (заглавия на песни и корици: те получават изпълнителя и заглавието); сървъри за лога и програми; и — само когато натиснете теста на скоростта — тестови сървъри на Cloudflare, Hetzner, OVH или Tele2, ipwho.is (държава на сървъра на доставчика) и, при телевизори, dns.google. Всеки от тях вижда вашия IP адрес и заявката и действа съгласно собствената си политика. Собствениците на източниците, които добавяте, могат да виждат и данните за достъп, които сте въвели за тях, и информация за вашето устройство. Ние не ги контролираме и не носим отговорност за действията им. Магазините за приложения (Google Play, Samsung, LG) събират собствена информация съгласно собствените си правила.
+
+7. Резервни копия  
+Резервно копие се създава само по ваше искане и се запазва там, където изберете. То съдържа адреси на плейлисти и данни за достъп. Ако зададете парола, копието се криптира с нея. Без парола то е защитено само с ключ, вграден в приложението, което не е истинска защита: пазете файла в тайна. Телевизорите Samsung и LG създават и автоматично копие (раздел T2).
+
+8. Разрешения  
+Интернет и състояние на мрежата: възпроизвеждане. Услуга на преден план, заключване на пробуждането и известия: звук при изключен екран. Достъп до файлове: резервни копия и записи. Автоматично стартиране и показване върху други приложения: само ако включите автоматичното стартиране. Инсталиране на пакети: само в директната версия за Android, за обновявания.
+
+9. Деца  
+Приложението е за лица на 18 и повече години. Не събираме съзнателно данни от по-млади лица. Ако смятате, че непълнолетен ни е предоставил данни, пишете ни и ще ги изтрием.
+
+10. Сигурност  
+Използваме разумни мерки (криптирани връзки, където са налични, криптирано хранилище в Android, ограничен достъп до нашия сървър). Никой метод не е напълно сигурен. Вие отговаряте за вашето устройство, PIN кодове, пароли и файлове с резервни копия. Ако узнаем за нарушение, засягащо лични данни, съхранявани на нашия сървър, ще действаме така, както изисква законът, включително ще уведомим органа и засегнатите лица, където това се изисква.
+
+11. Промени  
+Можем да променяме тази Политика. Ако промените са съществени, Приложението отново ще поиска вашето съгласие. Действащата редакция винаги е достъпна в Настройки.
+
+Вашите права
+
+R1. Преглед, поправка и изтриване. Данните на вашето устройство са под ваш контрол: можете да ги разглеждате, променяте, експортирате (резервно копие) или изтривате в Приложението, в системните настройки („Изчистване на данните“) или чрез изтриване на Приложението. За данните, които пазим на нашия сървър (раздел 4(а), (г)), можете да пишете на support@lupoplayer.com, за да попитате какво пазим за вас, да го поправим или да го изтрием. За защита на други лица можем да поискаме да докажете, че връзката, кодът или имейл адресът са ваши. Ще отговорим в рамките на 30 дни.
+
+R2. Израел. Ако се прилага израелският Закон за защита на неприкосновеността на личния живот от 5741-1981 г. (с измененията, включително Поправка 13), имате правата, които той ви дава, включително да прегледате и да поискате поправка или изтриване на лични данни за вас, съхранявани в база данни. Можете да подадете жалба до Органа за защита на неприкосновеността на личния живот.
+
+R3. Европейско икономическо пространство, Обединено кралство и подобни закони. Ако се прилагат GDPR или подобен закон, имате право на достъп, поправка, изтриване, ограничаване, преносимост и възражение, както и право да оттеглите съгласието си по всяко време (това не засяга предишната обработка). Обработваме данни на основание предоставяне на услугата, която сте поискали, нашите законни интереси за сигурност и предотвратяване на злоупотреби, вашето съгласие, където го искаме, и правни задължения. Можете да подадете жалба до своя надзорен орган. Вашите данни могат да се обработват в глобалната мрежа на Cloudflare и от трети страни в други държави; Израел е признат от Европейската комисия за осигуряващ адекватна защита, а нашите доставчици използват собствени гаранции за предаване на данни.
+
+R4. Съединени щати и други места. Не продаваме и не споделяме лични данни за реклама и не ги използваме за профилиране или автоматизирани решения с правно действие. Ако местният ви закон ви дава допълнителни права, пишете ни и ще ги спазим в необходимата степен.
+
+R5. Do Not Track. Приложението и уебсайтът не ви проследяват, така че няма какво да изключите.
+
+R6. Няма задължение да предоставяте данни. Предоставянето на данни на нас е доброволно, но без него услугата с лична връзка или код не може да работи.
+
+R7. Промени в правата. Нищо в тази Политика не намалява права, които не могат да бъдат ограничени от закона на вашата държава.
+
+Преглед на данните
+
+D1. Устройство (остава у вас): плейлисти, потребителски имена и пароли, PIN кодове, любими, настройки, кеш, дневник на грешките, записи, резервни копия. Цел: Приложението да работи. Пази се, докато не го изтриете.
+
+D2. Нашият сървър (само при лична връзка или код): име на връзката, код и парола, номер на устройството, IP адреси (до 30), град и държава, User-Agent, брой и време на използванията, адреси на източници и данни за достъп на списъци, настроени за вас. Цел: доставка, ограничения за устройства, сигурност. Пази се, докато връзката или кодът са активни или до изтриване по искане; неактивни записи могат да бъдат изтривани по всяко време. Виждат се от: оператора и хостинг доставчика.
+
+D3. Реле (канали на два сайта за телевизори Samsung и LG, заглавия на песни в радиото): вашият IP адрес и адресът на потока, само докато гледате такъв канал. Не го съхраняваме за профилиране.
+
+D4. GitHub: IP адрес и заявка при проверка за обновявания (телевизори Samsung и LG; директната версия за Android).
+
+D5. Източници, които сте добавили: те виждат вашия IP адрес, информация за устройството (включително името на плейъра, с което се представя Приложението) и въведените от вас данни за достъп.
+
+D6. Други услуги, които задействате: Apple iTunes Search и сайтове на станции (изпълнител и заглавие), Cloudflare, Hetzner, OVH, Tele2, ipwho.is и dns.google (тест на скоростта).
+
+D7. Дневник на грешките: съхранява се само на устройството и се показва само на вас. Записите могат да съдържат адреси на източници; когато споделяте дневника, вие решавате какво да покажете.
+
+D8. Не се използват рекламни идентификатори, местоположение от устройството, контакти, камера или микрофон.
+
+D9. Получатели на нашите данни: само инфраструктурните доставчици, необходими за работата на услугата (Cloudflare, GitHub), и органи, където законът го изисква. Не продаваме данни.
+
+D10. Автоматизирани решения: няма. Профилиране: няма.
+
+D11. Жалби: първо пишете на support@lupoplayer.com; можете да се обърнете и към органа за защита на данните във вашата държава (в Израел — Органа за защита на неприкосновеността на личния живот; в ЕС — надзорния орган).
+
+Версия за телевизори Samsung и LG — особености (редакция 4, 11 декември 2026 г.)
+
+Следното се отнася за версията за телевизори и има предимство пред текста по-горе, където се различават.
+
+T1. Съхранение. Плейлистите, потребителските имена, паролите и PIN кодовете се съхраняват в уеб хранилището на приложението в телевизора без допълнително криптиране. Всеки с достъп до телевизора може да ги използва.
+
+T2. Автоматично копие. За да оцелеят настройките при преинсталиране, приложението запазва копие от тях в папката „Изтеглени“ на телевизора. Копието е защитено само с ключ, вграден в приложението, а не с лична парола.
+
+T3. Обновявания. Версията за телевизори проверява за нови версии на страницата на оператора в GitHub и ги инсталира сама, без отделно запитване, само ако цифровият подпис на оператора и контролните суми на всички файлове са валидни. GitHub вижда вашия IP адрес.
+
+T4. Реле. Каналите на сайтовете ritsatv.ru и gtrkvainah.ru и функцията за заглавия на песни в радиото се отварят през релейния сървър на оператора в мрежата на Cloudflare: той добавя заглавка, без която тези сайтове не предоставят потока. Релето и Cloudflare виждат вашия IP адрес и адреса на такъв канал или поток. Операторът не използва релето, за да събира информация за вас.
+
+T5. Услуги на трети страни. Тестът на скоростта допълнително се свързва с dns.google, а радио екранът се свързва със сайтове на станции, Apple iTunes Search и meta.hostingradio.ru за заглавието на песента и корицата. Те получават вашия IP адрес.
+
+T6. Лична връзка или код. Ако използвате лична връзка или код на телевизора, прилага се раздел 4(а) от Политиката за поверителност.
+
+---
+
+<a id="cs"></a>  
+## Čeština
+
+Zásady ochrany soukromí — vydání 4, 11. prosince 2026
+
+1. Kdo jsme a čeho se to týká  
+Provozovatelem Lupo Player (dále „Aplikace“, „Program“) je Lupo Player, fyzická osoba v Izraeli („my“, „provozovatel“). Kontakt pro otázky soukromí: support@lupoplayer.com. Tyto Zásady se vztahují na aplikaci pro Android, aplikaci pro televizory Samsung a LG, web lupoplayer.com a služby, které za nimi stojí. Jsou součástí Podmínek používání.
+
+2. Stručně  
+• Žádná reklama, žádné nástroje analytiky ani sledování, žádný prodej dat, žádné účty, žádné profilování.  
+• Vaše playlisty, přihlašovací jména, hesla, PIN kódy, oblíbené a nastavení jsou uloženy ve vašem zařízení.  
+• Náš server o vás přijímá údaje, pouze pokud používáte osobní odkaz (lupoplayer.com/p/…), přihlašujete se šestimístným kódem nebo sledujete televizní kanály a funkce rádia, které procházejí naším přenosovým serverem (články 4 a 5).  
+• Zdroje, které přidáte, a některé služby třetích stran vidí vaši IP adresu a vaše požadavky (článek 6).
+
+3. Co se ukládá ve vašem zařízení  
+Adresy playlistů a přihlašovací jména a hesla, která zadáte; oblíbené, pořadí, vaše vlastní názvy kanálů; nastavení; PIN kódy; nedávno sledované kanály; stažené programy a seznamy kanálů (mezipaměť); protokol chyb; náhodné číslo zařízení; záznam o vašem souhlasu (verze a čas); nahrávky, které pořídíte. V systému Android jsou adresy playlistů a hesla šifrovány klíčem uloženým v systémovém úložišti klíčů a PIN kódy jsou uloženy jako jednosměrný kód s přidanou solí. Na televizorech Samsung a LG webové úložiště takovou ochranu neposkytuje (viz článek T1 níže). Tato data nám nejsou odesílána, s výjimkou případů popsaných v článku 4. Jsou smazána, když aplikaci odstraníte nebo vymažete její data.
+
+4. Co náš server přijímá a ukládá  
+(a) Osobní odkaz nebo kód. Pokud otevřete osobní odkaz nebo se přihlásíte kódem, náš server (služba Cloudflare Workers s úložištěm Cloudflare) přijímá a ukládá: název nebo označení, které jsme vašemu odkazu dali, šestimístné přihlašovací jméno a heslo, náhodné číslo zařízení vytvořené aplikací, vaši IP adresu (uchováváme až 30 posledních různých adres s počtem a časem požadavků), vaši přibližnou polohu (město a zemi odvozené z IP adresy službou Cloudflare), typ prohlížeče nebo aplikace (User-Agent), počet a čas použití a seznam zařízení, která odkaz použila. Na tomto serveru také uchováváme zdrojové adresy a přihlašovací údaje seznamů, které jsme pro vás nastavili. Účel: doručit váš playlist, vynutit limity zařízení, předcházet sdílení a zneužití, chránit bezpečnost a odpovídat na vaše dotazy. Právní základ (kde ho zákon vyžaduje): poskytnutí služby, kterou jste si vyžádali, a náš oprávněný zájem na bezpečnosti a předcházení zneužití. Doba uchování: dokud je odkaz nebo kód aktivní a dokud nás nepožádáte o smazání; neaktivní záznamy můžeme kdykoli smazat.  
+(b) Kontrola aktualizací. Aplikace pro Samsung a LG a přímá (mimo Google Play) aplikace pro Android kontrolují nové verze na stránce provozovatele na GitHubu. GitHub vidí vaši IP adresu podle vlastních zásad. Aplikace sama při této kontrole neodesílá žádné osobní údaje.  
+(c) Přenosový server pro TV. Na televizorech Samsung a LG procházejí kanály ritsatv.ru a gtrkvainah.ru a funkce názvů skladeb v rádiu přenosovým serverem provozovatele v síti Cloudflare. Přenosový server i Cloudflare vidí vaši IP adresu a adresu kanálu nebo rádiového streamu. Přenosový server nepoužíváme k vytváření profilů uživatelů.  
+(d) Zprávy nám. Pokud nám napíšete, obdržíme vaši e-mailovou adresu a zprávu a použijeme je pouze k odpovědi a k vyřízení vaší žádosti.  
+(e) Cloudflare a GitHub mohou uchovávat vlastní technické protokoly podle svých zásad.
+
+5. Web  
+lupoplayer.com je statická informační stránka. Nenastavuje žádné cookies, nepoužívá žádnou analytiku ani reklamní nástroje a ve vašem prohlížeči ukládá pouze zvolený jazyk a nastavení přístupnosti (místní úložiště), která zůstávají ve vašem zařízení. Náš poskytovatel hostingu (Cloudflare) zpracovává vaši IP adresu a požadavek, aby stránku doručil.
+
+6. Třetí strany  
+Vaše zařízení se samo připojuje k: zdrojům, které jste přidali (playlisty, streamy, programy, loga); GitHubu (kontrola aktualizací); webům rádiových stanic a Apple iTunes Search (názvy skladeb a obaly: ty obdrží interpreta a název); serverům s logy a programy; a pouze při stisknutí testu rychlosti k testovacím serverům Cloudflare, Hetzner, OVH nebo Tele2, k ipwho.is (země serveru poskytovatele) a na televizorech k dns.google. Každý z nich vidí vaši IP adresu a požadavek a řídí se vlastními zásadami. Majitelé zdrojů, které přidáte, mohou rovněž vidět přihlašovací údaje, které jste pro ně zadali, a informace o vašem zařízení. Nemáme je pod kontrolou a neneseme odpovědnost za to, co dělají. Obchody s aplikacemi (Google Play, Samsung, LG) shromažďují vlastní informace podle svých pravidel.
+
+7. Záložní kopie  
+Záloha se vytváří pouze na vaši žádost a ukládá se na místo, které zvolíte. Obsahuje adresy playlistů a přihlašovací údaje. Pokud nastavíte heslo, kopie je jím zašifrována. Bez hesla je chráněna pouze klíčem zabudovaným v aplikaci, což není skutečná ochrana: soubor uchovávejte v soukromí. Televizory Samsung a LG také vytvářejí automatickou kopii (článek T2).
+
+8. Oprávnění  
+Internet a stav sítě: přehrávání. Služba na popředí, zámek probuzení a oznámení: zvuk při vypnuté obrazovce. Přístup k souborům: zálohy a nahrávky. Automatické spuštění a zobrazení přes ostatní aplikace: pouze pokud zapnete automatické spuštění. Instalace balíčků: pouze v přímé verzi pro Android, pro aktualizace.
+
+9. Děti  
+Aplikace je určena osobám starším 18 let. Vědomě neshromažďujeme údaje od nikoho mladšího. Pokud se domníváte, že nám nezletilý poskytl údaje, napište nám a my je smažeme.
+
+10. Zabezpečení  
+Používáme přiměřená opatření (šifrovaná spojení, kde jsou dostupná, šifrované úložiště v systému Android, omezený přístup k našemu serveru). Žádná metoda není zcela bezpečná. Za své zařízení, PIN kódy, hesla a soubory záloh odpovídáte vy. Pokud se dozvíme o narušení týkajícím se osobních údajů uložených na našem serveru, budeme postupovat, jak vyžaduje zákon, včetně oznámení úřadu a dotčeným osobám, pokud je to vyžadováno.
+
+11. Změny  
+Tyto Zásady můžeme aktualizovat. Pokud jsou změny podstatné, Aplikace vás znovu požádá o souhlas. Aktuální vydání je vždy k dispozici v Nastavení.
+
+Vaše práva
+
+R1. Nahlížení, oprava a smazání. Data ve vašem zařízení máte pod kontrolou: můžete je zobrazit, změnit, exportovat (záloha) nebo smazat v Aplikaci, v systémovém nastavení („Vymazat data“) nebo odstraněním Aplikace. Pokud jde o data, která uchováváme na našem serveru (článek 4(a), (d)), můžete nám napsat na support@lupoplayer.com a požádat o informaci, co o vás uchováváme, o opravu nebo o smazání. K ochraně ostatních vás můžeme požádat, abyste prokázali, že odkaz, kód nebo e-mailová adresa jsou vaše. Odpovíme do 30 dnů.
+
+R2. Izrael. Pokud se uplatní izraelský zákon o ochraně soukromí 5741-1981 (v platném znění, včetně novely č. 13), máte práva, která vám přiznává, včetně práva nahlížet na osobní údaje vedené o vás v databázi a žádat o jejich opravu nebo smazání. Můžete podat stížnost u Úřadu pro ochranu soukromí.
+
+R3. Evropský hospodářský prostor, Spojené království a obdobné zákony. Pokud se na vás vztahuje GDPR nebo obdobný zákon, máte právo na přístup, opravu, výmaz, omezení zpracování, přenositelnost a vznesení námitky a právo kdykoli odvolat souhlas (což nemá vliv na dřívější zpracování). Údaje zpracováváme na základě poskytování služby, kterou jste si vyžádali, našich oprávněných zájmů na bezpečnosti a předcházení zneužití, vašeho souhlasu, pokud o něj žádáme, a zákonných povinností. Můžete podat stížnost u svého dozorového úřadu. Vaše údaje mohou být zpracovávány v globální síti Cloudflare a třetími stranami v jiných zemích; Evropská komise uznává, že Izrael zajišťuje odpovídající ochranu, a naši poskytovatelé používají vlastní záruky pro předávání údajů.
+
+R4. Spojené státy a jiná místa. Osobní údaje neprodáváme ani nesdílíme pro účely reklamy a nepoužíváme je k profilování ani k automatizovanému rozhodování s právními účinky. Pokud vám váš místní zákon přiznává další práva, napište nám a my je budeme respektovat v požadovaném rozsahu.
+
+R5. Do Not Track. Aplikace ani web vás nesledují, takže není co vypínat.
+
+R6. Žádná povinnost poskytnout údaje. Poskytnutí údajů nám je dobrovolné, ale bez nich nemůže služba osobního odkazu nebo kódu fungovat.
+
+R7. Změny práv. Nic v těchto Zásadách nesnižuje práva, která nelze omezit právem vaší země.
+
+Přehled údajů
+
+D1. Zařízení (zůstává u vás): playlisty, přihlašovací jména a hesla, PIN kódy, oblíbené, nastavení, mezipaměť, protokol chyb, nahrávky, zálohy. Účel: fungování Aplikace. Uchováváno, dokud to nesmažete.
+
+D2. Náš server (pouze osobní odkaz nebo kód): název odkazu, kód a heslo, číslo zařízení, IP adresy (až 30), město a země, User-Agent, počet a čas použití, zdrojové adresy a přihlašovací údaje seznamů nastavených pro vás. Účel: doručení, limity zařízení, bezpečnost. Uchováváno, dokud je odkaz nebo kód aktivní, nebo do smazání na žádost; neaktivní záznamy mohou být kdykoli smazány. Vidí: provozovatel a poskytovatel hostingu.
+
+D3. Přenosový server (televizní kanály dvou webů na Samsung a LG, názvy skladeb v rádiu): vaše IP adresa a adresa streamu, pouze po dobu, kdy takový kanál sledujete. Neukládáme je pro účely profilování.
+
+D4. GitHub: IP adresa a požadavek při kontrole aktualizací (televizory Samsung a LG; přímá verze pro Android).
+
+D5. Zdroje, které jste přidali: vidí vaši IP adresu, informace o zařízení (včetně názvu přehrávače, který Aplikace uvádí) a přihlašovací údaje, které jste zadali.
+
+D6. Další služby, které vyvoláte: Apple iTunes Search a weby stanic (interpret a název), Cloudflare, Hetzner, OVH, Tele2, ipwho.is a dns.google (test rychlosti).
+
+D7. Protokol chyb: uložen pouze v zařízení a zobrazen pouze vám. Záznamy mohou obsahovat zdrojové adresy; když protokol sdílíte, rozhodujete vy, co ukážete.
+
+D8. Nepoužívají se žádné reklamní identifikátory, žádná poloha ze zařízení, žádné kontakty, fotoaparát ani mikrofon.
+
+D9. Příjemci našich dat: pouze poskytovatelé infrastruktury potřební k provozu služby (Cloudflare, GitHub) a úřady, pokud to vyžaduje zákon. Data neprodáváme.
+
+D10. Automatizovaná rozhodnutí: žádná. Profilování: žádné.
+
+D11. Stížnosti: nejprve napište na support@lupoplayer.com; můžete se obrátit také na orgán ochrany osobních údajů své země (v Izraeli Úřad pro ochranu soukromí; v EU dozorový úřad).
+
+Verze pro televizory Samsung a LG — zvláštnosti (vydání 4, 11. prosince 2026)
+
+Následující platí pro verzi pro TV a má přednost před textem výše, pokud se liší.
+
+T1. Úložiště. Playlisty, přihlašovací jména, hesla a PIN kódy se ukládají do webového úložiště aplikace v televizoru bez dodatečného šifrování. Může je použít kdokoli, kdo má k televizoru přístup.
+
+T2. Automatická kopie. Aby nastavení přežilo přeinstalaci, aplikace ukládá jeho kopii do složky Stažené soubory v televizoru. Kopie je chráněna pouze klíčem zabudovaným v aplikaci, nikoli osobním heslem.
+
+T3. Aktualizace. Verze pro TV kontroluje nové verze na stránce provozovatele na GitHubu a instaluje je sama, bez samostatného dotazu, pouze pokud jsou platný digitální podpis provozovatele a kontrolní součty všech souborů. GitHub vidí vaši IP adresu.
+
+T4. Přenosový server. Kanály webů ritsatv.ru a gtrkvainah.ru a funkce názvů skladeb v rádiu se otevírají přes přenosový server provozovatele v síti Cloudflare: ten přidává hlavičku, bez níž tyto weby stream neposkytují. Přenosový server i Cloudflare vidí vaši IP adresu a adresu takového kanálu nebo streamu. Provozovatel přenosový server nepoužívá ke shromažďování informací o vás.
+
+T5. Služby třetích stran. Test rychlosti navíc kontaktuje dns.google a obrazovka rádia kontaktuje weby stanic, Apple iTunes Search a meta.hostingradio.ru kvůli názvu skladby a obalu. Ti obdrží vaši IP adresu.
+
+T6. Osobní odkaz nebo kód. Pokud na televizoru používáte osobní odkaz nebo kód, platí článek 4(a) Zásad ochrany soukromí.
+
+---
+
+<a id="pl"></a>  
+## Polski
+
+Polityka prywatności — wydanie 4, 11 grudnia 2026
+
+1. Kim jesteśmy i czego dotyczy ta Polityka  
+Operatorem Lupo Player („Aplikacja”, „Program”) jest Lupo Player, osoba prywatna w Izraelu („my”, „operator”). Kontakt w sprawie prywatności: support@lupoplayer.com. Ta Polityka dotyczy aplikacji na Androida, aplikacji na telewizory Samsung i LG, strony lupoplayer.com oraz usług, które za nimi stoją. Stanowi część Warunków korzystania.
+
+2. W skrócie  
+• Brak reklam, narzędzi analitycznych i śledzących, sprzedaży danych, kont i profilowania.  
+• Twoje playlisty, loginy, hasła, kody PIN, ulubione i ustawienia są przechowywane na Twoim urządzeniu.  
+• Nasz serwer odbiera dane o Tobie tylko wtedy, gdy korzystasz z osobistego linku (lupoplayer.com/p/…) lub logujesz się sześciocyfrowym kodem, albo oglądasz kanały telewizyjne i korzystasz z funkcji radiowych, które przechodzą przez nasz przekaźnik (punkty 4 i 5).  
+• Dodane przez Ciebie źródła oraz niektóre usługi stron trzecich widzą Twój adres IP i żądania (punkt 6).
+
+3. Co jest przechowywane na Twoim urządzeniu  
+Adresy playlist oraz loginy i hasła, które wpisujesz; ulubione, kolejność, własne nazwy kanałów; ustawienia; kody PIN; ostatnio oglądane kanały; pobrane przewodniki i listy kanałów (pamięć podręczna); dziennik błędów; losowy numer urządzenia; zapis Twojej zgody (wersja i czas); wykonane przez Ciebie nagrania. Na Androidzie adresy playlist i hasła są szyfrowane kluczem przechowywanym w systemowym magazynie kluczy, a kody PIN są przechowywane w postaci jednokierunkowego kodu z solą. Na telewizorach Samsung i LG pamięć webowa nie zapewnia takiej ochrony (zob. punkt T1 poniżej). Te dane nie są wysyłane do nas, z wyjątkiem przypadków opisanych w punkcie 4. Są usuwane po usunięciu aplikacji lub wyczyszczeniu jej danych.
+
+4. Co nasz serwer odbiera i przechowuje  
+(a) Osobisty link lub kod. Jeśli otwierasz osobisty link lub logujesz się kodem, nasz serwer (usługa Cloudflare Workers z pamięcią Cloudflare) odbiera i przechowuje: nazwę lub etykietę nadaną Twojemu linkowi, sześciocyfrowy login i hasło, losowy numer urządzenia wygenerowany przez aplikację, Twój adres IP (przechowujemy do 30 ostatnich różnych adresów wraz z liczbą i czasem żądań), Twoją przybliżoną lokalizację (miasto i kraj ustalone przez Cloudflare na podstawie adresu IP), typ przeglądarki lub aplikacji (User-Agent), liczbę i czas użyć oraz listę urządzeń, które korzystały z linku. Na tym serwerze przechowujemy również adresy źródeł i dane logowania do list, które dla Ciebie skonfigurowaliśmy. Cel: dostarczenie Twojej playlisty, egzekwowanie limitów urządzeń, zapobieganie udostępnianiu i nadużyciom, ochrona bezpieczeństwa oraz odpowiadanie na Twoje pytania. Podstawa prawna (tam, gdzie prawo jej wymaga): świadczenie żądanej przez Ciebie usługi oraz nasz prawnie uzasadniony interes w zakresie bezpieczeństwa i zapobiegania nadużyciom. Okres przechowywania: dopóki link lub kod jest aktywny i do czasu Twojej prośby o usunięcie; nieaktywne wpisy możemy też usunąć w dowolnym momencie.  
+(b) Sprawdzanie aktualizacji. Aplikacja na Samsung i LG oraz bezpośrednia (spoza Google Play) aplikacja na Androida sprawdzają nowe wersje na stronie operatora w serwisie GitHub. GitHub widzi Twój adres IP zgodnie z własną polityką. Sama aplikacja nie wysyła w tym sprawdzeniu żadnych danych osobowych.  
+(c) Przekaźnik TV. Na telewizorach Samsung i LG kanały ritsatv.ru i gtrkvainah.ru oraz funkcja tytułów utworów w radiu przechodzą przez serwer przekaźnikowy operatora w sieci Cloudflare. Przekaźnik i Cloudflare widzą Twój adres IP oraz adres kanału lub strumienia radiowego. Nie używamy przekaźnika do tworzenia profili użytkowników.  
+(d) Wiadomości do nas. Jeśli do nas piszesz, otrzymujemy Twój adres e-mail i wiadomość i używamy ich wyłącznie do odpowiedzi i obsługi Twojej sprawy.  
+(e) Cloudflare i GitHub mogą prowadzić własne dzienniki techniczne zgodnie ze swoimi politykami.
+
+5. Strona internetowa  
+lupoplayer.com jest statyczną stroną informacyjną. Nie ustawia plików cookie, nie używa narzędzi analitycznych ani reklamowych i zapisuje w Twojej przeglądarce tylko wybrany język i ustawienia dostępności (pamięć lokalna), które pozostają na Twoim urządzeniu. Nasz dostawca hostingu (Cloudflare) przetwarza Twój adres IP i żądanie w celu dostarczenia strony.
+
+6. Strony trzecie  
+Twoje urządzenie samo łączy się z: dodanymi przez Ciebie źródłami (playlisty, strumienie, przewodniki, logo); GitHubem (sprawdzanie aktualizacji); stronami stacji radiowych i Apple iTunes Search (tytuły utworów i okładki: otrzymują wykonawcę i tytuł); serwerami logo i przewodników; oraz, wyłącznie po naciśnięciu testu szybkości, serwerami testowymi Cloudflare, Hetzner, OVH lub Tele2, ipwho.is (kraj serwera dostawcy), a na telewizorach także dns.google. Każdy z nich widzi Twój adres IP i żądanie i działa zgodnie z własną polityką. Właściciele dodanych przez Ciebie źródeł mogą też widzieć dane logowania, które dla nich wpisałeś(-aś), oraz informacje o Twoim urządzeniu. Nie kontrolujemy ich i nie odpowiadamy za ich działania. Sklepy z aplikacjami (Google Play, Samsung, LG) zbierają własne informacje zgodnie ze swoimi zasadami.
+
+7. Kopie zapasowe  
+Kopia zapasowa jest tworzona tylko na Twoje żądanie i zapisywana w wybranym przez Ciebie miejscu. Zawiera adresy playlist i dane logowania. Jeśli ustawisz hasło, kopia jest nim szyfrowana. Bez hasła chroni ją tylko klucz wbudowany w aplikację, co nie jest prawdziwą ochroną: zachowaj plik w tajemnicy. Telewizory Samsung i LG tworzą także automatyczną kopię (punkt T2).
+
+8. Uprawnienia  
+Internet i stan sieci: odtwarzanie. Usługa pierwszoplanowa, blokada uśpienia i powiadomienia: dźwięk przy wyłączonym ekranie. Dostęp do plików: kopie zapasowe i nagrania. Autostart i wyświetlanie nad innymi aplikacjami: tylko jeśli włączysz autostart. Instalowanie pakietów: tylko w bezpośredniej wersji na Androida, w celu aktualizacji.
+
+9. Dzieci  
+Aplikacja jest przeznaczona dla osób w wieku 18 lat i starszych. Świadomie nie zbieramy danych od osób młodszych. Jeśli uważasz, że osoba niepełnoletnia przekazała nam dane, napisz do nas, a my je usuniemy.
+
+10. Bezpieczeństwo  
+Stosujemy rozsądne środki (szyfrowane połączenia tam, gdzie są dostępne, szyfrowane przechowywanie na Androidzie, ograniczony dostęp do naszego serwera). Żadna metoda nie jest całkowicie bezpieczna. Odpowiadasz za swoje urządzenie, kody PIN, hasła i pliki kopii zapasowych. Jeśli dowiemy się o naruszeniu dotyczącym danych osobowych przechowywanych na naszym serwerze, postąpimy zgodnie z wymogami prawa, w tym powiadomimy organ nadzorczy i osoby, których dotyczy naruszenie, tam, gdzie jest to wymagane.
+
+11. Zmiany  
+Możemy aktualizować tę Politykę. Jeśli zmiany są istotne, Aplikacja ponownie poprosi o Twoją zgodę. Aktualne wydanie jest zawsze dostępne w Ustawieniach.
+
+Twoje prawa
+
+R1. Wgląd, sprostowanie i usunięcie. Dane na Twoim urządzeniu pozostają pod Twoją kontrolą: możesz je przeglądać, zmieniać, eksportować (kopia zapasowa) lub usuwać w Aplikacji, w ustawieniach systemu („Wyczyść dane”) albo przez usunięcie Aplikacji. W sprawie danych, które przechowujemy na naszym serwerze (punkt 4(a), (d)), możesz napisać na adres support@lupoplayer.com, aby zapytać, jakie dane o Tobie posiadamy, poprosić o ich sprostowanie lub usunięcie. Aby chronić inne osoby, możemy poprosić Cię o udowodnienie, że link, kod lub adres e-mail należy do Ciebie. Odpowiemy w ciągu 30 dni.
+
+R2. Izrael. Jeśli ma zastosowanie izraelska ustawa o ochronie prywatności z 1981 r. (5741-1981) (z późniejszymi zmianami, w tym nowelizacją nr 13), przysługują Ci prawa, które z niej wynikają, w tym prawo wglądu oraz żądania sprostowania lub usunięcia danych osobowych o Tobie przechowywanych w bazie danych. Możesz złożyć skargę do Urzędu Ochrony Prywatności (Privacy Protection Authority).
+
+R3. Europejski Obszar Gospodarczy, Wielka Brytania i podobne przepisy. Jeśli ma do Ciebie zastosowanie RODO lub podobne prawo, przysługuje Ci prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych i sprzeciwu oraz prawo do cofnięcia zgody w dowolnym momencie (nie wpływa to na wcześniejsze przetwarzanie). Przetwarzamy dane na podstawie świadczenia żądanej przez Ciebie usługi, naszych prawnie uzasadnionych interesów w zakresie bezpieczeństwa i zapobiegania nadużyciom, Twojej zgody tam, gdzie o nią prosimy, oraz obowiązków prawnych. Możesz złożyć skargę do swojego organu nadzorczego. Twoje dane mogą być przetwarzane w globalnej sieci Cloudflare oraz przez strony trzecie w innych krajach; Komisja Europejska uznaje Izrael za kraj zapewniający odpowiedni stopień ochrony, a nasi dostawcy stosują własne zabezpieczenia transferów.
+
+R4. Stany Zjednoczone i inne miejsca. Nie sprzedajemy danych osobowych ani nie udostępniamy ich w celach reklamowych i nie używamy ich do profilowania ani do zautomatyzowanych decyzji wywołujących skutki prawne. Jeśli lokalne prawo przyznaje Ci dodatkowe prawa, napisz do nas, a uszanujemy je w wymaganym zakresie.
+
+R5. Do Not Track. Aplikacja i strona internetowa Cię nie śledzą, więc nie ma czego wyłączać.
+
+R6. Brak obowiązku podania danych. Podanie nam danych jest dobrowolne, ale bez nich usługa osobistego linku lub kodu nie może działać.
+
+R7. Zmiany praw. Nic w tej Polityce nie ogranicza praw, których nie można ograniczyć na mocy prawa Twojego kraju.
+
+Przegląd danych
+
+D1. Urządzenie (zostaje u Ciebie): playlisty, loginy i hasła, kody PIN, ulubione, ustawienia, pamięć podręczna, dziennik błędów, nagrania, kopie zapasowe. Cel: działanie Aplikacji. Przechowywane do czasu, aż je usuniesz.
+
+D2. Nasz serwer (tylko osobisty link lub kod): nazwa linku, kod i hasło, numer urządzenia, adresy IP (do 30), miasto i kraj, User-Agent, liczba i czas użyć, adresy źródeł i dane logowania do list skonfigurowanych dla Ciebie. Cel: dostarczanie, limity urządzeń, bezpieczeństwo. Przechowywane, dopóki link lub kod jest aktywny, albo do usunięcia na żądanie; nieaktywne wpisy mogą być usunięte w dowolnym momencie. Widoczne dla: operatora i dostawcy hostingu.
+
+D3. Przekaźnik (kanały telewizorów Samsung i LG z dwóch stron, tytuły utworów w radiu): Twój adres IP i adres strumienia, tylko w czasie oglądania takiego kanału. Nie przechowujemy go w celu profilowania.
+
+D4. GitHub: adres IP i żądanie podczas sprawdzania aktualizacji (telewizory Samsung i LG; bezpośrednia wersja na Androida).
+
+D5. Dodane przez Ciebie źródła: widzą Twój adres IP, informacje o urządzeniu (w tym nazwę odtwarzacza, którą przedstawia Aplikacja) oraz wpisane przez Ciebie dane logowania.
+
+D6. Inne usługi, które uruchamiasz: Apple iTunes Search i strony stacji (wykonawca i tytuł), Cloudflare, Hetzner, OVH, Tele2, ipwho.is i dns.google (test szybkości).
+
+D7. Dziennik błędów: przechowywany tylko na urządzeniu i pokazywany tylko Tobie. Wpisy mogą zawierać adresy źródeł; gdy udostępniasz dziennik, sam decydujesz, co pokazać.
+
+D8. Nie są używane identyfikatory reklamowe, lokalizacja z urządzenia, kontakty, aparat ani mikrofon.
+
+D9. Odbiorcy naszych danych: wyłącznie dostawcy infrastruktury niezbędni do działania usługi (Cloudflare, GitHub) oraz organy władzy, gdy wymaga tego prawo. Nie sprzedajemy danych.
+
+D10. Zautomatyzowane decyzje: brak. Profilowanie: brak.
+
+D11. Skargi: najpierw napisz na adres support@lupoplayer.com; możesz też zwrócić się do organu ochrony danych w swoim kraju (w Izraelu — Urząd Ochrony Prywatności, w UE — organ nadzorczy).
+
+Wersja na telewizory Samsung i LG — szczegóły (wydanie 4, 11 grudnia 2026)
+
+Poniższe postanowienia dotyczą wersji na telewizory i mają pierwszeństwo przed powyższym tekstem tam, gdzie się różnią.
+
+T1. Przechowywanie. Playlisty, loginy, hasła i kody PIN są przechowywane w pamięci webowej aplikacji na telewizorze bez dodatkowego szyfrowania. Może z nich skorzystać każdy, kto ma dostęp do telewizora.
+
+T2. Kopia automatyczna. Aby ustawienia przetrwały ponowną instalację, aplikacja zapisuje ich kopię w folderze Pobrane telewizora. Kopia jest chroniona tylko kluczem wbudowanym w aplikację, a nie osobistym hasłem.
+
+T3. Aktualizacje. Wersja na telewizory sprawdza nowe wersje na stronie operatora w serwisie GitHub i instaluje je sama, bez osobnego pytania, tylko jeśli podpis cyfrowy operatora i sumy kontrolne wszystkich plików są prawidłowe. GitHub widzi Twój adres IP.
+
+T4. Przekaźnik. Kanały stron ritsatv.ru i gtrkvainah.ru oraz funkcja tytułów utworów w radiu są otwierane przez serwer przekaźnikowy operatora w sieci Cloudflare: dodaje on nagłówek, bez którego te strony nie udostępniają strumienia. Przekaźnik i Cloudflare widzą Twój adres IP oraz adres takiego kanału lub strumienia. Operator nie używa przekaźnika do zbierania informacji o Tobie.
+
+T5. Usługi stron trzecich. Test szybkości dodatkowo łączy się z dns.google, a ekran radia łączy się ze stronami stacji, Apple iTunes Search i meta.hostingradio.ru w celu pobrania tytułu utworu i okładki. Otrzymują one Twój adres IP.
+
+T6. Osobisty link lub kod. Jeśli korzystasz z osobistego linku lub kodu na telewizorze, zastosowanie ma punkt 4(a) Polityki prywatności.
+
+---
+
+<a id="kk"></a>  
+## Қазақша
+
+Құпиялылық саясаты — 4-басылым, 2026 жылғы 11 желтоқсан
+
+1. Біз кімбіз және бұл нені қамтиды  
+Lupo Player («Қолданба», «Бағдарлама») операторы — Израильдегі жеке тұлға Lupo Player («біз», «оператор»). Құпиялылық жөніндегі байланыс: support@lupoplayer.com. Бұл Саясат Android қолданбасын, Samsung және LG теледидар қолданбасын, lupoplayer.com веб-сайтын және олардың артындағы қызметтерді қамтиды. Ол Пайдалану шарттарының бөлігі болып табылады.
+
+2. Қысқаша  
+• Жарнама жоқ, аналитика немесе бақылау құралдары жоқ, деректер сатылмайды, аккаунттар жоқ, профильдеу жоқ.  
+• Плейлисттеріңіз, логиндеріңіз, құпия сөздеріңіз, PIN-кодтарыңыз, таңдаулыларыңыз және баптауларыңыз құрылғыңызда сақталады.  
+• Біздің серверіміз сіз туралы деректерді тек жеке сілтемені (lupoplayer.com/p/…) пайдаланғанда, алты таңбалы код арқылы кіргенде немесе біздің релеміз арқылы өтетін теледидар арналары мен радио мүмкіндіктерін көргенде ғана алады (4 және 5-бөлімдер).  
+• Өзіңіз қосқан көздер және кейбір үшінші тарап қызметтері IP мекенжайыңызды және сұрауларыңызды көреді (6-бөлім).
+
+3. Құрылғыңызда не сақталады  
+Плейлист мекенжайлары және сіз енгізген логиндер мен құпия сөздер; таңдаулылар, реті, арналардың өз атаулары; баптаулар; PIN-кодтар; соңғы көрілген арналар; жүктелген телегидтер мен арналар тізімдері (кэш); қателер журналы; кездейсоқ құрылғы нөмірі; келісіміңіздің жазбасы (нұсқасы мен уақыты); сіз жасаған жазбалар. Android-те плейлист мекенжайлары мен құпия сөздер жүйелік кілттер қоймасында сақталатын кілтпен шифрланады, ал PIN-кодтар тұздалған бір бағытты код түрінде сақталады. Samsung және LG теледидарларында веб-сақтау мұндай қорғанысты қамтамасыз етпейді (төмендегі T1 бөлімін қараңыз). Бұл деректер бізге жіберілмейді, 4-бөлімде сипатталған жағдайларды қоспағанда. Қолданбаны жойғанда немесе деректерін тазалағанда олар жойылады.
+
+4. Біздің сервер нені алады және сақтайды  
+(a) Жеке сілтеме немесе код. Жеке сілтемені ашсаңыз немесе код арқылы кірсеңіз, біздің серверіміз (Cloudflare сақтау орнымен жұмыс істейтін Cloudflare Workers қызметі) мыналарды алып, сақтайды: сілтемеңізге біз берген атау немесе белгі, алты таңбалы логин мен құпия сөз, қолданба жасаған кездейсоқ құрылғы нөмірі, IP мекенжайыңыз (нөмірімен және сұрау уақытымен бірге соңғы 30-ға дейінгі әртүрлі мекенжайды сақтаймыз), шамамен орналасқан жеріңіз (Cloudflare IP мекенжайынан анықтайтын қала мен ел), браузер немесе қолданба түрі (User-Agent), пайдалану саны мен уақыты, сілтемені пайдаланған құрылғылар тізімі. Сондай-ақ сол серверде сіз үшін бапталған тізімдердің көз мекенжайлары мен тіркелгі деректерін сақтаймыз. Мақсаты: плейлистіңізді жеткізу, құрылғы шектеулерін қамтамасыз ету, бөлісуге және теріс пайдалануға жол бермеу, қауіпсіздікті қорғау және сұрақтарыңызға жауап беру. Құқықтық негіз (заң оны талап ететін жерде): сіз сұраған қызметті көрсету және қауіпсіздік пен теріс пайдаланудың алдын алудағы біздің заңды мүддеміз. Сақтау мерзімі: сілтеме немесе код белсенді болғанша және сіз оны жоюды сұрағанға дейін; сондай-ақ белсенді емес жазбаларды кез келген уақытта жоя аламыз.  
+(b) Жаңартуларды тексеру. Samsung және LG қолданбасы және тікелей (Google Play арқылы емес) Android қолданбасы жаңа нұсқаларды оператордың GitHub бетінен тексереді. GitHub IP мекенжайыңызды өз саясатына сәйкес көреді. Қолданбаның өзі бұл тексеруде ешқандай жеке деректер жібермейді.  
+(c) Теледидар релесі. Samsung және LG теледидарларында ritsatv.ru және gtrkvainah.ru арналары мен радионың ән атауларын көрсету мүмкіндігі Cloudflare желісіндегі оператордың реле сервері арқылы өтеді. Реле мен Cloudflare IP мекенжайыңызды және арнаның немесе радио ағынының мекенжайын көреді. Біз релені пайдаланушылардың профильдерін құру үшін пайдаланбаймыз.  
+(d) Бізге хабарламалар. Бізге жазсаңыз, электрондық пошта мекенжайыңызды және хабарламаңызды аламыз және оларды тек жауап беру және сұрауыңызды өңдеу үшін пайдаланамыз.  
+(e) Cloudflare және GitHub өздерінің техникалық журналдарын өз саясатына сәйкес сақтауы мүмкін.
+
+5. Веб-сайт  
+lupoplayer.com — статикалық ақпараттық бет. Ол cookie-файлдарды орнатпайды, аналитика немесе жарнама құралдарын пайдаланбайды және браузеріңізде тек таңдаған тіліңізді және қолжетімділік баптауларыңызды (жергілікті сақтау) сақтайды, олар құрылғыңызда қалады. Біздің хостинг провайдеріміз (Cloudflare) бетті жеткізу үшін IP мекенжайыңызды және сұрауыңызды өңдейді.
+
+6. Үшінші тараптар  
+Құрылғыңыз мыналарға өзі қосылады: сіз қосқан көздерге (плейлисттер, ағындар, телегидтер, логотиптер); GitHub-қа (жаңартуларды тексеру); радиостанция сайттарына және Apple iTunes Search-ке (ән атаулары мен мұқабалары: олар орындаушы мен атауды алады); логотип және телегид серверлеріне; және тек жылдамдық сынағын басқанда ғана Cloudflare, Hetzner, OVH немесе Tele2 сынақ серверлеріне, ipwho.is-ке (провайдер серверінің елі) және теледидарларда dns.google-ға. Олардың әрқайсысы IP мекенжайыңызды және сұрауыңызды көреді және өз саясатына сәйкес әрекет етеді. Сіз қосқан көздердің иелері олар үшін енгізген тіркелгі деректеріңізді және құрылғыңыз туралы ақпаратты да көре алады. Біз оларды бақыламаймыз және олардың әрекеттері үшін жауап бермейміз. Қолданба дүкендері (Google Play, Samsung, LG) өз ақпаратын өз ережелеріне сәйкес жинайды.
+
+7. Сақтық көшірмелер  
+Сақтық көшірме тек сіздің сұрауыңыз бойынша жасалады және өзіңіз таңдаған жерде сақталады. Оның құрамында плейлист мекенжайлары мен тіркелгі деректері бар. Құпия сөз орнатсаңыз, көшірме сонымен шифрланады. Құпия сөзсіз ол тек қолданбаға кіріктірілген кілтпен қорғалады, бұл нақты қорғаныс емес: файлды құпия ұстаңыз. Samsung және LG теледидарлары автоматты көшірме де жасайды (T2 бөлімі).
+
+8. Рұқсаттар  
+Интернет және желі күйі: ойнату. Алдыңғы план қызметі, wake lock және хабарландырулар: экран өшірулі кездегі дыбыс. Файлдарға қолжетімділік: сақтық көшірмелер мен жазбалар. Автоіске қосу және басқа қолданбалардың үстінен көрсету: тек автоіске қосуды қоссаңыз. Пакеттерді орнату: тек тікелей Android нұсқасында, жаңартулар үшін.
+
+9. Балалар  
+Қолданба 18 жас және одан жоғары адамдарға арналған. Біз одан жасы кіші ешкімнен деректерді біле тұра жинамаймыз. Кәмелетке толмаған адам бізге деректер берді деп есептесеңіз, бізге жазыңыз, біз оларды жоямыз.
+
+10. Қауіпсіздік  
+Біз негізді шараларды қолданамыз (мүмкін болған жерде шифрланған қосылыстар, Android-те шифрланған сақтау, серверімізге қолжетімділікті шектеу). Ешбір әдіс толық қауіпсіз емес. Құрылғыңыз, PIN-кодтарыңыз, құпия сөздеріңіз және сақтық көшірме файлдарыңыз үшін өзіңіз жауаптысыз. Серверімізде сақталған жеке деректерге әсер ететін бұзылу туралы білсек, заң талап еткендей әрекет етеміз, оның ішінде талап етілген жағдайда уәкілетті органды және зардап шеккен тұлғаларды хабардар етеміз.
+
+11. Өзгерістер  
+Біз осы Саясатты жаңарта аламыз. Өзгерістер елеулі болса, Қолданба келісіміңізді қайтадан сұрайды. Ағымдағы басылым әрдайым Баптауларда қолжетімді.
+
+Сіздің құқықтарыңыз
+
+R1. Қарап шығу, түзету және жою. Құрылғыңыздағы деректер сіздің бақылауыңызда: оларды Қолданбада, жүйелік баптауларда («Деректерді тазалау») немесе Қолданбаны жою арқылы қарап шыға, өзгерте, экспорттай (сақтық көшірме) немесе жоя аласыз. Біздің серверімізде сақталатын деректер үшін (4(a), (d) бөлімдері) сіз туралы не сақтайтынымызды сұрау, оны түзету немесе жою үшін support@lupoplayer.com мекенжайына жаза аласыз. Басқаларды қорғау үшін сілтеменің, кодтың немесе электрондық пошта мекенжайының сізге тиесілі екенін дәлелдеуді сұрауымыз мүмкін. Біз 30 күн ішінде жауап береміз.
+
+R2. Израиль. Егер Израильдің 5741-1981 жылғы Жеке өмірді қорғау туралы заңы (өзгерістерімен, оның ішінде 13-түзетумен) қолданылса, сізде ол беретін құқықтар бар, оның ішінде дерекқорда сіз туралы сақталған жеке деректермен танысу және оларды түзетуді немесе жоюды сұрау құқығы. Сіз Жеке өмірді қорғау органына шағымдана аласыз.
+
+R3. Еуропалық экономикалық аймақ, Ұлыбритания және ұқсас заңдар. Егер сізге GDPR немесе ұқсас заң қолданылса, сізде қол жеткізу, түзету, жою, шектеу, тасымалдау және қарсылық білдіру құқықтары, сондай-ақ келісімді кез келген уақытта қайтарып алу құқығы бар (бұл бұрынғы өңдеуге әсер етпейді). Біз деректерді сіз сұраған қызметті көрсету, қауіпсіздік пен теріс пайдаланудың алдын алудағы заңды мүдделеріміз, біз сұраған жағдайда сіздің келісіміңіз және заңдық міндеттемелер негізінде өңдейміз. Сіз өзіңіздің қадағалаушы органыңызға шағымдана аласыз. Деректеріңіз жаһандық Cloudflare желісінде және басқа елдердегі үшінші тараптармен өңделуі мүмкін; Еуропалық комиссия Израильді тиісті қорғауды қамтамасыз ететін ел деп таниды, ал біздің провайдерлеріміз өздерінің тасымалдау қауіпсіздік шараларын қолданады.
+
+R4. Америка Құрама Штаттары және басқа жерлер. Біз жеке деректерді жарнама үшін сатпаймыз және бөліспейміз, оларды профильдеу немесе заңдық салдары бар автоматтандырылған шешімдер үшін пайдаланбаймыз. Жергілікті заңыңыз қосымша құқықтар берсе, бізге жазыңыз, біз оларды талап етілген шамада сақтаймыз.
+
+R5. Do Not Track. Қолданба мен веб-сайт сізді бақыламайды, сондықтан өшіретін ештеңе жоқ.
+
+R6. Деректер беру міндеті жоқ. Бізге деректер беру ерікті, бірақ онсыз жеке сілтеме немесе код қызметі жұмыс істей алмайды.
+
+R7. Құқықтардың өзгеруі. Осы Саясаттағы ешнәрсе еліңіздің заңымен шектеуге болмайтын құқықтарды азайтпайды.
+
+Деректерге шолу
+
+D1. Құрылғы (сізде қалады): плейлисттер, логиндер мен құпия сөздер, PIN-кодтар, таңдаулылар, баптаулар, кэш, қателер журналы, жазбалар, сақтық көшірмелер. Мақсаты: Қолданба жұмыс істеуі. Сіз жойғанға дейін сақталады.
+
+D2. Біздің сервер (тек жеке сілтеме немесе код): сілтеме атауы, код және құпия сөз, құрылғы нөмірі, IP мекенжайлары (30-ға дейін), қала және ел, User-Agent, пайдалану саны мен уақыты, сіз үшін бапталған тізімдердің көз мекенжайлары мен тіркелгі деректері. Мақсаты: жеткізу, құрылғы шектеулері, қауіпсіздік. Сілтеме немесе код белсенді болғанша немесе сұрау бойынша жойылғанша сақталады; белсенді емес жазбалар кез келген уақытта жойылуы мүмкін. Кім көреді: оператор және хостинг провайдері.
+
+D3. Реле (екі сайттың Samsung және LG теледидар арналары, радио ән атаулары): IP мекенжайыңыз және ағын мекенжайы, тек осындай арнаны көргенде ғана. Біз оны профильдеу үшін сақтамаймыз.
+
+D4. GitHub: жаңартуларды тексергенде IP мекенжайы және сұрау (Samsung және LG теледидары; тікелей Android нұсқасы).
+
+D5. Сіз қосқан көздер: олар IP мекенжайыңызды, құрылғы туралы ақпаратты (Қолданба көрсететін ойнатқыш атауын қоса) және сіз енгізген тіркелгі деректерін көреді.
+
+D6. Сіз іске қосатын басқа қызметтер: Apple iTunes Search және станция сайттары (орындаушы мен атауы), Cloudflare, Hetzner, OVH, Tele2, ipwho.is және dns.google (жылдамдық сынағы).
+
+D7. Қателер журналы: тек құрылғыда сақталады және тек сізге көрсетіледі. Жазбаларда көз мекенжайлары болуы мүмкін; журналды бөліскенде нені көрсететініңізді өзіңіз шешесіз.
+
+D8. Жарнамалық идентификаторлар, құрылғыдан орналасқан жер, контактілер, камера немесе микрофон пайдаланылмайды.
+
+D9. Деректеріміздің алушылары: тек қызметті іске қосу үшін қажетті инфрақұрылым провайдерлері (Cloudflare, GitHub) және заң талап еткен жағдайда билік органдары. Біз деректерді сатпаймыз.
+
+D10. Автоматтандырылған шешімдер: жоқ. Профильдеу: жоқ.
+
+D11. Шағымдар: алдымен support@lupoplayer.com мекенжайына жазыңыз; сондай-ақ еліңіздің деректерді қорғау органына жүгінуіңізге болады (Израильде — Жеке өмірді қорғау органы; ЕО-да — қадағалаушы орган).
+
+Samsung және LG теледидар нұсқасы — ерекшеліктері (4-басылым, 2026 жылғы 11 желтоқсан)
+
+Төмендегілер теледидар нұсқасына қолданылады және айырмашылық болған жерде жоғарыдағы мәтіннен басым болады.
+
+T1. Сақтау. Плейлисттер, логиндер, құпия сөздер және PIN-кодтар теледидардағы қолданбаның веб-қоймасында қосымша шифрлаусыз сақталады. Теледидарға қолжетімділігі бар кез келген адам оларды пайдалана алады.
+
+T2. Автоматты көшірме. Баптаулар қайта орнатудан кейін сақталуы үшін қолданба олардың көшірмесін теледидардың «Жүктемелер» қалтасына сақтайды. Көшірме жеке құпия сөзбен емес, тек қолданбаға кіріктірілген кілтпен қорғалады.
+
+T3. Жаңартулар. Теледидар нұсқасы жаңа нұсқаларды оператордың GitHub бетінен тексереді және оларды жеке сұраусыз өзі орнатады, тек оператордың цифрлық қолтаңбасы мен барлық файлдардың бақылау сомалары жарамды болған жағдайда ғана. GitHub IP мекенжайыңызды көреді.
+
+T4. Реле. ritsatv.ru және gtrkvainah.ru сайттарының арналары және радионың ән атауларын көрсету мүмкіндігі Cloudflare желісіндегі оператордың реле сервері арқылы ашылады: ол тақырып қосады, онсыз бұл сайттар ағынды бермейді. Реле мен Cloudflare IP мекенжайыңызды және осындай арнаның немесе ағынның мекенжайын көреді. Оператор релені сіз туралы ақпарат жинау үшін пайдаланбайды.
+
+T5. Үшінші тарап қызметтері. Жылдамдық сынағы қосымша dns.google-ға қосылады, ал радио экраны ән атауы мен мұқабасы үшін станция сайттарына, Apple iTunes Search-ке және meta.hostingradio.ru-ға қосылады. Олар IP мекенжайыңызды алады.
+
+T6. Жеке сілтеме немесе код. Теледидарда жеке сілтемені немесе кодты пайдалансаңыз, Құпиялылық саясатының 4(a) бөлімі қолданылады.
+
+---
+
+<a id="uz"></a>  
+## Oʻzbekcha
+
+Maxfiylik siyosati — 4-tahrir, 2026-yil 11-dekabr
+
+1. Biz kimmiz va bu nimani qamrab oladi  
+Lupo Player (“Ilova”, “Dastur”) operatori — Isroildagi jismoniy shaxs Lupo Player (“biz”, “operator”). Maxfiylik boʻyicha aloqa: support@lupoplayer.com. Ushbu Siyosat Android ilovasini, Samsung va LG televizorlari uchun ilovani, lupoplayer.com veb-saytini va ular ortidagi xizmatlarni qamrab oladi. U Foydalanish shartlarining bir qismi hisoblanadi.
+
+2. Qisqacha  
+• Reklama yoʻq, analitika yoki kuzatuv vositalari yoʻq, maʼlumotlar sotilmaydi, akkauntlar yoʻq, profillash yoʻq.  
+• Pleylistlaringiz, loginlaringiz, parollaringiz, PIN-kodlaringiz, sevimlilaringiz va sozlamalaringiz qurilmangizda saqlanadi.  
+• Serverimiz siz haqingizdagi maʼlumotlarni faqat shaxsiy havoladan (lupoplayer.com/p/…) foydalansangiz, olti xonali kod bilan kirsangiz yoki bizning relay orqali oʻtadigan TV kanallari va radio funksiyalarini koʻrsangiz qabul qiladi (4 va 5-boʻlimlar).  
+• Siz qoʻshgan manbalar va baʼzi uchinchi tomon xizmatlari IP-manzilingiz va soʻrovlaringizni koʻradi (6-boʻlim).
+
+3. Qurilmangizda nimalar saqlanadi  
+Pleylist manzillari hamda siz kiritgan login va parollar; sevimlilar, tartib, kanallarning oʻzingiz bergan nomlari; sozlamalar; PIN-kodlar; yaqinda koʻrilgan kanallar; yuklab olingan teledasturlar va kanallar roʻyxatlari (kesh); xatolar jurnali; tasodifiy qurilma raqami; roziligingiz qaydi (versiya va vaqt); siz qilgan yozuvlar. Androidda pleylist manzillari va parollar tizimning kalitlar xotirasida saqlanadigan kalit bilan shifrlanadi, PIN-kodlar esa “tuz” qoʻshilgan bir tomonlama kod koʻrinishida saqlanadi. Samsung va LG televizorlarida veb-xotira bunday himoyani bermaydi (quyidagi T1-bandga qarang). Bu maʼlumotlar bizga yuborilmaydi, 4-boʻlimda bayon etilgan hollar bundan mustasno. Ilovani oʻchirib tashlaganingizda yoki uning maʼlumotlarini tozalaganingizda ular oʻchiriladi.
+
+4. Serverimiz nimalarni qabul qiladi va saqlaydi  
+(a) Shaxsiy havola yoki kod. Agar shaxsiy havolani ochsangiz yoki kod bilan kirsangiz, serverimiz (Cloudflare saqlash xizmati bilan Cloudflare Workers xizmati) quyidagilarni qabul qiladi va saqlaydi: havolangizga biz bergan nom yoki yorliq, olti xonali login va parol, ilova yaratgan tasodifiy qurilma raqami, IP-manzilingiz (soʻrovlar soni va vaqti bilan birga eng koʻpi bilan 30 ta oxirgi turli manzilni saqlaymiz), taxminiy joylashuvingiz (Cloudflare IP-manzildan aniqlagan shahar va mamlakat), brauzer yoki ilova turi (User-Agent), foydalanishlar soni va vaqti hamda havoladan foydalangan qurilmalar roʻyxati. Shuningdek, bu serverda siz uchun sozlangan roʻyxatlarning manba manzillari va kirish maʼlumotlarini ham saqlaymiz. Maqsad: pleylistingizni yetkazib berish, qurilmalar chegarasini taʼminlash, ulashish va suiisteʼmolning oldini olish, xavfsizlikni himoya qilish va savollaringizga javob berish. Huquqiy asos (qonun talab qilgan hollarda): siz soʻragan xizmatni koʻrsatish hamda xavfsizlik va suiisteʼmolning oldini olishdagi qonuniy manfaatimiz. Saqlash muddati: havola yoki kod faol boʻlguncha va siz oʻchirishni soʻramaguningizcha; shuningdek, nofaol yozuvlarni istalgan vaqtda oʻchirishimiz mumkin.  
+(b) Yangilanishlarni tekshirish. Samsung va LG ilovasi hamda toʻgʻridan-toʻgʻri (Google Play orqali boʻlmagan) Android ilovasi yangi versiyalarni operatorning GitHub sahifasida tekshiradi. GitHub oʻz siyosatiga koʻra IP-manzilingizni koʻradi. Ilovaning oʻzi bu tekshiruvda hech qanday shaxsiy maʼlumot yubormaydi.  
+(c) TV relay. Samsung va LG televizorlarida ritsatv.ru va gtrkvainah.ru kanallari hamda radio qoʻshiq nomlari funksiyasi Cloudflare tarmogʻidagi operatorning relay serveri orqali oʻtadi. Relay va Cloudflare IP-manzilingizni hamda kanal yoki radio oqimi manzilini koʻradi. Foydalanuvchilar profilini yaratish uchun relaydan foydalanmaymiz.  
+(d) Bizga xabarlar. Bizga yozsangiz, elektron pochta manzilingiz va xabaringizni olamiz hamda ulardan faqat javob berish va soʻrovingizni koʻrib chiqish uchun foydalanamiz.  
+(e) Cloudflare va GitHub oʻz siyosatlariga koʻra oʻzlarining texnik jurnallarini yuritishi mumkin.
+
+5. Veb-sayt  
+lupoplayer.com — statik axborot sahifasi. U cookie-fayllarni oʻrnatmaydi, analitika yoki reklama vositalaridan foydalanmaydi va brauzeringizda faqat tanlagan tilingiz hamda qulaylik sozlamalaringizni (local storage) saqlaydi, ular qurilmangizda qoladi. Hosting provayderimiz (Cloudflare) sahifani yetkazib berish uchun IP-manzilingiz va soʻrovingizni qayta ishlaydi.
+
+6. Uchinchi tomonlar  
+Qurilmangiz oʻzi quyidagilarga ulanadi: siz qoʻshgan manbalarga (pleylistlar, oqimlar, teledasturlar, logotiplar); GitHub ga (yangilanishlarni tekshirish); radiostansiya saytlari va Apple iTunes Search ga (qoʻshiq nomlari va muqovalar: ular ijrochi va nomni oladi); logotip va teledastur serverlariga; hamda faqat tezlik sinovini bosganingizda — Cloudflare, Hetzner, OVH yoki Tele2 sinov serverlari, ipwho.is (provayder serveri joylashgan mamlakat) va televizorlarda dns.google ga. Ularning har biri IP-manzilingiz va soʻrovingizni koʻradi va oʻz siyosatiga koʻra ish yuritadi. Siz qoʻshgan manbalar egalari ular uchun kiritgan kirish maʼlumotlaringizni va qurilmangiz haqidagi axborotni ham koʻrishi mumkin. Biz ularni nazorat qilmaymiz va ularning harakatlari uchun javobgar emasmiz. Ilova doʻkonlari (Google Play, Samsung, LG) oʻz qoidalariga koʻra oʻz axborotlarini toʻplaydi.
+
+7. Zaxira nusxalar  
+Zaxira nusxa faqat sizning soʻrovingiz bilan yaratiladi va siz tanlagan joyga saqlanadi. U pleylist manzillari va kirish maʼlumotlarini oʻz ichiga oladi. Agar parol oʻrnatsangiz, nusxa shu parol bilan shifrlanadi. Parolsiz u faqat ilovaga oʻrnatilgan kalit bilan himoyalangan, bu haqiqiy himoya emas: faylni sir saqlang. Samsung va LG televizorlari ham avtomatik nusxa yaratadi (T2-band).
+
+8. Ruxsatlar  
+Internet va tarmoq holati: ijro uchun. Oldingi planli xizmat, uyqu rejimini bloklash va bildirishnomalar: ekran oʻchiq boʻlganda ovoz uchun. Fayllarga kirish: zaxira nusxalar va yozuvlar uchun. Avtoishga tushirish va boshqa ilovalar ustidan koʻrsatish: faqat avtoishga tushirishni yoqsangiz. Paketlarni oʻrnatish: faqat toʻgʻridan-toʻgʻri Android versiyasida, yangilanishlar uchun.
+
+9. Bolalar  
+Ilova 18 yosh va undan katta shaxslar uchun moʻljallangan. Biz bundan yoshroq shaxslardan bila turib maʼlumot toʻplamaymiz. Agar voyaga yetmagan shaxs bizga maʼlumot bergan deb hisoblasangiz, bizga yozing — biz uni oʻchiramiz.
+
+10. Xavfsizlik  
+Biz maqbul choralarni qoʻllaymiz (imkon boricha shifrlangan ulanishlar, Androidda shifrlangan xotira, serverimizga kirishni cheklash). Hech bir usul mutlaq xavfsiz emas. Qurilmangiz, PIN-kodlaringiz, parollaringiz va zaxira nusxa fayllari uchun oʻzingiz javobgarsiz. Serverimizda saqlanayotgan shaxsiy maʼlumotlarga taʼsir qiluvchi buzilish haqida bilib qolsak, qonun talab qilganidek harakat qilamiz, jumladan, talab etilgan hollarda vakolatli organ va jabrlangan shaxslarni xabardor qilamiz.
+
+11. Oʻzgarishlar  
+Ushbu Siyosatni yangilashimiz mumkin. Oʻzgarishlar muhim boʻlsa, ilova yana roziligingizni soʻraydi. Joriy tahrir har doim Sozlamalarda mavjud.
+
+Sizning huquqlaringiz
+
+R1. Koʻrib chiqish, tuzatish va oʻchirish. Qurilmangizdagi maʼlumotlar sizning nazoratingizda: ularni Ilovada, tizim sozlamalarida (“Maʼlumotlarni tozalash”) koʻrishingiz, oʻzgartirishingiz, eksport qilishingiz (zaxira nusxa) yoki Ilovani oʻchirib tashlash orqali oʻchirishingiz mumkin. Serverimizda saqlanadigan maʼlumotlar (4(a) va (d)-bandlar) boʻyicha siz haqingizda nimalar borligini soʻrash, ularni tuzatish yoki oʻchirishni talab qilish uchun support@lupoplayer.com manziliga yozishingiz mumkin. Boshqalarni himoya qilish uchun havola, kod yoki elektron pochta manzili sizniki ekanini isbotlashingizni soʻrashimiz mumkin. 30 kun ichida javob beramiz.
+
+R2. Isroil. Agar Isroilning 5741-1981-yilgi Shaxsiy hayot daxlsizligini himoya qilish toʻgʻrisidagi qonuni (oʻzgartirishlar bilan, jumladan 13-tuzatish) qoʻllansa, sizda u beradigan huquqlar bor, jumladan ishlab chiqilgan maʼlumotlar bazasida siz haqingizda saqlanayotgan shaxsiy maʼlumotlarni koʻrib chiqish hamda ularni tuzatish yoki oʻchirishni talab qilish huquqi. Siz Shaxsiy hayot daxlsizligini himoya qilish organiga (Privacy Protection Authority) shikoyat qilishingiz mumkin.
+
+R3. Yevropa iqtisodiy hududi, Buyuk Britaniya va shunga oʻxshash qonunlar. Agar sizga GDPR yoki shunga oʻxshash qonun qoʻllansa, sizda kirish, tuzatish, oʻchirish, cheklash, koʻchirib oʻtish va eʼtiroz bildirish huquqlari hamda istalgan vaqtda rozilikni qaytarib olish huquqi bor (bu avvalgi qayta ishlashga taʼsir qilmaydi). Biz maʼlumotlarni siz soʻragan xizmatni koʻrsatish, xavfsizlik va suiisteʼmolning oldini olishdagi qonuniy manfaatlarimiz, roziligingizni soʻragan hollarda roziligingiz hamda qonuniy majburiyatlar asosida qayta ishlaymiz. Siz oʻzingizning nazorat organingizga shikoyat qilishingiz mumkin. Maʼlumotlaringiz global Cloudflare tarmogʻida va boshqa mamlakatlardagi uchinchi tomonlar tomonidan qayta ishlanishi mumkin; Yevropa Komissiyasi Isroilni yetarli himoyani taʼminlovchi davlat deb tan olgan, provayderlarimiz esa oʻzlarining uzatish kafolatlaridan foydalanadi.
+
+R4. Qoʻshma Shtatlar va boshqa joylar. Biz shaxsiy maʼlumotlarni reklama maqsadida sotmaymiz va ulashmaymiz, ulardan profillash yoki huquqiy oqibatlarga olib keladigan avtomatlashtirilgan qarorlar uchun foydalanmaymiz. Agar mahalliy qonunchiligingiz sizga qoʻshimcha huquqlar bersa, bizga yozing — biz ularga talab etilgan darajada rioya qilamiz.
+
+R5. Do Not Track. Ilova va veb-sayt sizni kuzatmaydi, shuning uchun oʻchirib qoʻyadigan narsa yoʻq.
+
+R6. Maʼlumot berish majburiy emas. Bizga maʼlumot berish ixtiyoriy, biroq usiz shaxsiy havola yoki kod xizmati ishlay olmaydi.
+
+R7. Huquqlarning oʻzgarishi. Ushbu Siyosatdagi hech narsa mamlakatingiz qonuni bilan cheklab boʻlmaydigan huquqlarni kamaytirmaydi.
+
+Maʼlumotlar sharhi
+
+D1. Qurilma (sizda qoladi): pleylistlar, loginlar va parollar, PIN-kodlar, sevimlilar, sozlamalar, kesh, xatolar jurnali, yozuvlar, zaxira nusxalar. Maqsad: Ilova ishlashi. Siz oʻchirmaguningizcha saqlanadi.
+
+D2. Serverimiz (faqat shaxsiy havola yoki kod): havola nomi, kod va parol, qurilma raqami, IP-manzillar (30 tagacha), shahar va mamlakat, User-Agent, foydalanishlar soni va vaqti, siz uchun sozlangan roʻyxatlarning manba manzillari va kirish maʼlumotlari. Maqsad: yetkazib berish, qurilmalar chegarasi, xavfsizlik. Havola yoki kod faol boʻlguncha yoki soʻrov boʻyicha oʻchirilguncha saqlanadi; nofaol yozuvlar istalgan vaqtda oʻchirilishi mumkin. Koʻradi: operator va hosting provayderi.
+
+D3. Relay (ikki saytning Samsung va LG TV kanallari, radio qoʻshiq nomlari): IP-manzilingiz va oqim manzili, faqat shunday kanalni koʻrayotganingizda. Biz uni profillash uchun saqlamaymiz.
+
+D4. GitHub: yangilanishlarni tekshirishda IP-manzil va soʻrov (Samsung va LG TV; toʻgʻridan-toʻgʻri Android versiyasi).
+
+D5. Siz qoʻshgan manbalar: ular IP-manzilingiz, qurilma axboroti (jumladan, Ilova koʻrsatadigan pleyer nomi) va siz kiritgan kirish maʼlumotlarini koʻradi.
+
+D6. Siz ishga tushiradigan boshqa xizmatlar: Apple iTunes Search va stansiya saytlari (ijrochi va nom), Cloudflare, Hetzner, OVH, Tele2, ipwho.is va dns.google (tezlik sinovi).
+
+D7. Xatolar jurnali: faqat qurilmada saqlanadi va faqat sizga koʻrsatiladi. Yozuvlarda manba manzillari boʻlishi mumkin; jurnalni ulashganingizda nimani koʻrsatishni oʻzingiz hal qilasiz.
+
+D8. Reklama identifikatorlari, qurilmaning joylashuvi, kontaktlar, kamera yoki mikrofondan foydalanilmaydi.
+
+D9. Maʼlumotlarimizni oluvchilar: faqat xizmatni yuritish uchun zarur infratuzilma provayderlari (Cloudflare, GitHub) va qonun talab qilgan hollarda vakolatli organlar. Biz maʼlumotlarni sotmaymiz.
+
+D10. Avtomatlashtirilgan qarorlar: yoʻq. Profillash: yoʻq.
+
+D11. Shikoyatlar: avval support@lupoplayer.com manziliga yozing; shuningdek, mamlakatingizning maʼlumotlarni himoya qilish organiga murojaat qilishingiz mumkin (Isroilda — Shaxsiy hayot daxlsizligini himoya qilish organi, Yevropa Ittifoqida — nazorat organi).
+
+Samsung va LG TV versiyasi — xususiyatlar (4-tahrir, 2026-yil 11-dekabr)
+
+Quyidagilar TV versiyasiga tegishli va farq qilgan hollarda yuqoridagi matndan ustun turadi.
+
+T1. Saqlash. Pleylistlar, loginlar, parollar va PIN-kodlar televizordagi ilovaning veb-xotirasida qoʻshimcha shifrlashsiz saqlanadi. Televizorga kirish huquqi bor har kim ulardan foydalanishi mumkin.
+
+T2. Avtomatik nusxa. Sozlamalar qayta oʻrnatishdan keyin ham saqlanib qolishi uchun ilova ularning nusxasini televizorning Yuklamalar jildiga saqlaydi. Nusxa shaxsiy parol bilan emas, faqat ilovaga oʻrnatilgan kalit bilan himoyalangan.
+
+T3. Yangilanishlar. TV versiyasi yangi versiyalarni operatorning GitHub sahifasida tekshiradi va ularni alohida soʻrovsiz oʻzi oʻrnatadi, faqat operatorning raqamli imzosi va barcha fayllarning nazorat yigʻindilari yaroqli boʻlsa. GitHub IP-manzilingizni koʻradi.
+
+T4. Relay. ritsatv.ru va gtrkvainah.ru saytlarining kanallari hamda radio qoʻshiq nomlari funksiyasi Cloudflare tarmogʻidagi operatorning relay serveri orqali ochiladi: u sarlavha qoʻshadi, usiz bu saytlar oqimni bermaydi. Relay va Cloudflare IP-manzilingizni hamda bunday kanal yoki oqim manzilini koʻradi. Operator relaydan siz haqingizda axborot toʻplash uchun foydalanmaydi.
+
+T5. Uchinchi tomon xizmatlari. Tezlik sinovi qoʻshimcha ravishda dns.google ga, radio ekrani esa qoʻshiq nomi va muqovasi uchun stansiya saytlari, Apple iTunes Search va meta.hostingradio.ru ga murojaat qiladi. Ular IP-manzilingizni oladi.
+
+T6. Shaxsiy havola yoki kod. Agar televizorda shaxsiy havola yoki koddan foydalansangiz, Maxfiylik siyosatining 4(a)-boʻlimi qoʻllanadi.

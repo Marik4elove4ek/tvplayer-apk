@@ -836,9 +836,15 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["it", "Italiano"],
     ["ja", "日本語"],
     ["ko", "한국어"],
-    ["zh", "中文"]
+    ["zh", "中文"],
+    ["uk", "Українська"],
+    ["bg", "Български"],
+    ["cs", "Čeština"],
+    ["pl", "Polski"],
+    ["kk", "Қазақша"],
+    ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.10';
+  const VERSION = '1.11';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -5409,7 +5415,11 @@ const DvbSub = /* @__PURE__ */ (() => {
     por: "pt",
     ron: "ro",
     rum: "ro",
-    bul: "bg"
+    bul: "bg",
+    ces: "cs",
+    cze: "cs",
+    kaz: "kk",
+    uzb: "uz"
   };
   function code(l) {
     l = (l || "").toLowerCase().split(/[-_]/)[0];
@@ -6071,7 +6081,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     $("pin-cover").classList.remove("hidden");
     ask2();
   }
-  const LEGAL_VERSION = 3;
+  const LEGAL_VERSION = 4;
   function legalAccepted() {
     try {
       return (+localStorage.getItem("lupo.legal") || 0) >= LEGAL_VERSION;
@@ -6199,15 +6209,51 @@ const DvbSub = /* @__PURE__ */ (() => {
       tx.onerror = tx.onabort = () => rej(tx.error);
     });
   }
-  async function updFiles(info) {
-    const files = {};
-    for (const f of info.files) files[f] = await updText(UPDATE_URL + (info.base || "") + f, 3e4);
-    const sizes = info.sizes || {};
-    info.files.forEach((f) => {
-      if (sizes[f] && files[f].length !== sizes[f]) throw new Error("broken file " + f + " (" + files[f].length + " / " + sizes[f] + ")");
+  const UPD_PUBKEY = "2fad02aeff31c7a2452af0657b2b0c44aa5f71a672be7560a54ffdb166475204";
+  const updUtf8 = (str) => {
+    const b = unescape(encodeURIComponent(str)), a = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  };
+  const updUnhex = (h) => {
+    if (typeof h !== "string" || h.length % 2 || /[^0-9a-f]/i.test(h)) throw new Error("bad hex");
+    const a = new Uint8Array(h.length / 2);
+    for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16);
+    return a;
+  };
+  const updHex = (a) => {
+    let r = "";
+    for (let i = 0; i < a.length; i++) r += (a[i] < 16 ? "0" : "") + a[i].toString(16);
+    return r;
+  };
+  function updNacl() {
+    if (window.nacl) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "js/nacl-fast.min.js";
+      s.onload = () => window.nacl ? res() : rej(new Error("no nacl"));
+      s.onerror = () => rej(new Error("cannot load nacl"));
+      document.body.appendChild(s);
     });
-    if (!files["js/app.js"] || !files["js/app.js"].includes("VERSION = '" + info.v + "'")) throw new Error("files of another version");
-    return files;
+  }
+  async function updVerify(info) {
+    if (!info || typeof info.manifest !== "string" || typeof info.sig !== "string") throw new Error("update is not signed");
+    await updNacl();
+    if (!nacl.sign.detached.verify(updUtf8(info.manifest), updUnhex(info.sig), updUnhex(UPD_PUBKEY))) throw new Error("bad update signature");
+    const m = JSON.parse(info.manifest);
+    if (!m || !/^\d{1,3}(\.\d{1,3}){1,2}$/.test(String(m.v)) || !/^\d[\d.]*\/$/.test(String(m.base)) || !Array.isArray(m.files) || !m.files.length || !m.h) throw new Error("bad manifest");
+    for (const f of m.files) if (!/^(body\.html|css\/[A-Za-z0-9_.-]+|js\/[A-Za-z0-9_.-]+)$/.test(f) || !/^[0-9a-f]{128}$/.test(m.h[f] || "")) throw new Error("bad manifest entry");
+    return m;
+  }
+  async function updFiles(info) {
+    const m = await updVerify(info);
+    const files = {};
+    for (const f of m.files) {
+      files[f] = await updText(UPDATE_URL + m.base + f, 3e4);
+      if (updHex(nacl.hash(updUtf8(files[f]))) !== m.h[f]) throw new Error("file does not match signature: " + f);
+    }
+    if (!files["js/app.js"] || !files["js/app.js"].includes("VERSION = '" + m.v + "'") || !files["body.html"] || !files["css/app.css"]) throw new Error("files of another version");
+    return { v: m.v, files };
   }
   let updBusy = false;
   async function checkUpdate(back) {
@@ -6227,17 +6273,26 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     updBusy = false;
     if (screen !== "settings") return;
-    if (!info || !newerVer(info.v, VERSION)) {
+    let sv = null;
+    try {
+      sv = (await updVerify(info)).v;
+    } catch (e) {
+      Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — update check\n" + (e && (e.message || e.name) || e));
+    }
+    if (screen !== "settings") return;
+    if (!sv || !newerVer(sv, VERSION)) {
       toast(t("update_latest", VERSION));
       back();
       return;
     }
+    info = { v: sv, manifest: info.manifest, sig: info.sig };
     $("pick").classList.add("center");
     pick(t("update_title", info.v) + "\n" + t("update_msg"), [{ label: t("update_btn") }, { label: t("update_later") }], async (i) => {
       if (i !== 0) return back();
       toast(t("update_downloading"));
       try {
-        await saveUpdate(info.v, await updFiles(info));
+        const up = await updFiles(info);
+        await saveUpdate(up.v, up.files);
         Player.stop();
         location.reload();
       } catch (e) {
@@ -6270,10 +6325,12 @@ const DvbSub = /* @__PURE__ */ (() => {
     updRunning = true;
     try {
       const info = JSON.parse(await updText(UPDATE_URL + "version.json?t=" + Date.now(), 1e4));
-      if (info && newerVer(info.v, VERSION) && !badNow(info.v)) {
-        await saveUpdate(info.v, await updFiles(info));
+      const sv = (await updVerify(info)).v;
+      if (newerVer(sv, VERSION) && !badNow(sv)) {
+        const up = await updFiles(info);
+        await saveUpdate(up.v, up.files);
         updReady = true;
-        Store.addNote((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — update " + info.v + " downloaded (" + why + ")");
+        Store.addNote((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — update " + up.v + " downloaded (" + why + ")");
         if (why === "return" || document.hidden || Date.now() - T_START < 18e4) {
           Player.stop();
           location.reload();
