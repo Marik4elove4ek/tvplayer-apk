@@ -208,7 +208,14 @@ async function linksRoutes(request, env) {
   if (u.pathname === '/admin/channels') return new Response(CHANNELS_HTML, { headers: HTML_H });
   if (u.pathname === '/admin/api' && request.method === 'POST') {
     let q; try { q = await request.json(); } catch (e) { return new Response('{}', { status: 400 }); }
-    if (!env.ADMIN_PASS || q.pass !== env.ADMIN_PASS) return Response.json({ error: 'Неверный пароль' }, { status: 401 });
+    // Подбор пароля: после 5 неверных попыток с одного адреса вход с него закрыт на 15 минут
+    const aKey = 'rl:a:' + (request.headers.get('CF-Connecting-IP') || '?');
+    const aRec = env.LINKS ? ((await env.LINKS.get(aKey, 'json')) || { n: 0 }) : { n: 0 };
+    if (aRec.n >= 5) return Response.json({ error: 'Слишком много неверных попыток. Подождите 15 минут.' }, { status: 429 });
+    if (!env.ADMIN_PASS || q.pass !== env.ADMIN_PASS) {
+      if (env.LINKS) await env.LINKS.put(aKey, JSON.stringify({ n: aRec.n + 1 }), { expirationTtl: 900 });
+      return Response.json({ error: 'Неверный пароль' }, { status: 401 });
+    }
     if (String(q.act || '').startsWith('chan_')) return chanApi(q, env);
     if (!env.LINKS) return Response.json({ error: 'Хранилище не подключено' }, { status: 500 });
     if (q.act === 'create') {
