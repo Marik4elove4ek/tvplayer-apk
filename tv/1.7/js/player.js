@@ -617,12 +617,13 @@ const Player = (() => {
       if (videoHidden) av.setDisplayRect(0, 0, 1, 1);
       else avRect();
       applySize();
+      const live = !/\/(movie|series)\//i.test(url);
       try {
-        av.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", BUF[buffer]);
+        av.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", live ? Math.max(8, BUF[buffer]) : BUF[buffer]);
       } catch (e) {
       }
       try {
-        av.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", Math.max(8, BUF[buffer] * 2));
+        av.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", live ? Math.max(12, BUF[buffer] * 2) : Math.max(8, BUF[buffer] * 2));
       } catch (e) {
       }
       av.setListener({
