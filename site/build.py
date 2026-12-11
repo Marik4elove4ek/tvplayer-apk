@@ -166,6 +166,9 @@ for k in ORDER:
     v=L[k]
     for kk,val in zip(AY.KEYS,AY.A[k]): v[kk]=val
     if k in AY.ST: v['ST']=AY.ST[k]
+ALT=json.load(open('alts.json',encoding='utf-8'))
+for k in ORDER:
+    L[k]['alt1'],L[k]['alt2'],L[k]['alt3']=ALT[k]
 TPL=open('template.html',encoding='utf-8').read().replace('__ORDER__',json.dumps(ORDER)).replace('__FLAGS__',json.dumps(FLAGS))
 html=TPL.replace('__T__',json.dumps(L,ensure_ascii=False,separators=(',',':')))
 open('index.html','w',encoding='utf-8').write(html)

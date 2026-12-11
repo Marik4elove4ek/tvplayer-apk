@@ -41,7 +41,7 @@ a.btn.alt{background:var(--surface);border:1px solid var(--stroke);box-shadow:no
 section{padding:46px 0}
 h2{font-size:clamp(26px,3.6vw,36px);line-height:1.25;font-weight:800;margin-bottom:12px;letter-spacing:-.3px}
 .sub{color:#c9d3e2;font-size:18px;max-width:640px;margin-bottom:26px}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
 .shots figure{border-radius:20px;overflow:hidden;border:1px solid var(--stroke);background:var(--panel);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(76,141,255,.08)}
 .shots img{width:100%;height:auto;display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -118,7 +118,7 @@ html.a-hc .badge{background:#000;color:#fff;border-color:#fff}
 </div>
 <section>
   <h2 data-k="shots_t"></h2><p class="sub" data-k="shots_p"></p>
-  <div class="shots"><figure><img src="/s/shot1.jpg" alt="" width="1280" height="720"></figure><figure><img src="/s/shot2.jpg" alt="" width="1280" height="550"></figure></div>
+  <div class="shots"><figure><img src="/s/shot1.jpg" alt="" width="1280" height="720"></figure><figure><img src="/s/shot2.jpg" alt="" width="1280" height="720"></figure><figure><img src="/s/shot3.jpg" alt="" width="1280" height="720"></figure></div>
 </section>
 <section>
   <h2 data-k="feat_t"></h2>
@@ -215,7 +215,7 @@ function set(l){
   document.title=t.title;
   cards(t);
   document.getElementById('lf').alt='';
-  var ims=document.querySelectorAll('.shots img');ims[0].alt=t.alt1;ims[1].alt=t.alt2;
+  var ims=document.querySelectorAll('.shots img');ims[0].alt=t.alt1;ims[1].alt=t.alt2;ims[2].alt=t.alt3;
   stm(t,l);
   document.querySelectorAll('[data-k]').forEach(function(e){var v=t[e.getAttribute('data-k')];if(v!==undefined)e.textContent=v;});
   var h1=document.querySelector('h1');
