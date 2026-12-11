@@ -1,0 +1,1 @@
+{"csp": "default-src 'none'; img-src 'self'; style-src 'sha256-q0hn6QW093PRXt3E/c7mGNiFLrq/ZrAM0HkOeX1KijQ='; script-src 'sha256-MmByy+xenCyrqtKboHqB2VlTStH4rFX+oH6Q4fmEuTI='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", "sha": "8874417325c06dacae82e2ce5ca4bb777ce7992d5d070f5f77cb2355cd4c9ffe"}
