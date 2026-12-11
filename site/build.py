@@ -161,6 +161,11 @@ ORDER=['en','ru','uk','bg','cs','pl','kk','uz','fr','it','ja','ko','zh','ar','he
 for k in ORDER:
     v=L[k]; v.pop('flag',None)
     miss=[x for x in K+['n','d'] if x not in v]; assert not miss,(k,miss)
+import a11y_langs as AY
+for k in ORDER:
+    v=L[k]
+    for kk,val in zip(AY.KEYS,AY.A[k]): v[kk]=val
+    if k in AY.ST: v['ST']=AY.ST[k]
 TPL=open('template.html',encoding='utf-8').read().replace('__ORDER__',json.dumps(ORDER)).replace('__FLAGS__',json.dumps(FLAGS))
 html=TPL.replace('__T__',json.dumps(L,ensure_ascii=False,separators=(',',':')))
 open('index.html','w',encoding='utf-8').write(html)

@@ -67,15 +67,46 @@ details p{color:#c9d3e2;padding-bottom:18px}
 footer{border-top:1px solid var(--stroke);margin-top:30px;padding:26px 0 40px;color:var(--dim);font-size:15px}
 footer a{color:#9dbcff}
 footer .cp{margin-top:8px}
+
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#000;padding:10px 16px;border-radius:10px;z-index:50;font-weight:700;text-decoration:none}
+.skip:focus{left:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#main:focus,#a11y-statement:focus{outline:none}
+#a11y-statement{padding:30px 0}
+#a11y-statement h3{font-size:18px;margin:18px 0 4px}
+#a11y-statement p{color:#c9d3e2}
+.atb{position:fixed;left:18px;bottom:18px;z-index:30;direction:ltr}
+#ab{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#ap{position:absolute;left:0;bottom:66px;width:min(330px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--stroke);border-radius:18px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.aph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.apg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ap button{min-height:44px;font:inherit;font-size:15px;color:var(--text);background:var(--surface);border:1px solid var(--stroke);border-radius:12px;padding:8px 10px;cursor:pointer}
+#ap button[aria-pressed=true]{background:rgba(76,141,255,.3);border-color:var(--accent)}
+html.a-fs1 body{zoom:1.12}html.a-fs2 body{zoom:1.25}html.a-fs3 body{zoom:1.4}
+html.a-gs{filter:grayscale(1)}
+html.a-ul a{text-decoration:underline!important;text-underline-offset:3px}
+html.a-rf body,html.a-rf button,html.a-rf summary{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em}
+html.a-hc{--bg:#000;--panel:#000;--surface:#000;--stroke:#fff;--text:#fff;--dim:#fff;--accent:#ffea00}
+html.a-hc body::before{display:none}
+html.a-hc h1{background:none;-webkit-text-fill-color:#fff;color:#fff}
+html.a-hc .card,html.a-hc .step,html.a-hc details,html.a-hc .privacy,html.a-hc .note,html.a-hc header{background:#000;border-color:#fff}
+html.a-hc .lead,html.a-hc .sub,html.a-hc details p,html.a-hc #a11y-statement p,html.a-hc .privacy p,html.a-hc .note,html.a-hc .card p,html.a-hc .step p,html.a-hc .foot{color:#fff}
+html.a-hc a{color:#ffea00}
+html.a-hc #ap button[aria-pressed=true]{background:#ffea00;color:#000;border-color:#ffea00}
+html.a-hc a.btn{background:#ffea00;color:#000;box-shadow:none}
+html.a-hc a.btn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
+html.a-hc .badge{background:#000;color:#fff;border-color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:34px}.herop{order:-1}.herop img{width:210px}.shots{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-k="skip"></a>
 <header><div class="wrap">
   <a class="brand" href="/"><img src="/s/logo.png" alt="Lupo Player" width="120" height="45"></a>
   <div class="lang"><button type="button" id="lb" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><img id="lf" alt="" width="24" height="18"><span id="ln"></span><i class="chev"></i></button><ul id="ll" role="listbox" tabindex="-1" hidden></ul></div>
 </div></header>
-<main class="wrap" id="w">
+<main class="wrap" id="main" tabindex="-1">
 <div class="hero">
   <div>
     <span class="badge" data-k="badge"></span>
@@ -113,12 +144,29 @@ footer .cp{margin-top:8px}
   <details><summary data-k="q3"></summary><p data-k="a3"></p></details>
   <details><summary data-k="q4"></summary><p data-k="a4"></p></details>
 </section>
+<section id="a11y-statement" tabindex="-1" aria-labelledby="st-h"><h2 id="st-h"></h2><div id="st-b"></div></section>
 <div class="note" data-k="note"></div>
 </main>
 <footer><div class="wrap">
-  <span data-k="ct"></span>: <a href="mailto:support@lupoplayer.com">support@lupoplayer.com</a> · <a href="/privacy" data-k="pr"></a>
+  <span data-k="ct"></span>: <a href="mailto:support@lupoplayer.com">support@lupoplayer.com</a> · <a href="/privacy" data-k="pr"></a> · <a href="#a11y-statement" id="stl" data-k="a_stmt"></a>
   <div class="cp" dir="ltr">© Lupo Player</div>
 </div></footer>
+<div class="atb">
+  <button id="ab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ap"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="2.2" fill="currentColor"/><path d="M4.5 8.5h15M12 8.5v5.5m0 0-3.5 6.5M12 14l3.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span class="sr" data-k="a11y"></span></button>
+  <div id="ap" role="dialog" aria-labelledby="apt" hidden>
+    <div class="aph"><strong id="apt" data-k="a_title"></strong><button id="ax" type="button" data-k="a_close"></button></div>
+    <div class="apg">
+      <button type="button" data-a="fs+" data-k="a_plus"></button>
+      <button type="button" data-a="fs-" data-k="a_minus"></button>
+      <button type="button" data-a="hc" data-k="a_contrast" aria-pressed="false"></button>
+      <button type="button" data-a="gs" data-k="a_gray" aria-pressed="false"></button>
+      <button type="button" data-a="ul" data-k="a_links" aria-pressed="false"></button>
+      <button type="button" data-a="rf" data-k="a_font" aria-pressed="false"></button>
+      <button type="button" data-a="reset" data-k="a_reset"></button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 var T=__T__;
@@ -143,6 +191,13 @@ list.onkeydown=function(e){
   else if(e.key==='Escape'||e.key==='Tab'){openL(false);btn.focus();}
 };
 document.addEventListener('click',function(e){if(!list.hidden&&!e.target.closest('.lang'))openL(false);});
+function stm(t,l){
+  var sec=document.getElementById('a11y-statement'),st=t.ST||T.en.ST;
+  sec.lang=t.ST?l:'en';sec.dir=t.ST?t.d:'ltr';
+  document.getElementById('st-h').textContent=st.t;
+  var b=document.getElementById('st-b');while(b.firstChild)b.removeChild(b.firstChild);
+  st.items.forEach(function(it){var h=document.createElement('h3');h.textContent=it[0];var p=document.createElement('p');p.textContent=it[1];b.appendChild(h);b.appendChild(p);});
+}
 var grid=document.getElementById('fg');
 function cards(t){
   while(grid.firstChild)grid.removeChild(grid.firstChild);
@@ -159,12 +214,32 @@ function set(l){
   document.documentElement.dir=t.d;
   document.title=t.title;
   cards(t);
+  document.getElementById('lf').alt='';
+  var ims=document.querySelectorAll('.shots img');ims[0].alt=t.alt1;ims[1].alt=t.alt2;
+  stm(t,l);
   document.querySelectorAll('[data-k]').forEach(function(e){var v=t[e.getAttribute('data-k')];if(v!==undefined)e.textContent=v;});
   var h1=document.querySelector('h1');
-  cur=l;document.getElementById('lf').src='/s/flags/'+FL[l]+'.svg';document.getElementById('ln').textContent=t.n;
+  cur=l;document.getElementById('lf').src='/s/flags/'+FL[l]+'.svg';document.getElementById('ln').textContent=t.n;btn.setAttribute('aria-label','Language: '+t.n);
   [].forEach.call(list.children,function(li){li.setAttribute('aria-selected',li.getAttribute('data-l')===l?'true':'false');});
   try{localStorage.setItem('lupo-site-lang',l);}catch(e){}
 }
+
+var ab=document.getElementById('ab'),ap=document.getElementById('ap'),root=document.documentElement,S={fs:0,hc:0,gs:0,ul:0,rf:0};
+function applyA(){
+  root.classList.remove('a-fs1','a-fs2','a-fs3');if(S.fs)root.classList.add('a-fs'+S.fs);
+  root.classList.toggle('a-hc',!!S.hc);root.classList.toggle('a-gs',!!S.gs);root.classList.toggle('a-ul',!!S.ul);root.classList.toggle('a-rf',!!S.rf);
+  [].forEach.call(ap.querySelectorAll('[aria-pressed]'),function(b){b.setAttribute('aria-pressed',S[b.getAttribute('data-a')]?'true':'false');});
+  try{localStorage.setItem('lupo-a11y',JSON.stringify(S));}catch(e){}
+}
+try{var sv=JSON.parse(localStorage.getItem('lupo-a11y')||'null');if(sv&&typeof sv==='object'){['fs','hc','gs','ul','rf'].forEach(function(k){if(typeof sv[k]==='number')S[k]=sv[k];});if(S.fs<0||S.fs>3)S.fs=0;}}catch(e){}
+function openA(o){ap.hidden=!o;ab.setAttribute('aria-expanded',o?'true':'false');if(o)ap.querySelector('button[data-a]').focus();}
+ab.onclick=function(){openA(ap.hidden);};
+document.getElementById('ax').onclick=function(){openA(false);ab.focus();};
+ap.onkeydown=function(e){if(e.key==='Escape'){openA(false);ab.focus();}};
+ap.onclick=function(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+  if(a==='fs+')S.fs=Math.min(3,S.fs+1);else if(a==='fs-')S.fs=Math.max(0,S.fs-1);else if(a==='reset'){S={fs:0,hc:0,gs:0,ul:0,rf:0};}else S[a]=S[a]?0:1;applyA();};
+applyA();
+document.getElementById('stl').addEventListener('click',function(){setTimeout(function(){document.getElementById('a11y-statement').focus();},0);});
 var l='';
 try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}
 if(!T[l]){
