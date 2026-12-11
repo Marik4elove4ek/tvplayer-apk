@@ -20,21 +20,21 @@ A={
 ST={
 'en':{'t':'Accessibility statement','items':[
 ['Our commitment','Lupo Player is committed to making this website accessible to people with disabilities and to giving everyone an equal opportunity to use it.'],
-['Standard','The site was built to follow the requirements of Israeli Standard 5568 (based on WCAG 2.0, level AA) and the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013. It has not yet been reviewed by an external accessibility consultant.'],
+['Standard','The site was built to follow the WCAG 2.0 guidelines, level AA. It has not yet been reviewed by an external accessibility consultant.'],
 ['Adjustments made','Full keyboard operation, including the language menu and the questions; a skip link and a clear page structure for screen readers; a text alternative for every image; sufficient colour contrast; visible keyboard focus; text that scales with browser zoom; correct language and reading direction for every language, including right-to-left; and an accessibility toolbar (text size, high contrast, grayscale, underlined links, readable font).'],
 ['Known limitations','The screenshots show the app in Russian. The Privacy Policy opens on another website (GitHub) that we do not control.'],
 ['Contact','If you find an accessibility problem or need the information in another form, write to support@lupoplayer.com and we will reply as soon as possible.'],
 ['Date','This statement was published on 11 December 2026.']]},
 'ru':{'t':'Декларация о доступности','items':[
 ['Наше обязательство','Lupo Player стремится сделать этот сайт доступным для людей с ограниченными возможностями и дать каждому равную возможность им пользоваться.'],
-['Стандарт','Сайт сделан в соответствии с требованиями израильского стандарта 5568 (на основе WCAG 2.0, уровень AA) и Положения о равных правах людей с ограниченными возможностями (адаптация доступности услуг), 2013. Внешний консультант по доступности его пока не проверял.'],
+['Стандарт','Сайт сделан в соответствии с рекомендациями WCAG 2.0, уровень AA. Внешний консультант по доступности его пока не проверял.'],
 ['Что сделано','Полное управление с клавиатуры, включая меню языков и вопросы; ссылка для пропуска к основному содержимому и понятная структура страницы для программ чтения с экрана; текстовое описание каждой картинки; достаточная контрастность; видимый фокус клавиатуры; текст, который увеличивается вместе с масштабом браузера; правильный язык и направление чтения для каждого языка, включая письмо справа налево; панель специальных возможностей (размер текста, высокая контрастность, оттенки серого, подчёркнутые ссылки, читаемый шрифт).'],
 ['Известные ограничения','На картинках приложение показано на русском языке. Политика конфиденциальности открывается на другом сайте (GitHub), который мы не контролируем.'],
 ['Связь','Если вы нашли проблему с доступностью или вам нужна информация в другой форме, напишите на support@lupoplayer.com, и мы ответим как можно скорее.'],
 ['Дата','Декларация опубликована 11 декабря 2026 года.']]},
 'he':{'t':'הצהרת נגישות','items':[
 ['המחויבות שלנו','Lupo Player מחויב להנגיש את האתר לאנשים עם מוגבלויות ולאפשר לכולם הזדמנות שווה להשתמש בו.'],
-['התקן','האתר נבנה בהתאם לדרישות התקן הישראלי ת"י 5568 (המבוסס על WCAG 2.0, רמה AA) ולתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013. האתר טרם נבדק על ידי יועץ נגישות חיצוני.'],
+['התקן','האתר נבנה בהתאם להנחיות WCAG 2.0, רמה AA. האתר טרם נבדק על ידי יועץ נגישות חיצוני.'],
 ['התאמות שבוצעו','תפעול מלא באמצעות מקלדת, כולל תפריט השפות והשאלות; קישור דילוג לתוכן הראשי ומבנה עמוד ברור לקוראי מסך; חלופה טקסטואלית לכל תמונה; ניגודיות צבעים מספקת; סימון מיקוד מקלדת גלוי; טקסט שמשתנה בגודלו עם הגדלת הדפדפן; שפה וכיוון קריאה נכונים לכל שפה, כולל כתיבה מימין לשמאל; וסרגל נגישות (גודל טקסט, ניגודיות גבוהה, גווני אפור, קישורים עם קו תחתון, גופן קריא).'],
 ['מגבלות ידועות','צילומי המסך מציגים את האפליקציה ברוסית. מדיניות הפרטיות נפתחת באתר אחר (GitHub) שאינו בשליטתנו.'],
 ['יצירת קשר','אם נתקלתם בבעיית נגישות או שאתם זקוקים למידע בדרך אחרת, כתבו לנו לכתובת support@lupoplayer.com ונשיב בהקדם האפשרי.'],
