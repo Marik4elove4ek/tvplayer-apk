@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lupo Player</title>
+<meta name="description" content="Lupo Player: a fast and simple player for your own M3U playlists. Android TV, Android, Samsung and LG smart TVs.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans",sans-serif;background:#0f1218;color:#e9edf3;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:700;letter-spacing:.5px}
+.logo span{color:#ff9d2e}
+select{background:#1b212c;color:#e9edf3;border:1px solid #2b3342;border-radius:8px;padding:8px 12px;font-size:16px}
+h1{font-size:34px;margin:36px 0 12px;line-height:1.25}
+p.lead{font-size:19px;color:#c4ccd8;margin:0 0 24px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 32px}
+a.btn{display:inline-block;background:#ff9d2e;color:#10131a;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px;font-size:17px}
+a.btn.alt{background:#1b212c;color:#e9edf3;border:1px solid #2b3342}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 32px}
+.card{background:#161b24;border:1px solid #232b39;border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:#c4ccd8;font-size:16px}
+.note{background:#1d1a12;border:1px solid #4a3a16;border-radius:12px;padding:14px 18px;color:#e8d9b0;font-size:16px;margin:0 0 32px}
+footer{border-top:1px solid #232b39;padding-top:18px;color:#9aa4b4;font-size:15px}
+footer a{color:#ffb55e}
+footer .cp{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="w">
+<header>
+  <div class="logo" dir="ltr">Lupo<span>Player</span></div>
+  <select id="lang" aria-label="Language"></select>
+</header>
+<h1 id="h1"></h1>
+<p class="lead" id="lead"></p>
+<div class="btns"><a class="btn" href="/app" id="dl"></a><a class="btn alt" href="mailto:support@lupoplayer.com" id="sup"></a></div>
+<div class="grid">
+  <div class="card"><h3 id="c1t"></h3><p id="c1"></p></div>
+  <div class="card"><h3 id="c2t"></h3><p id="c2"></p></div>
+  <div class="card"><h3 id="c3t"></h3><p id="c3"></p></div>
+  <div class="card"><h3 id="c4t"></h3><p id="c4"></p></div>
+</div>
+<div class="note" id="note"></div>
+<footer>
+  <span id="ct"></span>: <a href="mailto:support@lupoplayer.com">support@lupoplayer.com</a> · <a href="/privacy" id="pr"></a>
+  <div class="cp" dir="ltr">© Lupo Player</div>
+</footer>
+</div>
+<script>
+(function(){
+var T={"en": {"n": "English", "d": "ltr", "h1": "A fast, simple player for your own playlists", "lead": "Lupo Player plays the M3U playlists and Xtream Codes accounts that you add yourself. Made for the TV remote.", "dl": "Download for Android", "sup": "Support", "c1t": "TV and phones", "c1": "Android TV, Android phones and tablets, Samsung and LG smart TVs.", "c2t": "TV guide", "c2": "Programme information and a schedule for every channel (EPG).", "c3t": "Easy to use", "c3": "Favourites, quick channel switching, number input, side channel list, parental PIN.", "c4t": "Many languages", "c4": "Russian, English, Hebrew, Arabic, French, Italian, Japanese, Korean and Chinese.", "note": "Lupo Player is a media player only. It does not include any channels, playlists or content. You need your own playlist or subscription from a provider. Use the app only with content you have the right to watch.", "ct": "Contact", "pr": "Privacy Policy", "title": "Lupo Player — player for your own playlists"}, "ru": {"n": "Русский", "d": "ltr", "h1": "Быстрый и простой плеер для ваших плейлистов", "lead": "Lupo Player показывает плейлисты M3U и аккаунты Xtream Codes, которые вы добавляете сами. Сделан под пульт телевизора.", "dl": "Скачать для Android", "sup": "Поддержка", "c1t": "Телевизоры и телефоны", "c1": "Android TV, телефоны и планшеты на Android, телевизоры Samsung и LG.", "c2t": "Телепрограмма", "c2": "Описание передач и расписание каждого канала (EPG).", "c3t": "Удобно", "c3": "Избранное, быстрое переключение, ввод номера канала, список каналов сбоку, ПИН-код для взрослых каналов.", "c4t": "Много языков", "c4": "Русский, английский, иврит, арабский, французский, итальянский, японский, корейский и китайский.", "note": "Lupo Player — только плеер. В нём нет каналов, плейлистов и контента. Нужен свой плейлист или подписка у провайдера. Используйте приложение только с тем контентом, который вы имеете право смотреть.", "ct": "Связь", "pr": "Политика конфиденциальности", "title": "Lupo Player — плеер для ваших плейлистов"}, "he": {"n": "עברית", "d": "rtl", "h1": "נגן מהיר ופשוט לרשימות ההשמעה שלכם", "lead": "Lupo Player מנגן רשימות M3U וחשבונות Xtream Codes שאתם מוסיפים בעצמכם. מותאם לשלט של הטלוויזיה.", "dl": "הורדה לאנדרואיד", "sup": "תמיכה", "c1t": "טלוויזיות וטלפונים", "c1": "Android TV, טלפונים וטאבלטים של אנדרואיד, טלוויזיות Samsung ו-LG.", "c2t": "מדריך שידורים", "c2": "מידע על התוכניות ולוח שידורים לכל ערוץ (EPG).", "c3t": "נוח לשימוש", "c3": "מועדפים, מעבר מהיר בין ערוצים, הקלדת מספר ערוץ, רשימת ערוצים בצד, קוד PIN לערוצים למבוגרים.", "c4t": "הרבה שפות", "c4": "רוסית, אנגלית, עברית, ערבית, צרפתית, איטלקית, יפנית, קוריאנית וסינית.", "note": "Lupo Player הוא נגן בלבד. אין בו ערוצים, רשימות השמעה או תוכן. צריך רשימה או מנוי משלכם אצל ספק. השתמשו באפליקציה רק בתוכן שיש לכם זכות לצפות בו.", "ct": "יצירת קשר", "pr": "מדיניות פרטיות", "title": "Lupo Player — נגן לרשימות ההשמעה שלכם"}, "ar": {"n": "العربية", "d": "rtl", "h1": "مشغّل سريع وبسيط لقوائم التشغيل الخاصة بك", "lead": "يشغّل Lupo Player قوائم M3U وحسابات Xtream Codes التي تضيفها بنفسك. مصمّم للاستخدام بريموت التلفزيون.", "dl": "تنزيل لأجهزة أندرويد", "sup": "الدعم", "c1t": "التلفزيون والهاتف", "c1": "Android TV وهواتف أندرويد واللوحيات وتلفزيونات Samsung وLG الذكية.", "c2t": "دليل البرامج", "c2": "معلومات عن البرامج وجدول لكل قناة (EPG).", "c3t": "سهل الاستخدام", "c3": "المفضلة، التبديل السريع بين القنوات، إدخال رقم القناة، قائمة القنوات الجانبية، رمز PIN للقنوات الخاصة بالكبار.", "c4t": "لغات كثيرة", "c4": "الروسية والإنجليزية والعبرية والعربية والفرنسية والإيطالية واليابانية والكورية والصينية.", "note": "Lupo Player مشغّل وسائط فقط. لا يحتوي على أي قنوات أو قوائم تشغيل أو محتوى. تحتاج إلى قائمة تشغيل أو اشتراك خاص بك لدى مزوّد. استخدم التطبيق فقط مع المحتوى الذي يحق لك مشاهدته.", "ct": "التواصل", "pr": "سياسة الخصوصية", "title": "Lupo Player — مشغّل لقوائم التشغيل الخاصة بك"}, "fr": {"n": "Français", "d": "ltr", "h1": "Un lecteur rapide et simple pour vos propres listes", "lead": "Lupo Player lit les listes M3U et les comptes Xtream Codes que vous ajoutez vous-même. Conçu pour la télécommande.", "dl": "Télécharger pour Android", "sup": "Assistance", "c1t": "TV et téléphones", "c1": "Android TV, téléphones et tablettes Android, téléviseurs Samsung et LG.", "c2t": "Guide des programmes", "c2": "Informations sur les émissions et programme de chaque chaîne (EPG).", "c3t": "Facile à utiliser", "c3": "Favoris, changement rapide de chaîne, saisie du numéro, liste latérale des chaînes, code PIN parental.", "c4t": "Nombreuses langues", "c4": "Russe, anglais, hébreu, arabe, français, italien, japonais, coréen et chinois.", "note": "Lupo Player est uniquement un lecteur multimédia. Il ne contient aucune chaîne, liste ni contenu. Il vous faut votre propre liste ou abonnement auprès d’un fournisseur. Utilisez l’application uniquement avec des contenus que vous avez le droit de regarder.", "ct": "Contact", "pr": "Politique de confidentialité", "title": "Lupo Player — lecteur pour vos propres listes"}, "it": {"n": "Italiano", "d": "ltr", "h1": "Un lettore veloce e semplice per le tue liste", "lead": "Lupo Player riproduce le liste M3U e gli account Xtream Codes che aggiungi tu. Pensato per il telecomando.", "dl": "Scarica per Android", "sup": "Assistenza", "c1t": "TV e telefoni", "c1": "Android TV, telefoni e tablet Android, smart TV Samsung e LG.", "c2t": "Guida TV", "c2": "Informazioni sui programmi e palinsesto di ogni canale (EPG).", "c3t": "Facile da usare", "c3": "Preferiti, cambio rapido dei canali, inserimento del numero, elenco canali laterale, PIN per il controllo parentale.", "c4t": "Tante lingue", "c4": "Russo, inglese, ebraico, arabo, francese, italiano, giapponese, coreano e cinese.", "note": "Lupo Player è solo un lettore multimediale. Non include canali, liste o contenuti. Ti servono una tua lista o un abbonamento presso un fornitore. Usa l’app solo con contenuti che hai il diritto di guardare.", "ct": "Contatti", "pr": "Informativa sulla privacy", "title": "Lupo Player — lettore per le tue liste"}, "ja": {"n": "日本語", "d": "ltr", "h1": "あなた自身のプレイリスト用の、速くてシンプルなプレーヤー", "lead": "Lupo Playerは、ご自身で追加したM3UプレイリストやXtream Codesアカウントを再生します。テレビのリモコン向けに作られています。", "dl": "Android版をダウンロード", "sup": "サポート", "c1t": "テレビとスマホ", "c1": "Android TV、Androidスマートフォン・タブレット、SamsungおよびLGのスマートテレビ。", "c2t": "番組表", "c2": "番組情報と各チャンネルのスケジュール（EPG）。", "c3t": "使いやすさ", "c3": "お気に入り、素早いチャンネル切り替え、番号入力、サイドチャンネルリスト、ペアレンタルPIN。", "c4t": "多言語対応", "c4": "ロシア語、英語、ヘブライ語、アラビア語、フランス語、イタリア語、日本語、韓国語、中国語。", "note": "Lupo Playerはメディアプレーヤーのみです。チャンネル、プレイリスト、コンテンツは含まれていません。プロバイダーのご自身のプレイリストまたは契約が必要です。視聴する権利のあるコンテンツにのみご利用ください。", "ct": "お問い合わせ", "pr": "プライバシーポリシー", "title": "Lupo Player — 自分のプレイリスト用プレーヤー"}, "ko": {"n": "한국어", "d": "ltr", "h1": "내 재생목록을 위한 빠르고 간단한 플레이어", "lead": "Lupo Player는 직접 추가한 M3U 재생목록과 Xtream Codes 계정을 재생합니다. TV 리모컨에 맞게 만들었습니다.", "dl": "Android용 다운로드", "sup": "지원", "c1t": "TV와 휴대폰", "c1": "Android TV, Android 휴대폰과 태블릿, Samsung 및 LG 스마트 TV.", "c2t": "방송 편성표", "c2": "프로그램 정보와 채널별 편성표(EPG).", "c3t": "사용하기 쉬움", "c3": "즐겨찾기, 빠른 채널 전환, 번호 입력, 측면 채널 목록, 자녀 보호 PIN.", "c4t": "다양한 언어", "c4": "러시아어, 영어, 히브리어, 아랍어, 프랑스어, 이탈리아어, 일본어, 한국어, 중국어.", "note": "Lupo Player는 미디어 플레이어일 뿐입니다. 채널, 재생목록, 콘텐츠는 포함되어 있지 않습니다. 공급자에게서 받은 본인의 재생목록이나 구독이 필요합니다. 시청할 권리가 있는 콘텐츠에만 사용하세요.", "ct": "문의", "pr": "개인정보 처리방침", "title": "Lupo Player — 내 재생목록용 플레이어"}, "zh": {"n": "中文", "d": "ltr", "h1": "快速简单的播放器，播放您自己的播放列表", "lead": "Lupo Player 可播放您自己添加的 M3U 播放列表和 Xtream Codes 账户。专为电视遥控器设计。", "dl": "下载 Android 版", "sup": "支持", "c1t": "电视和手机", "c1": "Android TV、Android 手机和平板、三星和 LG 智能电视。", "c2t": "电视节目指南", "c2": "节目信息和每个频道的节目表（EPG）。", "c3t": "简单易用", "c3": "收藏夹、快速换台、数字输入、侧边频道列表、家长控制 PIN。", "c4t": "多种语言", "c4": "俄语、英语、希伯来语、阿拉伯语、法语、意大利语、日语、韩语和中文。", "note": "Lupo Player 仅是一个媒体播放器，不包含任何频道、播放列表或内容。您需要自己的播放列表或服务商的订阅。请仅用于您有权观看的内容。", "ct": "联系方式", "pr": "隐私政策", "title": "Lupo Player — 您自己的播放列表播放器"}};
+var order=['en','ru','he','ar','fr','it','ja','ko','zh'];
+var sel=document.getElementById('lang');
+order.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;sel.appendChild(o);});
+function set(l){
+  var t=T[l];
+  document.documentElement.lang=l;
+  document.getElementById('w').dir=t.d;
+  document.title=t.title;
+  ['h1','lead','dl','sup','c1t','c1','c2t','c2','c3t','c3','c4t','c4','note','ct','pr'].forEach(function(k){document.getElementById(k).textContent=t[k];});
+  sel.value=l;
+  try{localStorage.setItem('lupo-site-lang',l);}catch(e){}
+}
+sel.onchange=function(){set(sel.value);};
+var l='';
+try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}
+if(!T[l]){
+  var n=(navigator.language||'en').toLowerCase();
+  l=n.slice(0,2);
+  if(l==='iw')l='he';
+  if(!T[l])l='en';
+}
+set(l);
+})();
+</script>
+</body>
+</html>
