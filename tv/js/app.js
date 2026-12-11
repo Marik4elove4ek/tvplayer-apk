@@ -838,7 +838,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["ko", "한국어"],
     ["zh", "中文"]
   ];
-  const VERSION = '1.9';
+  const VERSION = '1.10';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -3815,6 +3815,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     clearTimeout(retryTimer);
     retryTimer = setTimeout(() => {
       if (!(shown[cur] === c && !vod && split < 0 && screen === "player" && !Player.isPlaying())) return;
+      if (netDown) return;
       if (!late && Player.isOpening && Player.isOpening()) return armRetry(c, url, true);
       startChannel(c, url);
     }, late ? 13e3 : 7e3);
@@ -4487,6 +4488,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   function reconnect(why) {
     const c = shown[cur];
     if (!c || vod || split >= 0) return;
+    if (netDown) return;
     const now = Date.now();
     reconnects = reconnects.filter((x) => now - x < 6e4);
     if (reconnects.length >= 1 && toWebEngine(c, why)) return;
@@ -4566,6 +4568,72 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (!c || vod || split >= 0 || screen !== "player") return;
     if (!toWebEngine(c, "AVPlay frozen")) reconnect("AVPlay frozen");
   });
+  let netDown = false, netTm = 0, netTry = 0;
+  function netPlayable() {
+    const c = shown[cur];
+    return c && !vod && split < 0 && screen === "player" ? c : null;
+  }
+  function netRestart() {
+    clearTimeout(netTm);
+    const c = netPlayable();
+    if (!c || netDown) return;
+    if (Player.isPlaying() && netTry > 0 && !Player.isOpening()) {
+      netTry = 0;
+      return;
+    }
+    if (netTry++ >= 5) {
+      netTry = 0;
+      return playError("network back, channel did not start");
+    }
+    clearTimeout(retryTimer);
+    clearTimeout(stallTimer);
+    reconnects = [];
+    Player.stop();
+    $("pl-spinner").classList.remove("hidden");
+    netTm = setTimeout(() => {
+      const c2 = netPlayable();
+      if (!c2 || netDown) return;
+      if (arch) archResume(archPos());
+      else {
+        const u = streamUrl(c2);
+        startChannel(c2, u);
+        armRetry(c2, u);
+      }
+      netTm = setTimeout(netRestart, 14e3);
+    }, 2500);
+  }
+  function netChange(down) {
+    if (down === netDown) return;
+    netDown = down;
+    try {
+      Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + (down ? "network lost" : "network back"));
+    } catch (e) {
+    }
+    if (down) {
+      clearTimeout(netTm);
+      clearTimeout(retryTimer);
+      clearTimeout(stallTimer);
+      if (netPlayable()) {
+        $("pl-spinner").classList.remove("hidden");
+        weakShow(true);
+      }
+      return;
+    }
+    netTry = 0;
+    if (netPlayable()) netRestart();
+  }
+  window.addEventListener("offline", () => netChange(true));
+  window.addEventListener("online", () => netChange(false));
+  try {
+    if (window.webapis && webapis.network && webapis.network.addNetworkStateChangeListener) {
+      const NS = webapis.network.NetworkState || {};
+      webapis.network.addNetworkStateChangeListener((v) => {
+        if (v === NS.GATEWAY_DISCONNECTED || v === NS.LAN_CABLE_DISCONNECTED || v === NS.WIFI_DISCONNECTED) netChange(true);
+        else if (v === NS.GATEWAY_CONNECTED || v === NS.INTERNET_CONNECTED || v === NS.CONNECTED) netChange(false);
+      });
+    }
+  } catch (e) {
+  }
   function playError(msg) {
     $("pl-spinner").classList.add("hidden");
     weakShow(false);
@@ -4575,6 +4643,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       return;
     }
     if (screen !== "player" || cur < 0) return;
+    if (netDown && !vod) {
+      $("pl-spinner").classList.remove("hidden");
+      return;
+    }
     const c = shown[cur];
     if (c && split < 0 && toWebEngine(c, msg)) return;
     if (c && webEngine(c) && Player.usingWeb() && (!Player.everPlayed() || WEB_CANT.test(msg))) {
