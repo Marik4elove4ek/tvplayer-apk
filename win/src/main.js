@@ -71,7 +71,8 @@ function create() {
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // Терпеливый HLS для каналов с медленным стартом (вставляется в страницу до загрузки плеера)
-  const patch = fs.readFileSync(path.join(__dirname, 'patch-main.js'), 'utf8');
+  // ac3.js — звук Dolby (AC-3), идёт перед основной вставкой: та подключает его к плееру HLS
+  const patch = fs.readFileSync(path.join(__dirname, 'ac3.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'patch-main.js'), 'utf8');
   win.webContents.on('dom-ready', () => { win.webContents.executeJavaScript(patch).catch(() => { }); fit(); });
   win.webContents.on('did-finish-load', fit);
   win.on('resize', fit);

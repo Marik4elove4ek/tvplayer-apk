@@ -112,6 +112,8 @@
       };
       Hls.__lupoWrapped = true;
     } catch (e) { }
+    // Звук Dolby (AC-3): см. ac3.js
+    try { if (window.__lupoAc3) return window.__lupoAc3(Hls); } catch (e) { }
     return Hls;
   }
 })();

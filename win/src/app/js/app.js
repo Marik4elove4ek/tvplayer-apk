@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.20';
+  const VERSION = '1.21';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -731,6 +731,8 @@ const DvbSub = (() => {
     const rows = [
       ['pl', t('add_playlist'), t('st_playlists_value', Store.playlists().length), () => openPlaylists(null, again('pl'))],
       ['epg', t('st_epg'), t('st_playlists_value', Store.playlists().length), () => epgSettings(again('epg'))],
+      // 12.12 (Марк): «Обновление ПО» — сразу после «Телепрограммы»
+      ['update', t('st_check_update'), t('settings_version', SHOWN_VERSION), () => checkUpdate(again('update'))],
       ['lang', t('st_language'), t('st_language_value', langLabel(LANG), audioName, subName), () => pick(t('st_language'), [
         { label: t('set_language', langLabel(LANG)) }, { label: t('set_audio', audioName) }, { label: t('set_subtitles', subName) }
       ], i => {
@@ -759,7 +761,6 @@ const DvbSub = (() => {
       ['backup', t('set_backup'), t('st_backup_value'), () => pick(t('set_backup'), [{ label: t('backup_save') }, { label: t('backup_restore') }],
         // LG не даёт программам доступ к файлам — честно говорим об этом, а не «сохраняем» в никуда
         i => (Player.lg ? doc(t('set_backup'), t('backup_tv_none'), again('backup')) : i === 0 ? saveBackup() : restoreBackup()), again('backup'))],
-      ['update', t('st_check_update'), t('settings_version', SHOWN_VERSION), () => checkUpdate(again('update'))],
       // 10.12 (Марк): проверка каналов — здесь, а не на папке
       ['chkf', t('check_folder'), t(chkRunning() ? 'check_stop' : 'check_folder_value'), () => {
         if (chkRunning()) { chkStop(); toast(t('check_stopped')); return openSettings('chkf'); }
