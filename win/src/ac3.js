@@ -51,9 +51,15 @@
   class Vid {
     constructor(ctl) {
       this.ctl = ctl; this.frames = []; this.w = 0; this.h = 0; this.dead = false; this.lastSent = 0; this.cc = 0; this.shown = null;
-      this.worker = new Worker(new URL('../h264/h264-worker.js', location.href).href);
+      // Расшифровщик берём уже готовый (с прошлого канала): не тратим время на его запуск при переключении
+      const spare = Vid.spare.pop();
+      this.worker = spare || new Worker(new URL('../h264/h264-worker.js', location.href).href);
       this.worker.onmessage = ev => this.msg(ev.data);
-      this.worker.postMessage({ t: 'init' });
+      this.worker.onerror = ev => { try { (window.__lupoEv = window.__lupoEv || []).push('h264: ' + (ev && ev.message)); } catch (e) { } };
+      if (!spare) this.worker.postMessage({ t: 'init' });
+      // свой номер: кадры прошлого канала, если ещё в пути, не показываем
+      this.gen = ++Vid.gen;
+      this.worker.postMessage({ t: 'flush', gen: this.gen });
       const cv = this.cv = document.createElement('canvas');
       cv.className = 'lupo-vid';
       cv.style.cssText = 'position:absolute;pointer-events:none;background:#000;display:none';
@@ -78,37 +84,51 @@
     }
     msg(m) {
       if (this.dead) return;
+      this.nmsg = (this.nmsg || 0) + 1; this.lastMsg = m.t;
       if (m.t === 'frame') {
+        if (m.gen !== this.gen) { this.ret([m]); return; }
         this.frames.push(m);
-        if (this.frames.length > 40) this.frames.splice(0, this.frames.length - 40);
+        if (this.frames.length > 60) this.ret(this.frames.splice(0, this.frames.length - 60));
       } else if (m.t === 'error') { try { (window.__lupoEv = window.__lupoEv || []).push('h264:' + m.msg); } catch (e) { } }
     }
+    // Отыгранные кадры — память обратно расшифровщику
+    ret(list) { for (const f of list) { if (f.buf && f.buf.byteLength) { try { this.worker.postMessage({ t: 'ret', buf: f.buf }, [f.buf]); } catch (e) { } } } }
     au(pts, cc, data) {
-      this.cc = cc;
+      this.cc = cc; this.nau = (this.nau || 0) + 1;
       this.worker.postMessage({ t: 'au', pts, cc, data: data.buffer }, [data.buffer]);
     }
     mt(f) { const o = this.ctl.off[f.cc]; if (typeof o !== 'number') return null; let t = f.pts / 90000 - o; if (t < -3600) t += 8589934592 / 90000; return t; }
     tick() {
       const v = this.ctl.hls.media, cv = this.cv;
       if (!v || !v.parentNode) { cv.style.display = 'none'; return; }
+      const ct = v.currentTime, now = performance.now();
+      // расшифровщику: на сколько вперёд готовить кадры (и когда видео сейчас не на экране — чтобы при показе всё было готово)
+      const o = this.ctl.off[this.cc];
+      if (typeof o === 'number' && now - this.lastSent > 100) { this.lastSent = now; this.worker.postMessage({ t: 'time', pts: Math.round((ct + o + 0.6) * 90000) }); }
       if (cv.parentNode !== v.parentNode || cv.previousSibling !== v) v.parentNode.insertBefore(cv, v.nextSibling);
       // место и размер — как у самого <video>
       const st = getComputedStyle(v);
       const show = st.display !== 'none' && st.visibility !== 'hidden' && v.offsetWidth > 0;
-      if (!show) { cv.style.display = 'none'; return; }
+      if (!show) {
+        cv.style.display = 'none';
+        // не на экране: отыгранные кадры просто убираем
+        const old = this.frames.filter(f => { const t = this.mt(f); return t !== null && t < ct - 0.1; });
+        if (old.length) { this.frames = this.frames.filter(f => old.indexOf(f) < 0); this.ret(old); }
+        return;
+      }
       const L = v.offsetLeft + 'px', T = v.offsetTop + 'px', W = v.offsetWidth + 'px', H = v.offsetHeight + 'px';
       if (cv.style.left !== L) cv.style.left = L; if (cv.style.top !== T) cv.style.top = T;
       if (cv.style.width !== W) cv.style.width = W; if (cv.style.height !== H) cv.style.height = H;
       if (cv.style.zIndex !== st.zIndex) cv.style.zIndex = st.zIndex;
-      const ct = v.currentTime, now = performance.now();
-      // расшифровщику: на сколько вперёд готовить кадры
-      const o = this.ctl.off[this.cc];
-      if (typeof o === 'number' && now - this.lastSent > 100) { this.lastSent = now; this.worker.postMessage({ t: 'time', pts: Math.round((ct + o + 0.6) * 90000) }); }
       let pick = null;
       for (const f of this.frames) { const t = this.mt(f); if (t !== null && t <= ct + 0.01 && (!pick || t >= pick.T)) { pick = f; pick.T = t; } }
       if (pick) {
-        this.frames = this.frames.filter(f => { const t = this.mt(f); return t === null || t > pick.T; });
+        const old = [];
+        this.frames = this.frames.filter(f => { const t = this.mt(f); const keep = t === null || t > pick.T; if (!keep && f !== pick) old.push(f); return keep; });
         this.draw(pick);
+        if (this.prev && this.prev !== pick) old.push(this.prev);
+        this.prev = pick;
+        this.ret(old);
       }
       if (this.shown) cv.style.display = '';
     }
@@ -140,11 +160,17 @@
     }
     destroy() {
       this.dead = true; cancelAnimationFrame(this.raf);
-      try { this.worker.terminate(); } catch (e) { }
+      // Расшифровщик не выключаем, а очищаем и оставляем про запас (до двух) — следующий канал 1080i начнётся быстрее
+      try {
+        this.worker.onmessage = null;
+        if (Vid.spare.length < 2) { this.worker.postMessage({ t: 'flush', gen: -1 }); Vid.spare.push(this.worker); } else this.worker.terminate();
+      } catch (e) { }
       try { this.cv.remove(); } catch (e) { }
       try { const x = this.gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } catch (e) { }
     }
   }
+
+  Vid.spare = []; Vid.gen = 0;
 
   class Ctl {
     constructor(hls, Hls) {
