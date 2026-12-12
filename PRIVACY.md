@@ -29,7 +29,8 @@ Playlist addresses and the logins and passwords you enter; favourites, order, yo
 (b) Update checks. The Samsung and LG app, and the direct (non-Google-Play) Android app, check for new versions on the operator's GitHub page. GitHub sees your IP address under its own policy. The app itself sends no personal data in this check.  
 (c) TV relay. On Samsung and LG TVs, channels of ritsatv.ru and gtrkvainah.ru and the radio song-title feature pass through the operator's relay server on the Cloudflare network. The relay and Cloudflare see your IP address and the address of the channel or radio stream. We do not use the relay to build profiles of users.  
 (d) Messages to us. If you write to us, we receive your email address and message, and use them only to reply and to handle your request.  
-(e) Cloudflare and GitHub may keep their own technical logs under their own policies.
+(e) Cloudflare and GitHub may keep their own technical logs under their own policies.  
+(f) Playlist from your phone by QR code. If you add a playlist from your phone using a QR code, the playlist name and address (or the Xtream Codes server, login and password) are sent from your phone to our server and kept there only until your device collects them, and never longer than 15 minutes; then they are deleted at once. Our server and Cloudflare see the IP addresses of the phone and the device. We do not use this data for anything else.
 
 5. Website  
 lupoplayer.com is a static information page. It sets no cookies, uses no analytics or advertising tools, and stores in your browser only your chosen language and accessibility settings (local storage), which stay on your device. Our hosting provider (Cloudflare) processes your IP address and request to deliver the page.
@@ -132,7 +133,8 @@ T6. Personal link or code. If you use a personal link or a code on the TV, secti
 б) Проверка обновлений. Приложение для Samsung и LG, а также прямая (не из Google Play) версия для Android проверяют наличие новой версии на странице оператора на GitHub. GitHub видит ваш IP-адрес по своим правилам. Сама программа при этой проверке не отправляет никаких личных данных.  
 в) Посредник на телевизорах. На телевизорах Samsung и LG каналы сайтов ritsatv.ru и gtrkvainah.ru, а также определение названий песен на радио проходят через сервер-посредник оператора в сети Cloudflare. Посредник и Cloudflare видят ваш IP-адрес и адрес канала или радиопотока. Мы не используем посредника для составления профилей пользователей.  
 г) Письма нам. Если вы пишете нам, мы получаем ваш адрес электронной почты и текст письма и используем их только для ответа и обработки вашего обращения.  
-д) Cloudflare и GitHub могут вести собственные технические журналы по своим правилам.
+д) Cloudflare и GitHub могут вести собственные технические журналы по своим правилам.  
+е) Плейлист с телефона по QR-коду. Если вы добавляете плейлист с телефона по QR-коду, название и адрес плейлиста (или сервер, логин и пароль Xtream Codes) передаются с телефона на наш сервер и хранятся там, пока ваше устройство их не заберёт, но не дольше 15 минут, после чего сразу удаляются. Наш сервер и Cloudflare видят IP-адреса телефона и устройства. Мы не используем эти данные ни для чего другого.
 
 5. Сайт  
 lupoplayer.com — статичная информационная страница. Она не устанавливает cookie, не использует средства аналитики и рекламы и сохраняет в вашем браузере только выбранный вами язык и настройки доступности (локальное хранилище); они остаются на вашем устройстве. Наш хостинг-провайдер (Cloudflare) обрабатывает ваш IP-адрес и запрос, чтобы отдать страницу.
@@ -235,7 +237,8 @@ T6. Личная ссылка или код. Если вы пользуетес�
 (ב) בדיקות עדכון. אפליקציית Samsung ו-LG, וכן אפליקציית Android הישירה (שאינה מ-Google Play), בודקות אם יש גרסאות חדשות בעמוד של המפעיל ב-GitHub. GitHub רואה את כתובת ה-IP שלכם לפי מדיניותו. האפליקציה עצמה אינה שולחת בבדיקה זו מידע אישי.  
 (ג) שרת מתווך לטלוויזיות. בטלוויזיות Samsung ו-LG ערוצי ritsatv.ru ו-gtrkvainah.ru ותכונת שמות השירים ברדיו עוברים דרך שרת מתווך של המפעיל ברשת Cloudflare. השרת המתווך ו-Cloudflare רואים את כתובת ה-IP שלכם ואת כתובת הערוץ או שידור הרדיו. איננו משתמשים בשרת המתווך כדי לבנות פרופילים של משתמשים.  
 (ד) הודעות אלינו. אם אתם כותבים לנו, אנו מקבלים את כתובת הדוא"ל שלכם ואת ההודעה, ומשתמשים בהן רק כדי להשיב ולטפל בפנייתכם.  
-(ה) ייתכן ש-Cloudflare ו-GitHub שומרים יומנים טכניים משלהם לפי מדיניותם.
+(ה) ייתכן ש-Cloudflare ו-GitHub שומרים יומנים טכניים משלהם לפי מדיניותם.  
+(ו) רשימת השמעה מהטלפון באמצעות קוד QR. אם אתם מוסיפים רשימת השמעה מהטלפון באמצעות קוד QR, שם רשימת ההשמעה וכתובתה (או השרת, שם המשתמש והסיסמה של Xtream Codes) נשלחים מהטלפון לשרת שלנו ונשמרים בו רק עד שהמכשיר שלכם אוסף אותם, ולא יותר מ-15 דקות; לאחר מכן הם נמחקים מיד. השרת שלנו ו-Cloudflare רואים את כתובות ה-IP של הטלפון ושל המכשיר. איננו משתמשים בנתונים אלה לשום מטרה אחרת.
 
 5. אתר האינטרנט  
 lupoplayer.com הוא עמוד מידע סטטי. הוא אינו מציב עוגיות, אינו משתמש בכלי ניתוח שימוש או פרסום, ושומר בדפדפן שלכם רק את השפה שבחרתם ואת הגדרות הנגישות (אחסון מקומי), והם נשארים במכשיר שלכם. ספק האחסון שלנו (Cloudflare) מעבד את כתובת ה-IP ואת הבקשה שלכם כדי להציג את העמוד.
@@ -338,7 +341,8 @@ a) Lien personnel ou code. Si vous ouvrez un lien personnel ou vous connectez av
 b) Vérifications de mises à jour. L’application Samsung et LG, ainsi que l’application Android directe (hors Google Play), vérifient la disponibilité de nouvelles versions sur la page GitHub de l’exploitant. GitHub voit votre adresse IP conformément à sa propre politique. L’application elle-même n’envoie aucune donnée personnelle lors de cette vérification.  
 c) Relais TV. Sur les téléviseurs Samsung et LG, les chaînes de ritsatv.ru et gtrkvainah.ru ainsi que la fonction des titres de chansons de la radio passent par le serveur relais de l’exploitant sur le réseau Cloudflare. Le relais et Cloudflare voient votre adresse IP et l’adresse de la chaîne ou du flux radio. Nous n’utilisons pas le relais pour constituer des profils d’utilisateurs.  
 d) Messages qui nous sont adressés. Si vous nous écrivez, nous recevons votre adresse e-mail et votre message, et nous les utilisons uniquement pour répondre et traiter votre demande.  
-e) Cloudflare et GitHub peuvent conserver leurs propres journaux techniques conformément à leurs propres politiques.
+e) Cloudflare et GitHub peuvent conserver leurs propres journaux techniques conformément à leurs propres politiques.  
+f) Playlist depuis le téléphone par code QR. Si vous ajoutez une playlist depuis votre téléphone à l’aide d’un code QR, le nom et l’adresse de la playlist (ou le serveur, l’identifiant et le mot de passe Xtream Codes) sont envoyés du téléphone à notre serveur et n’y sont conservés que jusqu’à ce que votre appareil les récupère, et jamais plus de 15 minutes ; ils sont ensuite supprimés immédiatement. Notre serveur et Cloudflare voient les adresses IP du téléphone et de l’appareil. Nous n’utilisons ces données à aucune autre fin.
 
 5. Site web  
 lupoplayer.com est une page d’information statique. Elle ne dépose aucun cookie, n’utilise aucun outil d’analyse ou de publicité, et ne stocke dans votre navigateur que la langue choisie et vos réglages d’accessibilité (stockage local), qui restent sur votre appareil. Notre hébergeur (Cloudflare) traite votre adresse IP et votre requête afin de fournir la page.
@@ -441,7 +445,8 @@ T6. Lien personnel ou code. Si vous utilisez un lien personnel ou un code sur le
 (ب) التحقق من التحديثات. يتحقق تطبيق Samsung وLG، وتطبيق أندرويد المباشر (غير المنزَّل من Google Play)، من وجود نسخ جديدة في صفحة المشغّل على GitHub. يرى GitHub عنوان IP الخاص بك وفق سياسته الخاصة. ولا يرسل التطبيق نفسه أي بيانات شخصية في هذا التحقق.  
 (ج) ترحيل التلفزيون. في تلفزيونات Samsung وLG، تمر قنوات ritsatv.ru وgtrkvainah.ru وميزة عناوين الأغاني في الراديو عبر خادم الترحيل التابع للمشغّل على شبكة Cloudflare. يرى خادم الترحيل وCloudflare عنوان IP الخاص بك وعنوان القناة أو بث الراديو. نحن لا نستخدم خادم الترحيل لإنشاء ملفات تعريف للمستخدمين.  
 (د) الرسائل الموجّهة إلينا. إذا راسلتنا، فإننا نستقبل عنوان بريدك الإلكتروني ورسالتك، ونستخدمهما فقط للرد ولمعالجة طلبك.  
-(هـ) قد تحتفظ Cloudflare وGitHub بسجلاتها التقنية الخاصة وفق سياساتها الخاصة.
+(هـ) قد تحتفظ Cloudflare وGitHub بسجلاتها التقنية الخاصة وفق سياساتها الخاصة.  
+(و) قائمة التشغيل من الهاتف عبر رمز QR. إذا أضفت قائمة تشغيل من هاتفك باستخدام رمز QR، يُرسَل اسم قائمة التشغيل وعنوانها (أو خادم Xtream Codes واسم المستخدم وكلمة المرور) من الهاتف إلى خادمنا ويُحتفظ بها هناك فقط إلى أن يستلمها جهازك، ولمدة لا تزيد على 15 دقيقة، ثم تُحذف فورًا. يرى خادمنا وCloudflare عناوين IP للهاتف والجهاز. لا نستخدم هذه البيانات لأي غرض آخر.
 
 5. الموقع الإلكتروني  
 lupoplayer.com صفحة معلومات ثابتة. لا تضع ملفات تعريف ارتباط (كوكيز)، ولا تستخدم أدوات تحليل أو إعلان، ولا تخزّن في متصفحك سوى لغتك المختارة وإعدادات إمكانية الوصول (التخزين المحلي)، وتبقى هذه على جهازك. تعالج شركة الاستضافة لدينا (Cloudflare) عنوان IP الخاص بك وطلبك لتسليم الصفحة.
@@ -544,7 +549,8 @@ Indirizzi delle playlist e nomi utente e password che inserisci; preferiti, ordi
 (b) Verifica degli aggiornamenti. L'app per Samsung e LG e l'app Android diretta (non da Google Play) verificano la presenza di nuove versioni sulla pagina GitHub del gestore. GitHub vede il tuo indirizzo IP secondo la propria informativa. L'app stessa non invia alcun dato personale in questa verifica.  
 (c) Relay TV. Sui televisori Samsung e LG, i canali di ritsatv.ru e gtrkvainah.ru e la funzione dei titoli delle canzoni radio passano dal server relay del gestore sulla rete Cloudflare. Il relay e Cloudflare vedono il tuo indirizzo IP e l'indirizzo del canale o del flusso radio. Non usiamo il relay per creare profili degli utenti.  
 (d) Messaggi a noi. Se ci scrivi, riceviamo il tuo indirizzo e-mail e il tuo messaggio e li usiamo solo per risponderti e gestire la tua richiesta.  
-(e) Cloudflare e GitHub possono conservare propri registri tecnici secondo le proprie informative.
+(e) Cloudflare e GitHub possono conservare propri registri tecnici secondo le proprie informative.  
+(f) Playlist dal telefono tramite codice QR. Se aggiungi una playlist dal telefono tramite codice QR, il nome e l’indirizzo della playlist (oppure il server, il nome utente e la password Xtream Codes) vengono inviati dal telefono al nostro server e vi restano solo finché il tuo dispositivo non li ritira, e mai più di 15 minuti; poi vengono cancellati subito. Il nostro server e Cloudflare vedono gli indirizzi IP del telefono e del dispositivo. Non usiamo questi dati per nient’altro.
 
 5. Sito web  
 lupoplayer.com è una pagina informativa statica. Non imposta cookie, non usa strumenti di analisi o pubblicitari e salva nel tuo browser soltanto la lingua scelta e le impostazioni di accessibilità (archiviazione locale), che restano sul tuo dispositivo. Il nostro fornitore di hosting (Cloudflare) tratta il tuo indirizzo IP e la tua richiesta per consegnare la pagina.
@@ -647,7 +653,8 @@ Lupo Player（以下「本アプリ」「本プログラム」）の運営者は
 (b) 更新の確認。Samsung および LG のアプリ、ならびに直接配布（Google Play を経由しない）の Android アプリは、運営者の GitHub ページで新しいバージョンを確認します。GitHub は、独自のポリシーに基づき利用者の IP アドレスを見ることができます。この確認で、アプリ自体が個人データを送信することはありません。  
 (c) TV リレー。Samsung および LG の TV では、ritsatv.ru と gtrkvainah.ru のチャンネル、およびラジオの曲名表示機能は、Cloudflare ネットワーク上にある運営者のリレーサーバーを経由します。リレーと Cloudflare は、利用者の IP アドレスと、チャンネルまたはラジオストリームのアドレスを見ることができます。当社は、利用者のプロファイルを作成するためにリレーを使用することはありません。  
 (d) 当社へのメッセージ。利用者が当社に書き送った場合、当社は利用者のメールアドレスとメッセージを受信し、返信と依頼への対応のためにのみ使用します。  
-(e) Cloudflare と GitHub は、それぞれ独自のポリシーに基づき、独自の技術ログを保持することがあります。
+(e) Cloudflare と GitHub は、それぞれ独自のポリシーに基づき、独自の技術ログを保持することがあります。  
+(f) QR コードによるスマホからのプレイリスト追加。QR コードを使ってスマホからプレイリストを追加すると、プレイリストの名前とアドレス（または Xtream Codes のサーバー、ログイン、パスワード）がスマホから当社サーバーに送られ、お使いの端末が受け取るまでの間、最長 15 分だけ保存され、その後すぐに削除されます。当社サーバーと Cloudflare はスマホと端末の IP アドレスを知ることができます。当社はこのデータを他の目的には使用しません。
 
 5. ウェブサイト  
 lupoplayer.com は静的な情報ページです。Cookie を設定せず、分析ツールや広告ツールを使用せず、利用者が選んだ言語とアクセシビリティの設定のみをブラウザ（ローカルストレージ）に保存します。これらは利用者の端末内にとどまります。当社のホスティング事業者（Cloudflare）は、ページを配信するために利用者の IP アドレスとリクエストを処理します。
@@ -750,7 +757,8 @@ Lupo Player(이하 “앱” 또는 “프로그램”)의 운영자는 이스�
 (b) 업데이트 확인. Samsung 및 LG 앱과 직접 배포(Google Play 외) Android 앱은 운영자의 GitHub 페이지에서 새 버전을 확인합니다. GitHub는 자체 정책에 따라 사용자의 IP 주소를 볼 수 있습니다. 앱 자체는 이 확인에서 개인 데이터를 보내지 않습니다.  
 (c) TV 중계 서버. Samsung 및 LG TV에서 ritsatv.ru와 gtrkvainah.ru의 채널과 라디오 곡 제목 기능은 Cloudflare 네트워크에 있는 운영자의 중계 서버를 거칩니다. 중계 서버와 Cloudflare는 사용자의 IP 주소와 채널 또는 라디오 스트림의 주소를 볼 수 있습니다. 저희는 중계 서버를 사용자 프로필 작성에 사용하지 않습니다.  
 (d) 저희에게 보내는 메시지. 저희에게 글을 보내시면 저희는 사용자의 이메일 주소와 메시지를 받으며, 이를 답변과 요청 처리에만 사용합니다.  
-(e) Cloudflare와 GitHub는 각자의 정책에 따라 자체 기술 로그를 보관할 수 있습니다.
+(e) Cloudflare와 GitHub는 각자의 정책에 따라 자체 기술 로그를 보관할 수 있습니다.  
+(f) QR 코드로 휴대폰에서 재생목록 추가. QR 코드를 사용해 휴대폰에서 재생목록을 추가하면, 재생목록 이름과 주소(또는 Xtream Codes 서버, 로그인, 비밀번호)가 휴대폰에서 당사 서버로 전송되며, 기기가 가져갈 때까지만, 최대 15분 동안 보관된 뒤 즉시 삭제됩니다. 당사 서버와 Cloudflare는 휴대폰과 기기의 IP 주소를 봅니다. 당사는 이 데이터를 다른 용도로 사용하지 않습니다.
 
 5. 웹사이트  
 lupoplayer.com은 정적 안내 페이지입니다. 쿠키를 설정하지 않고, 분석 또는 광고 도구를 사용하지 않으며, 사용자가 선택한 언어와 접근성 설정만 브라우저(로컬 저장소)에 저장하고, 이 정보는 사용자의 기기에 남습니다. 저희의 호스팅 제공업체(Cloudflare)는 페이지를 전달하기 위해 사용자의 IP 주소와 요청을 처리합니다.
@@ -853,7 +861,8 @@ Lupo Player（以下称“应用”“本程序”）的运营者是 Lupo Player
 (b) 更新检查。Samsung 和 LG 应用，以及直接下载（非 Google Play）的 Android 应用，会在运营者的 GitHub 页面上检查新版本。GitHub 会按其自身政策看到您的 IP 地址。应用本身在此检查中不发送任何个人数据。  
 (c) 电视中继。在 Samsung 和 LG 电视上，ritsatv.ru 和 gtrkvainah.ru 的频道以及广播歌曲名称功能会经由运营者位于 Cloudflare 网络上的中继服务器。中继服务器和 Cloudflare 会看到您的 IP 地址以及频道或广播流的地址。我们不使用中继服务器建立用户画像。  
 (d) 发送给我们的消息。如果您给我们写信，我们会收到您的电子邮件地址和消息，并仅将其用于答复和处理您的请求。  
-(e) Cloudflare 和 GitHub 可能会按其自身政策保存各自的技术日志。
+(e) Cloudflare 和 GitHub 可能会按其自身政策保存各自的技术日志。  
+(f) 通过二维码从手机添加播放列表。如果您用二维码从手机添加播放列表，播放列表的名称和地址（或 Xtream Codes 的服务器、登录名和密码）会从手机发送到我们的服务器，并只保存到您的设备取走为止，最长不超过 15 分钟，随后立即删除。我们的服务器和 Cloudflare 能看到手机和设备的 IP 地址。我们不会将这些数据用于任何其他目的。
 
 5. 网站  
 lupoplayer.com 是静态信息页面。它不设置 Cookie，不使用分析或广告工具，仅在您的浏览器中保存您选择的语言和无障碍设置（本地存储），这些设置保留在您的设备上。我们的托管服务提供商（Cloudflare）会处理您的 IP 地址和请求，以便提供页面。
@@ -956,7 +965,8 @@ T6. 个人链接或代码。如果您在电视上使用个人链接或代码，�
 (б) Перевірка оновлень. Програма для Samsung і LG, а також пряма (не з Google Play) програма для Android перевіряють наявність нових версій на сторінці оператора на GitHub. GitHub бачить вашу IP-адресу відповідно до власної політики. Сама програма під час цієї перевірки не надсилає жодних персональних даних.  
 (в) Ретранслятор для ТБ. На телевізорах Samsung і LG канали ritsatv.ru і gtrkvainah.ru та функція назв пісень на радіо проходять через ретрансляційний сервер оператора в мережі Cloudflare. Ретранслятор і Cloudflare бачать вашу IP-адресу та адресу каналу чи радіопотоку. Ми не використовуємо ретранслятор для створення профілів користувачів.  
 (г) Повідомлення нам. Якщо ви нам пишете, ми отримуємо вашу адресу електронної пошти й повідомлення та використовуємо їх лише для відповіді й обробки вашого запиту.  
-(ґ) Cloudflare і GitHub можуть вести власні технічні журнали відповідно до власних політик.
+(ґ) Cloudflare і GitHub можуть вести власні технічні журнали відповідно до власних політик.  
+(д) Плейлист з телефона за QR-кодом. Якщо ви додаєте плейлист з телефона за QR-кодом, назва й адреса плейлиста (або сервер, логін і пароль Xtream Codes) передаються з телефона на наш сервер і зберігаються там, доки ваш пристрій їх не забере, але не довше 15 хвилин, після чого одразу видаляються. Наш сервер і Cloudflare бачать IP-адреси телефона та пристрою. Ми не використовуємо ці дані ні для чого іншого.
 
 5. Сайт  
 lupoplayer.com — це статична інформаційна сторінка. Вона не встановлює cookie, не використовує засобів аналітики чи реклами й зберігає у вашому браузері лише вибрану вами мову та налаштування доступності (локальне сховище), які залишаються на вашому пристрої. Наш хостинг-провайдер (Cloudflare) обробляє вашу IP-адресу та запит, щоб доставити сторінку.
@@ -1059,7 +1069,8 @@ T6. Персональне посилання або код. Якщо ви ко�
 (б) Проверки за обновявания. Приложението за Samsung и LG и директното (извън Google Play) приложение за Android проверяват за нови версии на страницата на оператора в GitHub. GitHub вижда вашия IP адрес съгласно собствената си политика. Самото приложение не изпраща лични данни при тази проверка.  
 (в) Релето за телевизори. При телевизори Samsung и LG каналите на ritsatv.ru и gtrkvainah.ru и функцията за заглавия на песни в радиото минават през релейния сървър на оператора в мрежата на Cloudflare. Релето и Cloudflare виждат вашия IP адрес и адреса на канала или радиопотока. Не използваме релето за изграждане на профили на потребителите.  
 (г) Съобщения до нас. Ако ни пишете, получаваме вашия имейл адрес и съобщение и ги използваме само за да отговорим и да обработим вашето искане.  
-(д) Cloudflare и GitHub могат да водят свои технически дневници съгласно собствените си политики.
+(д) Cloudflare и GitHub могат да водят свои технически дневници съгласно собствените си политики.  
+(е) Плейлист от телефона чрез QR код. Ако добавите плейлист от телефона чрез QR код, името и адресът на плейлиста (или сървърът, потребителското име и паролата за Xtream Codes) се изпращат от телефона към нашия сървър и се пазят там само докато устройството ви ги вземе, но не повече от 15 минути, след което веднага се изтриват. Нашият сървър и Cloudflare виждат IP адресите на телефона и на устройството. Не използваме тези данни за нищо друго.
 
 5. Уебсайт  
 lupoplayer.com е статична информационна страница. Тя не задава бисквитки, не използва средства за анализ или реклама и съхранява във вашия браузър само избрания от вас език и настройките за достъпност (локално хранилище), които остават на вашето устройство. Нашият хостинг доставчик (Cloudflare) обработва вашия IP адрес и заявката, за да достави страницата.
@@ -1162,7 +1173,8 @@ Adresy playlistů a přihlašovací jména a hesla, která zadáte; oblíbené, 
 (b) Kontrola aktualizací. Aplikace pro Samsung a LG a přímá (mimo Google Play) aplikace pro Android kontrolují nové verze na stránce provozovatele na GitHubu. GitHub vidí vaši IP adresu podle vlastních zásad. Aplikace sama při této kontrole neodesílá žádné osobní údaje.  
 (c) Přenosový server pro TV. Na televizorech Samsung a LG procházejí kanály ritsatv.ru a gtrkvainah.ru a funkce názvů skladeb v rádiu přenosovým serverem provozovatele v síti Cloudflare. Přenosový server i Cloudflare vidí vaši IP adresu a adresu kanálu nebo rádiového streamu. Přenosový server nepoužíváme k vytváření profilů uživatelů.  
 (d) Zprávy nám. Pokud nám napíšete, obdržíme vaši e-mailovou adresu a zprávu a použijeme je pouze k odpovědi a k vyřízení vaší žádosti.  
-(e) Cloudflare a GitHub mohou uchovávat vlastní technické protokoly podle svých zásad.
+(e) Cloudflare a GitHub mohou uchovávat vlastní technické protokoly podle svých zásad.  
+(f) Seznam z telefonu pomocí QR kódu. Pokud přidáte seznam z telefonu pomocí QR kódu, název a adresa seznamu (nebo server, přihlašovací jméno a heslo Xtream Codes) se odešlou z telefonu na náš server a uchovávají se tam jen do chvíle, než si je vaše zařízení vyzvedne, nejdéle však 15 minut; poté se ihned smažou. Náš server a Cloudflare vidí IP adresy telefonu a zařízení. Tyto údaje nepoužíváme k ničemu jinému.
 
 5. Web  
 lupoplayer.com je statická informační stránka. Nenastavuje žádné cookies, nepoužívá žádnou analytiku ani reklamní nástroje a ve vašem prohlížeči ukládá pouze zvolený jazyk a nastavení přístupnosti (místní úložiště), která zůstávají ve vašem zařízení. Náš poskytovatel hostingu (Cloudflare) zpracovává vaši IP adresu a požadavek, aby stránku doručil.
@@ -1265,7 +1277,8 @@ Adresy playlist oraz loginy i hasła, które wpisujesz; ulubione, kolejność, w
 (b) Sprawdzanie aktualizacji. Aplikacja na Samsung i LG oraz bezpośrednia (spoza Google Play) aplikacja na Androida sprawdzają nowe wersje na stronie operatora w serwisie GitHub. GitHub widzi Twój adres IP zgodnie z własną polityką. Sama aplikacja nie wysyła w tym sprawdzeniu żadnych danych osobowych.  
 (c) Przekaźnik TV. Na telewizorach Samsung i LG kanały ritsatv.ru i gtrkvainah.ru oraz funkcja tytułów utworów w radiu przechodzą przez serwer przekaźnikowy operatora w sieci Cloudflare. Przekaźnik i Cloudflare widzą Twój adres IP oraz adres kanału lub strumienia radiowego. Nie używamy przekaźnika do tworzenia profili użytkowników.  
 (d) Wiadomości do nas. Jeśli do nas piszesz, otrzymujemy Twój adres e-mail i wiadomość i używamy ich wyłącznie do odpowiedzi i obsługi Twojej sprawy.  
-(e) Cloudflare i GitHub mogą prowadzić własne dzienniki techniczne zgodnie ze swoimi politykami.
+(e) Cloudflare i GitHub mogą prowadzić własne dzienniki techniczne zgodnie ze swoimi politykami.  
+(f) Playlista z telefonu za pomocą kodu QR. Jeśli dodajesz playlistę z telefonu za pomocą kodu QR, nazwa i adres playlisty (albo serwer, login i hasło Xtream Codes) są wysyłane z telefonu na nasz serwer i przechowywane tam tylko do chwili, gdy Twoje urządzenie je odbierze, ale nie dłużej niż 15 minut; potem są natychmiast usuwane. Nasz serwer i Cloudflare widzą adresy IP telefonu i urządzenia. Nie używamy tych danych do niczego innego.
 
 5. Strona internetowa  
 lupoplayer.com jest statyczną stroną informacyjną. Nie ustawia plików cookie, nie używa narzędzi analitycznych ani reklamowych i zapisuje w Twojej przeglądarce tylko wybrany język i ustawienia dostępności (pamięć lokalna), które pozostają na Twoim urządzeniu. Nasz dostawca hostingu (Cloudflare) przetwarza Twój adres IP i żądanie w celu dostarczenia strony.
@@ -1368,7 +1381,8 @@ Lupo Player («Қолданба», «Бағдарлама») операторы 
 (b) Жаңартуларды тексеру. Samsung және LG қолданбасы және тікелей (Google Play арқылы емес) Android қолданбасы жаңа нұсқаларды оператордың GitHub бетінен тексереді. GitHub IP мекенжайыңызды өз саясатына сәйкес көреді. Қолданбаның өзі бұл тексеруде ешқандай жеке деректер жібермейді.  
 (c) Теледидар релесі. Samsung және LG теледидарларында ritsatv.ru және gtrkvainah.ru арналары мен радионың ән атауларын көрсету мүмкіндігі Cloudflare желісіндегі оператордың реле сервері арқылы өтеді. Реле мен Cloudflare IP мекенжайыңызды және арнаның немесе радио ағынының мекенжайын көреді. Біз релені пайдаланушылардың профильдерін құру үшін пайдаланбаймыз.  
 (d) Бізге хабарламалар. Бізге жазсаңыз, электрондық пошта мекенжайыңызды және хабарламаңызды аламыз және оларды тек жауап беру және сұрауыңызды өңдеу үшін пайдаланамыз.  
-(e) Cloudflare және GitHub өздерінің техникалық журналдарын өз саясатына сәйкес сақтауы мүмкін.
+(e) Cloudflare және GitHub өздерінің техникалық журналдарын өз саясатына сәйкес сақтауы мүмкін.  
+(f) Телефоннан QR-код арқылы плейлист қосу. Плейлистті телефоннан QR-код арқылы қоссаңыз, плейлист атауы мен мекенжайы (немесе Xtream Codes сервері, логині мен құпиясөзі) телефоннан біздің серверге жіберіледі және құрылғыңыз оларды алғанша ғана, бірақ 15 минуттан аспай сақталады, содан кейін бірден жойылады. Біздің сервер мен Cloudflare телефон мен құрылғының IP мекенжайларын көреді. Біз бұл деректерді басқа ешнәрсеге пайдаланбаймыз.
 
 5. Веб-сайт  
 lupoplayer.com — статикалық ақпараттық бет. Ол cookie-файлдарды орнатпайды, аналитика немесе жарнама құралдарын пайдаланбайды және браузеріңізде тек таңдаған тіліңізді және қолжетімділік баптауларыңызды (жергілікті сақтау) сақтайды, олар құрылғыңызда қалады. Біздің хостинг провайдеріміз (Cloudflare) бетті жеткізу үшін IP мекенжайыңызды және сұрауыңызды өңдейді.
@@ -1471,7 +1485,8 @@ Pleylist manzillari hamda siz kiritgan login va parollar; sevimlilar, tartib, ka
 (b) Yangilanishlarni tekshirish. Samsung va LG ilovasi hamda toʻgʻridan-toʻgʻri (Google Play orqali boʻlmagan) Android ilovasi yangi versiyalarni operatorning GitHub sahifasida tekshiradi. GitHub oʻz siyosatiga koʻra IP-manzilingizni koʻradi. Ilovaning oʻzi bu tekshiruvda hech qanday shaxsiy maʼlumot yubormaydi.  
 (c) TV relay. Samsung va LG televizorlarida ritsatv.ru va gtrkvainah.ru kanallari hamda radio qoʻshiq nomlari funksiyasi Cloudflare tarmogʻidagi operatorning relay serveri orqali oʻtadi. Relay va Cloudflare IP-manzilingizni hamda kanal yoki radio oqimi manzilini koʻradi. Foydalanuvchilar profilini yaratish uchun relaydan foydalanmaymiz.  
 (d) Bizga xabarlar. Bizga yozsangiz, elektron pochta manzilingiz va xabaringizni olamiz hamda ulardan faqat javob berish va soʻrovingizni koʻrib chiqish uchun foydalanamiz.  
-(e) Cloudflare va GitHub oʻz siyosatlariga koʻra oʻzlarining texnik jurnallarini yuritishi mumkin.
+(e) Cloudflare va GitHub oʻz siyosatlariga koʻra oʻzlarining texnik jurnallarini yuritishi mumkin.  
+(f) Telefondan QR-kod orqali pleylist qoʻshish. Agar pleylistni telefondan QR-kod orqali qoʻshsangiz, pleylist nomi va manzili (yoki Xtream Codes serveri, login va paroli) telefondan bizning serverga yuboriladi va qurilmangiz ularni olguncha, lekin 15 daqiqadan oshmagan muddat saqlanadi, soʻngra darhol oʻchiriladi. Bizning server va Cloudflare telefon va qurilmaning IP manzillarini koʻradi. Biz bu maʼlumotlardan boshqa hech narsa uchun foydalanmaymiz.
 
 5. Veb-sayt  
 lupoplayer.com — statik axborot sahifasi. U cookie-fayllarni oʻrnatmaydi, analitika yoki reklama vositalaridan foydalanmaydi va brauzeringizda faqat tanlagan tilingiz hamda qulaylik sozlamalaringizni (local storage) saqlaydi, ular qurilmangizda qoladi. Hosting provayderimiz (Cloudflare) sahifani yetkazib berish uchun IP-manzilingiz va soʻrovingizni qayta ishlaydi.
