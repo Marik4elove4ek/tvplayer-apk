@@ -509,3 +509,9 @@ html.av-on.split-web #video { display: block !important; background: #000; }
 [data-chk="bad"]::before { color: #f44; }
 [data-chk="run"]::before { color: #888; }
 #chkbar { display: none; position: fixed; top: 24px; right: 24px; z-index: 9999; background: rgba(20,20,28,.92); color: #eee; font-size: 26px; line-height: 1.35; padding: 14px 22px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.5); pointer-events: none; }
+
+/* 12.12: «Смотреть рядом» в браузерных плеерах — половины стоят на месте всегда (раньше левая на миг растягивалась) */
+html.split-web #video { position: absolute !important; left: 0 !important; top: 270px !important; width: 960px !important; height: 540px !important; }
+html.split-web #video2 { position: absolute !important; left: 960px !important; top: 270px !important; width: 960px !important; height: 540px !important; }
+/* Половина со звуком — тонкая голубая рамка */
+html.split-web:not(.split-right-audio) #video, html.split-web.split-right-audio #video2 { outline: 3px solid var(--accent); outline-offset: -3px; }

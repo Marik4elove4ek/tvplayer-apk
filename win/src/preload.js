@@ -52,14 +52,19 @@ window.addEventListener('DOMContentLoaded', () => {
   let vol = 1, muted = false;
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { vol = Math.min(1, Math.max(0, +s.v)); muted = !!s.m; } } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: vol, m: muted })); } catch (e) { } };
-  const apply = el => { try { el.volume = vol; if (muted) el.muted = true; else if (el.dataset.lupoMuted !== '1') el.muted = false; } catch (e) { } };
+  // Без звука по нашей кнопке — помечаем; снимаем только свои пометки. Какую половину «Смотреть рядом» слышно, решает сама программа
+  const apply = el => {
+    try {
+      el.volume = vol;
+      if (muted) { if (!el.muted) { el.muted = true; el.dataset.lupoForced = '1'; } }
+      else if (el.dataset.lupoForced === '1') { el.muted = false; delete el.dataset.lupoForced; }
+    } catch (e) { }
+  };
   const all = () => document.querySelectorAll('video, audio');
   const applyAll = () => all().forEach(apply);
-  // Новое воспроизведение (смена канала) — громкость остаётся прежней. Второе окно «Смотреть рядом» остаётся без звука, как задумано
+  // Новое воспроизведение (смена канала) — громкость остаётся прежней
   ['loadstart', 'playing', 'loadedmetadata'].forEach(ev => document.addEventListener(ev, e => {
     const el = e.target; if (!el || !el.tagName || !/^(VIDEO|AUDIO)$/.test(el.tagName)) return;
-    if (el.muted && !muted) el.dataset.lupoMuted = '1';
-    if (el.dataset.lupoMuted === '1' && !muted) { try { el.volume = vol; } catch (x) { } return; }
     apply(el);
   }, true));
 
