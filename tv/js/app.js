@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.15';
+  const VERSION = '1.16';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -1334,6 +1334,23 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (cur < 0 && playingCh) cur = shown.findIndex((c) => c.name === playingCh.name && c.url === playingCh.url);
     if (cur < 0 && playingCh) cur = shown.findIndex((c) => c.name === playingCh.name);
   }
+  window.addEventListener("click", (ev) => {
+    if (!$("pin-cover").classList.contains("hidden")) return;
+    const open = ["pick", "sched", "search", "input", "side"].filter((id) => !$(id).classList.contains("hidden"));
+    const tg = ev.target;
+    if (pressMenu || window.__lupoLongPress) return;
+    if (!open.length || !tg || open.some((id) => $(id).contains(tg) && !(id === "side" && tg === $("side")))) return;
+    if (tg.closest && tg.closest("#remcard, #toast")) return;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+    const e = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Escape" });
+    try {
+      Object.defineProperty(e, "keyCode", { get: () => 27 });
+      Object.defineProperty(e, "which", { get: () => 27 });
+    } catch (x) {
+    }
+    (document.activeElement || document).dispatchEvent(e);
+  }, true);
   function isFav(c) {
     return Store.favorites().includes(favKey(c));
   }
@@ -6050,6 +6067,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     lastKeyAt = Date.now();
   }, true);
   function tryBackupChannel(c) {
+    return false;
     if (!c || vod || arch || split >= 0 || screen !== "player") return false;
     const k0 = bkNorm(c.name);
     if (!k0 || !shown.some((x) => x !== c && x.url !== c.url && !backupTried.has(x.url) && bkNorm(x.name) === k0)) return false;
