@@ -166,6 +166,9 @@ for k in ORDER:
     v=L[k]
     for kk,val in zip(AY.KEYS,AY.A[k]): v[kk]=val
     if k in AY.ST: v['ST']=AY.ST[k]
+# 12.12 (Марк): вторая кнопка — Lupo для Windows (ссылка /win всегда ведёт на последнюю версию)
+DLW={'en':'Download for Windows','ru':'Скачать для Windows','uk':'Завантажити для Windows','bg':'Изтегляне за Windows','cs':'Stáhnout pro Windows','pl':'Pobierz na Windows','kk':'Windows үшін жүктеу','uz':'Windows uchun yuklab olish','fr':'Télécharger pour Windows','it':'Scarica per Windows','ja':'Windows版をダウンロード','ko':'Windows용 다운로드','zh':'下载 Windows 版','ar':'تنزيل لنظام Windows','he':'הורדה ל-Windows'}
+for k in ORDER: L[k]['dlw']=DLW[k]
 ALT=json.load(open('alts.json',encoding='utf-8'))
 for k in ORDER:
     L[k]['alt1'],L[k]['alt2'],L[k]['alt3']=ALT[k]
