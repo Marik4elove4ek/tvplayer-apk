@@ -146,6 +146,59 @@ function plOrder(rec) {
   return ord.concat(all.filter(x => !ord.includes(x)));
 }
 function plStrip(body) { return body.split('\n').filter(l => !l.startsWith('#EXTM3U')).join('\n'); }
+
+// ===== Добавленные плейлисты (12.12): убрать лишние каналы у поставщика сразу у всех клиентов =====
+// ax:<хэш адреса> = {rm:[ключи каналов]}; ключ канала = «папка|название» (повтор — «|#2», «|#3»…), папка как у поставщика.
+function adHash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'h' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function adName(ln) { return ln.slice(ln.lastIndexOf(',') + 1).trim(); }
+function adChans(body) {
+  const out = [], cnt = {};
+  for (const ln of body.split('\n')) {
+    if (!ln.startsWith('#EXTINF')) continue;
+    const g = groupOf(ln), n = adName(ln), base = g + '|' + n;
+    cnt[base] = (cnt[base] || 0) + 1;
+    const lg = /tvg-logo="([^"]*)"/.exec(ln);
+    out.push({ k: cnt[base] > 1 ? base + '|#' + cnt[base] : base, g: g || 'Без папки', n, l: lg ? lg[1] : '' });
+  }
+  return out;
+}
+function adDrop(body, rm) {
+  if (!rm || !rm.size) return body;
+  const keep = [], cnt = {};
+  let skip = false;
+  for (const ln of body.split('\n')) {
+    if (ln.startsWith('#EXTINF')) {
+      const base = groupOf(ln) + '|' + adName(ln);
+      cnt[base] = (cnt[base] || 0) + 1;
+      skip = rm.has(cnt[base] > 1 ? base + '|#' + cnt[base] : base);
+    } else if (ln.startsWith('#EXTM3U') || ln.trim() === '') skip = false;
+    if (!skip) keep.push(ln);
+    else if (!ln.startsWith('#') && ln.trim() !== '') skip = false;
+  }
+  return keep.join('\n');
+}
+async function adRm(env, url) {
+  const j = await env.LINKS.get('ax:' + adHash(String(url || '')), 'json');
+  return new Set(j && Array.isArray(j.rm) ? j.rm : []);
+}
+async function adFind(env, h) {
+  let cursor;
+  do {
+    const l = await env.LINKS.list({ prefix: 'u:', cursor });
+    for (const k of l.keys) {
+      const rec = await env.LINKS.get(k.name, 'json'); if (!rec) continue;
+      for (const id of Object.keys(rec.src || {})) if (adHash(rec.src[id].url) === h) return { slug: k.name.slice(2), id, sr: rec.src[id] };
+    }
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return null;
+}
 async function linksRoutes(request, env) {
   const u = new URL(request.url);
   const host = 'https://' + u.hostname;
@@ -185,7 +238,7 @@ async function linksRoutes(request, env) {
       const sr = rec.src[id];
       const sb = await srcBody(env, m[1] + '~' + id, sr, now);
       if (sb === null) continue;
-      parts.push(plStrip(plFilter(plPrefix(sb, sr.pre), sr.hide)));
+      parts.push(plStrip(plFilter(plPrefix(adDrop(sb, await adRm(env, sr.url)), sr.pre), sr.hide)));
     }
     const body = (hm ? hm[0] : '#EXTM3U') + '\n' + parts.map(p => p.replace(/^\s+|\s+$/g, '')).filter(Boolean).join('\n') + '\n';
     return new Response(body, { headers: { 'Content-Type': 'audio/x-mpegurl; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
@@ -206,6 +259,7 @@ async function linksRoutes(request, env) {
   if (u.pathname === '/admin' || u.pathname === '/admin/') return new Response(MENU_HTML, { headers: HTML_H });
   if (u.pathname === '/admin/links') return new Response(ADMIN_HTML, { headers: HTML_H });
   if (u.pathname === '/admin/channels') return new Response(CHANNELS_HTML, { headers: HTML_H });
+  if (u.pathname === '/admin/added') return new Response(ADDED_HTML, { headers: HTML_H });
   if (u.pathname === '/admin/api' && request.method === 'POST') {
     let q; try { q = await request.json(); } catch (e) { return new Response('{}', { status: 400 }); }
     // Подбор пароля: после 5 неверных попыток с одного адреса вход с него закрыт на 15 минут
@@ -331,10 +385,54 @@ async function linksRoutes(request, env) {
       await env.LINKS.put(key, JSON.stringify(rec));
       return Response.json({ ok: true });
     }
+    if (q.act === 'ad_list') {
+      const map = {}; let cursor;
+      do {
+        const l = await env.LINKS.list({ prefix: 'u:', cursor });
+        for (const k of l.keys) {
+          const rec = await env.LINKS.get(k.name, 'json'); if (!rec) continue;
+          for (const id of Object.keys(rec.src || {})) {
+            const sr = rec.src[id], h = adHash(sr.url);
+            const m = map[h] || (map[h] = { h, name: sr.name, n: sr.n || 0, clients: [] });
+            m.clients.push(rec.name);
+          }
+        }
+        cursor = l.list_complete ? null : l.cursor;
+      } while (cursor);
+      const out = [];
+      for (const h of Object.keys(map)) { const j = await env.LINKS.get('ax:' + h, 'json'); map[h].removed = j && j.rm ? j.rm.length : 0; out.push(map[h]); }
+      return Response.json({ ok: true, lists: out });
+    }
+    if (q.act === 'ad_get') {
+      const f = await adFind(env, String(q.h || ''));
+      if (!f) return Response.json({ error: 'Такого плейлиста уже нет у клиентов' });
+      const b = await srcBody(env, f.slug + '~' + f.id, f.sr, Date.now());
+      if (b === null) return Response.json({ error: 'Поставщик сейчас не отдал список. Попробуйте через несколько минут.' });
+      const j = await env.LINKS.get('ax:' + String(q.h), 'json');
+      return Response.json({ ok: true, name: f.sr.name, chans: adChans(b), rm: j && Array.isArray(j.rm) ? j.rm : [] });
+    }
+    if (q.act === 'ad_set') {
+      const h = String(q.h || ''), f = await adFind(env, h);
+      if (!f) return Response.json({ error: 'Такого плейлиста уже нет у клиентов' });
+      const b = await srcBody(env, f.slug + '~' + f.id, f.sr, Date.now());
+      if (b === null) return Response.json({ error: 'Поставщик сейчас не отдал список. Попробуйте через несколько минут.' });
+      const known = new Set(adChans(b).map(x => x.k));
+      const rm = (Array.isArray(q.rm) ? q.rm : []).map(String).filter((x, i, a) => known.has(x) && a.indexOf(x) === i);
+      if (rm.length >= known.size) return Response.json({ error: 'Нельзя убрать все каналы плейлиста' });
+      await env.LINKS.put('ax:' + h, JSON.stringify({ rm, t: Date.now() }));
+      return Response.json({ ok: true, removed: rm.length });
+    }
+    if (q.act === 'devlist') {
+      const rec = await env.LINKS.get('u:' + String(q.slug || ''), 'json');
+      if (!rec) return Response.json({ error: 'Нет такой ссылки' });
+      const devs = Object.keys(rec.dev || {}).map(id => ({ id, first: rec.dev[id].first || 0, last: rec.dev[id].last || 0, place: rec.dev[id].place || '', ua: rec.dev[id].ua || '' })).sort((a, b) => b.last - a.last);
+      return Response.json({ ok: true, devs, max: rec.maxDev || 2 });
+    }
     if (q.act === 'setdev') {
       const key = 'u:' + String(q.slug || ''), rec = await env.LINKS.get(key, 'json');
       if (!rec) return Response.json({ error: 'Нет такой ссылки' });
       if (q.reset) rec.dev = {};
+      if (q.del && rec.dev) delete rec.dev[String(q.del)];
       const n = parseInt(q.max, 10);
       if (n >= 1 && n <= 20) { if (n === 2) delete rec.maxDev; else rec.maxDev = n; }
       await env.LINKS.put(key, JSON.stringify(rec));
@@ -423,8 +521,17 @@ const xd=document.getElementById('xdel');if(xd)xd.onclick=async()=>{if(!confirm(
 document.getElementById('hs').onclick=async()=>{const o={act:'pk_set',slug:b.dataset.s,own:{},src:{},ord:[]};
 box.querySelectorAll('.pk').forEach(p=>{o.ord.push(p.dataset.id);const v={on:p.querySelector('.pkon').checked,hide:[...p.querySelectorAll('.pkg input')].filter(i=>!i.checked).map(i=>i.dataset.g)};if(p.dataset.id==='own')o.own=v;else o.src[p.dataset.id]=v;});
 const r=await api(o);if(r.error){alert(r.error);return;}box.remove();load();};}
-async function setDev(b){const m=prompt('Сколько устройств могут войти по коду этого клиента? (сейчас '+b.dataset.m+', занято '+b.dataset.k+')',b.dataset.m);if(m===null)return;const r=await api({act:'setdev',slug:b.dataset.s,max:m.trim()});if(r.error){alert(r.error);return;}load();}
-async function freeDev(b){if(!confirm('Освободить все места устройств у «'+b.dataset.n+'»? Ему можно будет войти заново с любых устройств.'))return;await api({act:'setdev',slug:b.dataset.s,reset:true});load();}
+async function setDev(b){
+const j=await api({act:'devlist',slug:b.dataset.s});if(j.error){alert(j.error);return;}
+let o=document.getElementById('devbox');if(o)o.remove();
+o=document.createElement('div');o.id='devbox';o.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#000d;z-index:9;overflow:auto;padding:20px';
+const rows=j.devs.map(d=>'<div class="box"><b>'+esc(d.ua||'устройство')+'</b><br>'+esc(d.place||'место неизвестно')+' · последний вход: '+t(d.last)+'<br><button class="red" data-id="'+esc(d.id)+'">Убрать это устройство</button></div>').join('')||'<div class="box">Устройств по коду пока нет.</div>';
+o.innerHTML='<div style="max-width:760px;margin:auto"><h1>'+esc(b.dataset.n||'')+': устройства '+j.devs.length+' из '+j.max+'</h1>'+rows+'<button class="gray" id="devmax">Изменить, сколько устройств можно</button><button class="gray" id="devclose">Закрыть</button></div>';
+document.body.appendChild(o);
+document.getElementById('devclose').onclick=()=>{o.remove();load();};
+document.getElementById('devmax').onclick=async()=>{const m=prompt('Сколько устройств могут войти по коду этого клиента? (сейчас '+j.max+')',j.max);if(m===null)return;const r=await api({act:'setdev',slug:b.dataset.s,max:m.trim()});if(r.error){alert(r.error);return;}o.remove();load();};
+o.querySelectorAll('button[data-id]').forEach(x=>x.onclick=async()=>{if(!confirm('Убрать это устройство? Освободится одно место.'))return;const r=await api({act:'setdev',slug:b.dataset.s,del:x.dataset.id});if(r.error){alert(r.error);return;}o.remove();setDev(b);});
+}
 async function setDays(b){const d=prompt('На сколько дней дать доступ? (пусто — без срока)','30');if(d===null)return;await api({act:'setdays',slug:b.dataset.s,days:d.trim()});load();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function load(){const j=await api({act:'list'});if(j.error){document.getElementById('main').style.display='none';document.getElementById('login').style.display='';return;}show(j);}
@@ -433,7 +540,7 @@ const L=j.links;document.getElementById('list').innerHTML=L.length?L.map(x=>'<di
 '<div class="link">'+x.link+'</div>'+'Получает: '+[x.own?'мой плейлист':''].concat((x.src||[])).filter(Boolean).join(' + ')+'<br>'+(x.code?'Вход по коду: логин <b>'+x.code.l+'</b>, пароль <b>'+x.code.p+'</b> (входили по коду: '+x.codeIn+')<br>':'')+(x.exp?'<span class="'+(x.exp<Date.now()?'err':'warn')+'">Срок до '+new Date(x.exp).toLocaleDateString('ru-RU')+(x.exp<Date.now()?' — вышел':'')+'</span><br>':'')+'Открывали: '+x.n+' раз. Последний раз: '+t(x.last)+'<br>Разных интернет-адресов: '+x.addrs+(x.addrsDay>2?' <span class="warn">(за сутки '+x.addrsDay+' — возможно, ссылку передали)</span>':'')+
 (x.places.length?'<br>Откуда: '+esc(x.places.join('; ')):'')+'<br><button data-l="'+x.link+'" onclick="copy(this.dataset.l,this)">Скопировать</button>'+
 '<button class="'+(x.off?'green':'gray')+'" data-s="'+x.slug+'" onclick="act(\\'toggle\\',this)">'+(x.off?'Включить':'Отключить')+'</button>'+
-(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+(x.code?'<button class="gray" data-s="'+x.slug+'" data-m="'+x.maxDev+'" data-k="'+x.devN+'" onclick="setDev(this)">Устройства: '+x.devN+' из '+x.maxDev+'</button><button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="freeDev(this)">Освободить места</button>':'')+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Зайти в клиента</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
+(x.code?'':'<button data-s="'+x.slug+'" onclick="act(\\'makecode\\',this)">Создать код входа</button>')+'<button class="gray" data-s="'+x.slug+'" onclick="setDays(this)">Срок</button>'+(x.code?'<button class="gray" data-s="'+x.slug+'" data-m="'+x.maxDev+'" data-k="'+x.devN+'" data-n="'+esc(x.name)+'" onclick="setDev(this)">Устройства: '+x.devN+' из '+x.maxDev+'</button>':'')+'<button class="gray" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="setHide(this)">Зайти в клиента</button>'+'<button class="red" data-s="'+x.slug+'" data-n="'+esc(x.name)+'" onclick="act(\\'delete\\',this)">Удалить</button></div>').join(''):'<div class="box">Ссылок пока нет.</div>';}
 if(P)load();
 </script></body></html>`;
 // ===== Список каналов (3.12): Марк сам двигает, переименовывает и удаляет каналы =====
@@ -543,6 +650,45 @@ async function chanApi(q, env) {
   }
   return Response.json({ error: 'Неизвестное действие' });
 }
+const ADDED_HTML = String.raw`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lupo — добавленные плейлисты</title><style>
+body{font-family:Arial,sans-serif;font-size:22px;background:#111;color:#eee;margin:0;padding:20px;line-height:1.4}
+h1{font-size:30px;margin:0 0 16px}input[type=text],input[type=password]{font-size:24px;padding:12px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;width:min(420px,90%)}
+button{font-size:20px;padding:10px 18px;border-radius:10px;border:0;background:#2f6fec;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
+button.gray{background:#555}button.red{background:#b33}button.green{background:#2a8a3e}
+.box{background:#1c1c1c;border-radius:14px;padding:16px;margin:14px 0}.err{color:#f77}.ok{color:#7f7}
+details{background:#1c1c1c;border-radius:12px;margin:10px 0;padding:8px 14px}summary{cursor:pointer;font-size:24px;padding:6px 0}
+.row{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #2a2a2a}.row img{width:64px;height:40px;object-fit:contain;background:#333;border-radius:6px}
+.row .nm{flex:1;word-break:break-word}.row.gone .nm{text-decoration:line-through;opacity:.5}.row.gone img{opacity:.4}
+.row input{width:26px;height:26px}.dl{color:#8cf;font-size:18px;cursor:pointer;text-decoration:underline}
+#bar{position:sticky;top:0;background:#111;padding:8px 0;z-index:5}</style></head><body>
+<a href="/admin" style="color:#8cf;font-size:22px">← Меню</a><h1>Добавленные плейлисты</h1>
+<div id="login" class="box">Пароль:<br><input id="pass" type="password" autocomplete="current-password"> <button onclick="login()">Войти</button><div id="lerr" class="err"></div></div>
+<div id="main" style="display:none"><div id="lists"></div><div id="view"></div></div>
+<script>
+let P=localStorage.getItem('lupoPass')||'',H='',CH=[],GONE=new Set();
+async function api(o){o.pass=P;const r=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});return r.json();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+async function login(){P=document.getElementById('pass').value.trim();const j=await api({act:'ad_list'});if(j.error){document.getElementById('lerr').textContent=j.error;return;}localStorage.setItem('lupoPass',P);show(j);}
+function show(j){document.getElementById('login').style.display='none';document.getElementById('main').style.display='block';
+document.getElementById('lists').innerHTML=j.lists.length?j.lists.map(x=>'<div class="box"><b>'+esc(x.name)+'</b> — каналов: '+x.n+(x.removed?', убрано вами: '+x.removed:'')+'<br>У клиентов: '+esc(x.clients.join(', '))+'<br><button data-h="'+x.h+'">Открыть список каналов</button></div>').join(''):'<div class="box">Купленных плейлистов у клиентов пока нет.</div>';
+document.querySelectorAll('#lists button[data-h]').forEach(b=>b.onclick=()=>openList(b.dataset.h));}
+async function openList(h){const v=document.getElementById('view');v.innerHTML='Загружаю…';const j=await api({act:'ad_get',h});if(j.error){v.innerHTML='<div class="err">'+esc(j.error)+'</div>';return;}
+H=h;CH=j.chans;GONE=new Set(j.rm);draw(j.name);}
+function draw(name,q){const v=document.getElementById('view');q=(q||'').toLowerCase();const groups={};CH.forEach((c,i)=>{if(q&&c.n.toLowerCase().indexOf(q)<0)return;(groups[c.g]=groups[c.g]||[]).push(i);});
+let html='<div id="bar" class="box"><b>'+esc(name)+'</b> — каналов: '+CH.length+', отмечено «убрать»: <span id="cnt">'+GONE.size+'</span><br><input type="text" id="q" placeholder="Поиск по всем папкам" value="'+esc(q)+'"> <button id="sv" class="green">Сохранить — убрать у всех клиентов</button><span id="msg"></span></div>';
+for(const g of Object.keys(groups)){html+='<details'+(q?' open':'')+'><summary>'+esc(g)+' ('+groups[g].length+')</summary><button class="gray" data-all="'+esc(g)+'">Отметить все в папке</button><button class="gray" data-none="'+esc(g)+'">Снять отметки в папке</button>';
+groups[g].forEach(i=>{const c=CH[i];html+='<div class="row'+(GONE.has(c.k)?' gone':'')+'" data-i="'+i+'"><input type="checkbox" '+(GONE.has(c.k)?'checked':'')+'><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.l)+'" alt=""><span class="nm">'+esc(c.n)+'</span>'+(c.l?'<span class="dl" data-l="'+esc(c.l)+'" data-n="'+esc(c.n)+'">скачать логотип</span>':'')+'</div>';});html+='</details>';}
+v.innerHTML=html;
+v.querySelectorAll('.row input').forEach(cb=>cb.onchange=()=>{const r=cb.parentNode,c=CH[r.dataset.i];if(cb.checked){GONE.add(c.k);r.classList.add('gone');}else{GONE.delete(c.k);r.classList.remove('gone');}document.getElementById('cnt').textContent=GONE.size;});
+v.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{CH.forEach(c=>{if(c.g===b.dataset.all)GONE.add(c.k);});draw(name,document.getElementById('q').value);});
+v.querySelectorAll('[data-none]').forEach(b=>b.onclick=()=>{CH.forEach(c=>{if(c.g===b.dataset.none)GONE.delete(c.k);});draw(name,document.getElementById('q').value);});
+v.querySelectorAll('.dl').forEach(b=>b.onclick=()=>dl(b.dataset.l,b.dataset.n));
+document.getElementById('q').onchange=e=>draw(name,e.target.value);
+document.getElementById('sv').onclick=async()=>{const m=document.getElementById('msg');if(!confirm('Убрать отмеченные каналы ('+GONE.size+') из этого плейлиста у всех клиентов?'))return;m.textContent=' Сохраняю…';const r=await api({act:'ad_set',h:H,rm:[...GONE]});m.innerHTML=r.error?' <span class="err">'+esc(r.error)+'</span>':' <span class="ok">Сохранено. Убрано каналов: '+r.removed+'. У клиентов исчезнут при следующем обновлении плейлиста.</span>';};}
+async function dl(u,n){try{const r=await fetch(u);const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(n||'logo').replace(/[^\wЀ-ӿ.-]+/g,'_')+'.png';document.body.appendChild(a);a.click();a.remove();}catch(e){window.open(u,'_blank');}}
+if(P)api({act:'ad_list'}).then(j=>{if(!j.error)show(j);});
+</script></body></html>`;
 const MENU_HTML = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lupo — управление</title><style>
 body{font-family:Arial,sans-serif;font-size:24px;background:#111;color:#eee;margin:0;padding:30px;line-height:1.4}
@@ -551,6 +697,7 @@ a.big small{display:block;font-size:20px;opacity:.85;margin-top:6px}</style></he
 <h1>Lupo Player — управление</h1>
 <a class="big" href="/admin/channels">Список каналов<small>Двигать, переименовывать и удалять каналы, переносить их между папками</small></a>
 <a class="big" href="/admin/links">Плейлисты<small>Личные ссылки для людей: создать, отключить, кто сколько открывал</small></a>
+<a class="big" href="/admin/added">Добавленные плейлисты<small>Плейлисты поставщиков: посмотреть каналы и логотипы, убрать ненужные</small></a>
 </body></html>`;
 const CHANNELS_HTML = String.raw`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lupo — список каналов</title><style>
