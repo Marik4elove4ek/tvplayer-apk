@@ -1,0 +1,125 @@
+'use strict';
+const { app, BrowserWindow, Menu, shell, session, ipcMain } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { spawn } = require('child_process');
+const upd = require('./update');
+
+// Открытый ключ проверки подписи обновлений (тот же, что у версии для телевизоров)
+const PUBKEY = '2fad02aeff31c7a2452af0657b2b0c44aa5f71a672be7560a54ffdb166475204';
+const FEED = 'https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/win/version.json';
+const updDir = () => path.join(app.getPath('userData'), 'update');
+// Скачанное обновление ставится при запуске: установщик тихо заменяет программу и сам её открывает
+function applyPending() {
+  const f = upd.pending({ dir: updDir(), current: app.getVersion() });
+  if (!f) return false;
+  try { spawn(f, ['/S'], { detached: true, stdio: 'ignore' }).unref(); app.quit(); return true; } catch (e) { return false; }
+}
+function checkUpdate() {
+  upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir() }).catch(() => { });
+}
+
+// Видео H.265 (HEVC) на Windows — через видеокарту, если она умеет
+app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport');
+// Звук и видео стартуют без нажатия кнопки
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+
+let win;
+function fit() {
+  if (!win || win.isDestroyed()) return;
+  const [, h] = win.getContentSize();
+  // Лупо нарисован под высоту 1080: подгоняем масштаб под окно
+  const [w2] = win.getContentSize();
+  win.webContents.setZoomFactor(Math.max(0.4, Math.min(w2 / 1920, h / 1080)));
+}
+
+function create() {
+  win = new BrowserWindow({
+    width: 1280, height: 720, minWidth: 640, minHeight: 360,
+    backgroundColor: '#0B0E13', title: 'Lupo Player', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'app', 'icon.png'),
+    webPreferences: {
+      // Лупо сам читает плейлисты и потоки с любых адресов (на телевизоре это разрешено); без этого окно запрещало бы
+      webSecurity: false,
+      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true,
+      backgroundThrottling: false,
+    },
+  });
+  Menu.setApplicationMenu(null);
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // Терпеливый HLS для каналов с медленным стартом (вставляется в страницу до загрузки плеера)
+  const patch = fs.readFileSync(path.join(__dirname, 'patch-main.js'), 'utf8');
+  win.webContents.on('dom-ready', () => { win.webContents.executeJavaScript(patch).catch(() => { }); fit(); });
+  win.webContents.on('did-finish-load', fit);
+  win.on('resize', fit);
+  win.on('enter-full-screen', fit);
+  win.on('leave-full-screen', fit);
+  // Внешние ссылки открываются в браузере, а не внутри Лупо
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) e.preventDefault(); });
+  // F11 или F — на весь экран; в полном экране Esc остаётся «Назад» внутри Лупо
+  win.webContents.on('before-input-event', (e, i) => {
+    if (i.type !== 'keyDown') return;
+    if (i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (i.key === 'F12' && i.control && i.shift) win.webContents.toggleDevTools();
+  });
+  win.on('closed', () => { win = null; });
+}
+
+ipcMain.on('lupo:quit', () => app.quit());
+// Щелчок мышью в сетке передач = те же нажатия клавиш, что делают стрелки и OK (список прокручивается и показывается как обычно)
+ipcMain.on('lupo:fs', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setFullScreen(!w.isFullScreen()); });
+ipcMain.on('lupo:keys', async (e, keys) => {
+  if (!Array.isArray(keys) || keys.length > 40) return;
+  const c = e.sender;
+  for (const k of keys) {
+    if (!['Up', 'Down', 'Return'].includes(k)) continue;
+    c.sendInputEvent({ type: 'keyDown', keyCode: k });
+    c.sendInputEvent({ type: 'keyUp', keyCode: k });
+    await new Promise(r => setTimeout(r, 60));
+  }
+});
+// Диагностика: поток не заиграл — смотрим, что отвечает сервер (и с «именем» Chrome, и с «именем» Electron), результат в журнал
+function probeOnce(url, ua) {
+  return new Promise(resolve => {
+    const t0 = Date.now(); const lib = url.startsWith('https:') ? require('https') : require('http');
+    let done = false; const end = r => { if (!done) { done = true; resolve(r); } };
+    try {
+      const req = lib.get(url, { headers: { 'User-Agent': ua, 'Icy-MetaData': '0' }, timeout: 10000 }, res => {
+        const first = Date.now();
+        let got = 0;
+        res.on('data', c => { got += c.length; if (got > 4000) { req.destroy(); end('HTTP ' + res.statusCode + ' ' + (res.headers['content-type'] || '?') + (res.headers.location ? ' -> ' + res.headers.location : '') + ' ' + (first - t0) + ' ms, ' + got + ' B'); } });
+        res.on('end', () => end('HTTP ' + res.statusCode + ' ' + (res.headers['content-type'] || '?') + (res.headers.location ? ' -> ' + res.headers.location : '') + ' ' + (first - t0) + ' ms, ' + got + ' B (end)'));
+        res.on('error', e => end('read error ' + e.code));
+        setTimeout(() => { req.destroy(); end('HTTP ' + res.statusCode + ' ' + (res.headers['content-type'] || '?') + ' ' + (first - t0) + ' ms, ' + got + ' B (slow)'); }, 8000);
+      });
+      req.on('timeout', () => { req.destroy(); end('timeout 10 s (no answer)'); });
+      req.on('error', e => end('error ' + (e.code || e.message)));
+    } catch (e) { end('exception ' + e.message); }
+  });
+}
+ipcMain.on('lupo:probe', async (e, o) => {
+  try {
+    if (!o || !/^https?:\/\//i.test(String(o.url))) return;
+    const chrome = session.defaultSession.getUserAgent();
+    const a = await probeOnce(o.url, chrome);
+    const b = await probeOnce(o.url, 'Electron/33');
+    const line = 'no sound in 15 s\n' + o.url + '\nplayer: readyState ' + o.rs + ', network ' + o.ns + (o.err ? ', error ' + o.err : '') + '\nserver (Chrome): ' + a + '\nserver (Electron): ' + b;
+    if (!e.sender.isDestroyed()) e.sender.send('lupo:log', line);
+  } catch (x) { }
+});
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => {
+  if (gotLock && applyPending()) return;
+  // Разрешения (звук, полный экран) — без вопросов
+  // Серверы отказывают «чужим» программам: представляемся обычным браузером Chrome (как на телевизоре — обычным браузером)
+  session.defaultSession.setUserAgent(app.userAgentFallback.replace(/\s*Electron\/\S+/g, '').replace(/\s*lupo[-\w]*\/\S+/gi, ''));
+  session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(true));
+  create();
+  setTimeout(checkUpdate, 20000);
+  setInterval(checkUpdate, 6 * 3600 * 1000);
+});
+app.on('window-all-closed', () => app.quit());

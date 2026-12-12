@@ -1,0 +1,50 @@
+name: Windows
+# Сборка Lupo Player для Windows и выпуск на GitHub (выпуск win-<версия>, файл Lupo-Player-Setup.exe).
+# Запускается сам, когда меняются исходники в win/src. Если выпуск с этим номером уже есть — ничего не делает.
+on:
+  push:
+    branches: [main]
+    paths: ['win/src/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: windows-build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Номер версии
+        id: v
+        run: |
+          V=$(node -p "require('./win/src/package.json').version")
+          echo "full=$V" >> $GITHUB_OUTPUT
+          echo "short=${V%.0}" >> $GITHUB_OUTPUT
+      - name: Выпуск уже есть?
+        id: exists
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if gh release view "win-${{ steps.v.outputs.short }}" >/dev/null 2>&1; then echo "yes=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-node@v4
+        if: steps.exists.outputs.yes != '1'
+        with: { node-version: 22 }
+      - name: Сборка
+        if: steps.exists.outputs.yes != '1'
+        working-directory: win/src
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis >/dev/null
+          npm install --no-audit --no-fund
+          npx electron-packager . "Lupo Player" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico \
+            --ignore="^/dist" --ignore="^/icon.ico" --ignore="^/setup" --ignore="\.exe$" --ignore="\.nsi$" --ignore="^/README" \
+            --app-version=${{ steps.v.outputs.full }}
+          mv "dist/Lupo Player-win32-x64" "dist/Lupo Player"
+          makensis -V2 -DVER=${{ steps.v.outputs.short }} setup.nsi
+          sha512sum Lupo-Player-Setup.exe
+      - name: Выпуск
+        if: steps.exists.outputs.yes != '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        working-directory: win/src
+        run: |
+          gh release create "win-${{ steps.v.outputs.short }}" Lupo-Player-Setup.exe \
+            --title "Lupo Player for Windows ${{ steps.v.outputs.short }}" \
+            --notes "Lupo Player for Windows (64-bit). Download Lupo-Player-Setup.exe and run it." --latest=false

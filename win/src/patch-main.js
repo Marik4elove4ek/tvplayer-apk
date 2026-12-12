@@ -1,0 +1,165 @@
+// Лупо для компьютера: браузерный плеер HLS терпеливо ждёт каналы с медленным стартом.
+// На телевизоре Samsung такие каналы играет родной плеер, который ждёт сам; здесь ждёт эта вставка:
+// пока канал ни разу не заиграл, ошибка загрузки списка (404, пустой ответ, не разобрался) не показывается,
+// а загрузка повторяется каждые 2,5 с до минуты. Заиграл — всё как раньше.
+(function () {
+  if (window.__lupoPatch) return;
+  window.__lupoPatch = 1;
+  let real;
+  Object.defineProperty(window, 'Hls', { configurable: true, get() { return real; }, set(v) { real = wrap(v); } });
+  function wrap(Hls) {
+    try {
+      if (!Hls || !Hls.prototype || typeof Hls.prototype.trigger !== 'function' || Hls.__lupoWrapped) return Hls;
+      const E = Hls.Events, T = Hls.ErrorTypes;
+      const RETRY = ['manifestLoadError', 'manifestLoadTimeOut', 'manifestParsingError', 'levelLoadError', 'levelLoadTimeOut', 'levelParsingError'];
+      const BUDGET = 60000, GAP = 2500;
+      const trig = Hls.prototype.trigger, destroy = Hls.prototype.destroy;
+      Hls.prototype.trigger = function (ev, data) {
+        try {
+          (window.__lupoEv = window.__lupoEv || []).push(String(ev).replace('hls', '') + (data && typeof data.details === 'string' ? ':' + data.details : '') + (data && data.fatal ? '!' : ''));
+          if (window.__lupoEv.length > 12) window.__lupoEv.shift();
+          if (ev === E.FRAG_LOADED || ev === E.FRAG_BUFFERED) this.__lupoPlayed = true;
+          if (ev === E.MANIFEST_LOADING) { this.__lupoT0 = this.__lupoT0 || Date.now(); }
+          if (ev === E.ERROR && data && data.fatal && data.type === T.NETWORK_ERROR && RETRY.indexOf(data.details) >= 0 && !(/ParsingError/.test(data.details) && !/m3u8/i.test(String(this.url))) && !this.__lupoPlayed && !this.__lupoDead) {
+            this.__lupoT0 = this.__lupoT0 || Date.now();
+            if (Date.now() - this.__lupoT0 < BUDGET) {
+              if (!this.__lupoTimer) {
+                this.__lupoTimer = setTimeout(() => {
+                  this.__lupoTimer = null;
+                  if (this.__lupoDead) return;
+                  try { this.stopLoad(); this.loadSource(this.url); } catch (e) { }
+                }, GAP);
+              }
+              return true;   // ошибку не показываем — ждём ещё
+            }
+          }
+        } catch (e) { }
+        return trig.apply(this, arguments);
+      };
+      Hls.prototype.destroy = function () {
+        this.__lupoDead = true;
+        if (this.__lupoTimer) { clearTimeout(this.__lupoTimer); this.__lupoTimer = null; }
+        return destroy.apply(this, arguments);
+      };
+      // Радио и другие потоки без «.m3u8» в адресе (icecast.live/up2dance и т.п.): программа сперва считает их HLS.
+      // Смотрим первые байты: не список (#EXTM3U) — это обычный звуковой поток, отдаём его <video> напрямую.
+      const load = Hls.prototype.loadSource;
+      Hls.prototype.loadSource = function (url) {
+        const self = this, args = arguments;
+        if (self.__lupoSniffed || !/^https?:/i.test(String(url)) || /m3u8/i.test(String(url))) return load.apply(self, args);
+        self.__lupoSniffed = true;
+        self.__lupoDead = false;
+        // Уже знаем, что это обычный звуковой поток — сразу отдаём его <video>, без проверки (быстрый старт)
+        const plainKey = String(url).split('#')[0];
+        let plain = []; try { plain = JSON.parse(localStorage.getItem('lupo.win.plain') || '[]'); } catch (e) { }
+        const direct = () => {
+          const media = self.media;
+          if (!media) return false;
+          self.__lupoDead = true;
+          try { self.stopLoad(); } catch (e) { }
+          try { self.detachMedia(); } catch (e) { }
+          media.src = url;
+          try { media.play().catch(() => { }); } catch (e) { }
+          return true;
+        };
+        let lists = []; try { lists = JSON.parse(localStorage.getItem('lupo.win.lists') || '[]'); } catch (e) { }
+        if (lists.indexOf(plainKey) >= 0) return load.apply(self, args);   // уже знаем: это список HLS — без лишней проверки
+        if (plain.indexOf(plainKey) >= 0) { setTimeout(() => { if (!direct()) load.apply(self, args); }, 0); return; }
+        const ac = new AbortController();
+        let done = false;
+        const go = () => { if (done) return; done = true; try { ac.abort(); } catch (e) { } try { load.apply(self, args); } catch (e) { } };
+        const timer = setTimeout(go, 8000);   // сервер молчит — пусть решает обычный путь (с терпеливым ожиданием)
+        fetch(url, { signal: ac.signal, headers: { 'Icy-MetaData': '0' }, cache: 'no-store' }).then(async r => {
+          if (done) return;
+          if (!r.ok) { clearTimeout(timer); return go(); }
+          const rd = r.body.getReader();
+          let got = new Uint8Array(0);
+          while (got.length < 16) { const x = await rd.read(); if (x.done) break; const n = new Uint8Array(got.length + x.value.length); n.set(got); n.set(x.value, got.length); got = n; }
+          clearTimeout(timer);
+          if (done) return;
+          const head = new TextDecoder('latin1').decode(got.subarray(0, 16)).replace(/^\uFEFF|^ï»¿/, '').trimStart();
+          const isList = head.indexOf('#EXTM3U') === 0 || head.charAt(0) === '#' || head.charAt(0) === '<';
+          // MPEG-TS (видео без «.ts» в адресе) обычному <video> не по зубам — пусть идёт прежним путём (HLS → TS)
+          const isTs = got[0] === 0x47;
+          if (isList) { try { if (lists.indexOf(plainKey) < 0) { lists.push(plainKey); localStorage.setItem('lupo.win.lists', JSON.stringify(lists.slice(-500))); } } catch (e) { } }
+          if (isList || isTs) return go();
+          done = true;
+          try { ac.abort(); } catch (e) { }
+          try { if (plain.indexOf(plainKey) < 0) { plain.push(plainKey); localStorage.setItem('lupo.win.plain', JSON.stringify(plain.slice(-500))); } } catch (e) { }
+          if (!direct()) load.apply(self, args);
+        }).catch(() => { clearTimeout(timer); go(); });
+      };
+      Hls.__lupoWrapped = true;
+    } catch (e) { }
+    return Hls;
+  }
+})();
+
+// Радио без «радио» в названии и без картинки: программа узнаёт «только звук» по числу звуковых каналов,
+// а у обычного потока (без HLS) их не видно — экран оставался чёрным. Если кадра нет, а звук идёт — считаем звук стерео.
+(function () {
+  let n = 0;
+  const t = setInterval(() => {
+    try {
+      if (typeof Player !== 'undefined' && Player && typeof Player.info === 'function') {
+        clearInterval(t);
+        const key = u => String(u || '').split('|')[0].split('#')[0];
+        const store = () => { try { return JSON.parse(localStorage.getItem('lupo.win.audio') || '[]'); } catch (e) { return []; } };
+        const origStart = Player.start;
+        Player.start = function (url) {
+          window.__lupoCurUrl = key(url); window.__lupoEv = [];
+          const me = window.__lupoCurUrl, t0 = Date.now();
+          setTimeout(() => {
+            try {
+              const v = document.getElementById('video');
+              if (window.__lupoCurUrl !== me) return;
+              if (v && v.currentTime > 0) return;
+              window.postMessage({ lupoProbe: { url: me, rs: v ? v.readyState : -1, ns: v ? v.networkState : -1, err: v && v.error ? v.error.code + ' ' + v.error.message : '', ev: (window.__lupoEv || []).join(' ') } }, '*');
+            } catch (e) { }
+          }, 15000);
+          return origStart.apply(this, arguments);
+        };
+        const orig = Player.info;
+        Player.info = function () {
+          const r = orig.apply(this, arguments);
+          try {
+            const v = document.getElementById('video');
+            if (r && !r.w && !r.h && !r.ch && v && !v.videoWidth && v.readyState >= 2 && !v.paused && v.currentTime > 1.5) {
+              r.ch = 2;
+              // Запоминаем: эта станция — только звук, в следующий раз экран радио откроется сразу
+              const u = window.__lupoCurUrl;
+              if (u && /^https?:/i.test(u)) { const a = store(); if (a.indexOf(u) < 0) { a.push(u); localStorage.setItem('lupo.win.audio', JSON.stringify(a.slice(-500))); } }
+            }
+          } catch (e) { }
+          return r;
+        };
+      } else if (++n > 200) clearInterval(t);
+    } catch (e) { }
+  }, 100);
+})();
+
+// Экран радио открывается сразу, а не через несколько секунд после начала звука:
+// станции узнаём по адресу (типичные радио-серверы) и по памяти «эта станция — только звук».
+(function () {
+  let n = 0;
+  const t = setInterval(() => {
+    try {
+      if (typeof Radio !== 'undefined' && Radio && typeof Radio.looks === 'function') {
+        clearInterval(t);
+        const orig = Radio.looks;
+        const PAT = /live_audio|\/audio\/|icecast|\/stream\d*$|\/;$|:\d{2,5}\/;?$|mediacast\.co\.il|streamgates\.net\/(stream|radios-audio)|liveradio\.co\.il|ecast\.co\.il|glzwizzlv|livecdn\.biz|radio-beat|mizrahit\.fm|asurahosting|myradio24|streamingpulse|yesstreaming|radioking|streamerr|sweb\.co\.il|ereznet|eshelnet|kolnesher|menta-fm|runi\.ac\.il/i;
+        Radio.looks = function (c) {
+          try {
+            if (orig.apply(this, arguments)) return true;
+            const u = String((c && c.url) || '').split('|')[0].split('#')[0];
+            if (!/^https?:/i.test(u)) return false;
+            if (/\/video\//i.test(u) || /\.m3u8.*video/i.test(u)) return false;
+            if (PAT.test(u.split('?')[0])) return true;
+            let a = []; try { a = JSON.parse(localStorage.getItem('lupo.win.audio') || '[]'); } catch (e) { }
+            return a.indexOf(u) >= 0;
+          } catch (e) { return false; }
+        };
+      } else if (++n > 200) clearInterval(t);
+    } catch (e) { }
+  }, 100);
+})();

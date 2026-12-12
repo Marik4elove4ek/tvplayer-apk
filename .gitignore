@@ -1,2 +1,5 @@
 ffvideo/build/
 ffvideo/out/
+win/src/node_modules/
+win/src/dist/
+win/src/*.exe
