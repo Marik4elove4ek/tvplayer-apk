@@ -132,7 +132,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const st = document.createElement('style');
   st.textContent = '.ri-name,.ri-sub{unicode-bidi:plaintext}'
     // Видео на весь экран окна (плеер ставит его в рамку 1920 точек, как на телевизоре — на компьютере справа оставалась чёрная полоса)
-    + 'body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}'
+    + 'html:not(.split-web) body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}'
     // 12.12: сцена всегда 1920×1080, как на телевизоре, посередине окна (поля по краям чёрные). Раньше в окне другой формы
     // страница становилась шире 1920: программа передач обрезалась, а видео в сетке и с меню слева стояло не в своей рамке
     + 'html{background:#000!important;width:100%;height:100%;overflow:hidden!important}'

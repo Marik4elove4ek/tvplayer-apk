@@ -44,7 +44,9 @@ const Player = (() => {
     try { av.setDisplayRect(b.x, b.y, b.w, b.h); }
     catch (e) { const f = rect || { x: 0, y: 0, w: 1920, h: 1080 }; try { av.setDisplayRect(f.x, f.y, f.w, f.h); } catch (e2) { } }   // телевизор не принял рамку больше экрана
   }
+  let splitOn = false;
   function placeVideo() {
+    if (splitOn) return;   // экран пополам (два браузерных плеера): место левой половины задаёт split()
     const s = video.style, b = boxOf(rect);
     if (rect || ['16:9', '4:3', '16:10', '21:9', 'cinema'].includes(size)) { s.position = 'absolute'; s.left = b.x + 'px'; s.top = b.y + 'px'; s.width = b.w + 'px'; s.height = b.h + 'px'; }
     else { s.position = ''; s.left = ''; s.top = ''; s.width = ''; s.height = ''; }
@@ -568,6 +570,7 @@ const Player = (() => {
     if (splitWeb) { try { splitWeb.destroy(); } catch (e) { } splitWeb = null; }
     if (video2) { try { video2.remove(); } catch (e) { } video2 = null; }
     document.documentElement.classList.remove('split-web');
+    splitOn = false;
     video.muted = false;
     // Место видео после «рядом»: если задано окошко (сетка программы) — оно остаётся, иначе весь экран
     const s = video.style, r = rect;
@@ -607,6 +610,7 @@ const Player = (() => {
         // а два <video> на части моделей могут. Звук — у левого
         document.documentElement.classList.remove('av-on');
         document.documentElement.classList.add('split-web');
+        splitOn = true;
         const mk = (el, u, x, i) => {
           const st = el.style;
           st.position = 'absolute'; st.left = x + 'px'; st.top = '270px'; st.width = '960px'; st.height = '540px'; st.background = '#000';

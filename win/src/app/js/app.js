@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.13';
+  const VERSION = '1.14';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -1519,6 +1519,7 @@ const DvbSub = (() => {
   window.addEventListener('click', ev => {
     const el = ev.target && ev.target.closest ? ev.target.closest('#g-rows [data-r]') : null;
     if (!el || $('guide').classList.contains('hidden')) return;
+    if (window.__lupoLongPress) { window.__lupoLongPress = false; ev.stopPropagation(); return; }   // это было удержание — открыто меню канала
     ev.stopPropagation();
     gi = +el.dataset.r;
     gt = el.dataset.s ? Math.max(+el.dataset.s, winStart) + 1 : Date.now();
@@ -2382,7 +2383,40 @@ const DvbSub = (() => {
   // Мышь на видео: левая кнопка — плашка (что идёт сейчас), правая — список каналов слева.
   // В телепрограмме щелчок по самому видео (окошко вверху) — вернуться к видео на весь экран
   const shownEl = id => !$(id).classList.contains('hidden');
+  // Удержать левую кнопку мыши на видео (как удержать OK на пульте) — меню: смотреть рядом, размер, звук, субтитры…
+  let pressTimer = null, pressMenu = false;
+  const onVideo = tg => tg && (tg.id === 'video' || tg.id === 'scr-player' || tg.id === 'radio-bg' || (tg.closest && tg.closest('#radio')));
+  window.addEventListener('mousedown', ev => {
+    clearTimeout(pressTimer); pressMenu = false;
+    if (screen !== 'player' || ev.button !== 0 || vod || !onVideo(ev.target)) return;
+    if (['guide', 'side', 'sched', 'pick', 'input', 'doc'].some(shownEl)) return;
+    pressTimer = setTimeout(() => { pressMenu = true; playerMenu(); }, 600);
+  }, true);
+  // Удержать левую кнопку на канале или папке в списках (сбоку, в телепрограмме, плитках, меню слева) — как удержать OK:
+  // меню канала (заблокировать, переименовать, избранное…) или меню папки
+  const fakeKey = (type, el) => {
+    const e = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: 'Enter' });
+    try { Object.defineProperty(e, 'keyCode', { get: () => 13 }); Object.defineProperty(e, 'which', { get: () => 13 }); } catch (x) { }
+    (el || document.activeElement || document).dispatchEvent(e);
+  };
+  window.addEventListener('mousedown', ev => {
+    if (ev.button !== 0 || !ev.target || !ev.target.closest) return;
+    const cell = ev.target.closest('#g-rows [data-r]');
+    const el = cell || ev.target.closest('#side .focusable, #g-tiles .focusable, #drawer .focusable');
+    if (!el) return;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      pressMenu = true; window.__lupoLongPress = !!cell;
+      if (cell) { gi = +cell.dataset.r; if (cell.dataset.s) gt = Math.max(+cell.dataset.s, winStart) + 1; renderGuide(); }
+      else Nav.focus(el);
+      const target = cell ? document.activeElement : el;
+      fakeKey('keydown', target);
+      setTimeout(() => fakeKey('keyup', target), 700);
+    }, 600);
+  }, true);
+  ['mouseup', 'mouseleave', 'mousemove'].forEach(evn => window.addEventListener(evn, ev => { if (evn !== 'mousemove' || Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(pressTimer); }, true));
   window.addEventListener('click', ev => {
+    if (pressMenu) { pressMenu = false; ev.stopPropagation(); return; }   // это было удержание — меню уже открыто
     if (screen !== 'player' || ev.button !== 0) return;
     const tg = ev.target;
     if (!tg) return;
@@ -2909,7 +2943,7 @@ const DvbSub = (() => {
   }
   const TV_MODEL = tvModel();
   const splitByModel = (() => {
-    if (!Player.av) return false;                          // LG и браузер: один видеопоток
+    if (!Player.av) return !!window.lupoDesktop;           // LG и браузер: один видеопоток; компьютер (Windows) тянет два
     let ver = 0;
     try { ver = parseFloat(tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')) || 0; } catch (e) { }
     if (ver && ver < 7) return false;
