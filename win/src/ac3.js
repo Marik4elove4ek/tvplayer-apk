@@ -122,6 +122,13 @@
       if (cv.style.zIndex !== st.zIndex) cv.style.zIndex = st.zIndex;
       let pick = null;
       for (const f of this.frames) { const t = this.mt(f); if (t !== null && t <= ct + 0.01 && (!pick || t >= pick.T)) { pick = f; pick.T = t; } }
+      // 12.12 (Марк): в начале канала расшифровщик ещё догоняет экран — его старые кадры не показываем,
+      // иначе первые секунды картинка шла «ускоренно». Ждём кадр, который совпадает с тем, что звучит сейчас
+      if (pick && pick.T < ct - 0.12 && !v.paused) {
+        const old = this.frames.filter(f => { const t = this.mt(f); return t !== null && t <= pick.T; });
+        this.frames = this.frames.filter(f => old.indexOf(f) < 0); this.ret(old);
+        pick = null;
+      }
       if (pick) {
         const old = [];
         this.frames = this.frames.filter(f => { const t = this.mt(f); const keep = t === null || t > pick.T; if (!keep && f !== pick) old.push(f); return keep; });

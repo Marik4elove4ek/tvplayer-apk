@@ -35,3 +35,5 @@ __attribute__((export_name("h_recv"))) int h_recv(void) {
   return 1;
 }
 __attribute__((export_name("h_unref"))) void h_unref(void) { av_frame_unref(frm); }
+/* догонять эфир: 1 — пропускать кадры, на которые никто не ссылается (быстрее), 0 — расшифровывать всё */
+__attribute__((export_name("h_skip"))) void h_skip(int on) { if (ctx) ctx->skip_frame = on ? AVDISCARD_NONREF : AVDISCARD_DEFAULT; }
