@@ -188,3 +188,11 @@
   };
   hook();
 })();
+// 12.12: страховка — пока на экране заставка радио, раз в секунду смотрим: появилась картинка — заставку убираем
+setInterval(() => {
+  try {
+    if (typeof Radio === 'undefined' || !Radio.isOn || !Radio.isOn()) return;
+    const v = document.getElementById('video');
+    if (v && v.videoWidth > 0 && v.videoHeight > 0 && v.readyState >= 2) Radio.hide();
+  } catch (e) { }
+}, 1000);

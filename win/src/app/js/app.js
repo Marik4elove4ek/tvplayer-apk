@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.15';
+  const VERSION = '1.16';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -1011,6 +1011,21 @@ const DvbSub = (() => {
     // Адрес канала в обновлённом плейлисте мог смениться (ключи у провайдера) — тогда ищем по имени, иначе OK на видео молчит
     if (cur < 0 && playingCh) cur = shown.findIndex(c => c.name === playingCh.name);
   }
+  // 12.12 (Марк): щелчок мышью мимо плавающего окна (меню, список, окно выбора, PIN, список каналов сбоку) — оно
+  // закрывается, как кнопкой «Назад». Щелчок мимо только закрывает окно и дальше никуда не идёт
+  window.addEventListener('click', ev => {
+    if (!$('pin-cover').classList.contains('hidden')) return;   // первый запуск: согласие и PIN не закрываются
+    const open = ['pick', 'sched', 'search', 'input', 'side'].filter(id => !$(id).classList.contains('hidden'));
+    const tg = ev.target;
+    if (pressMenu || window.__lupoLongPress) return;   // отпустили кнопку после удержания — меню только что открылось
+    // Список сбоку — прозрачная полоса на весь экран: «мимо» — это и пустое место самой полосы
+    if (!open.length || !tg || open.some(id => $(id).contains(tg) && !(id === 'side' && tg === $('side')))) return;
+    if (tg.closest && tg.closest('#remcard, #toast')) return;   // карточка напоминания живёт своей жизнью
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' });
+    try { Object.defineProperty(e, 'keyCode', { get: () => 27 }); Object.defineProperty(e, 'which', { get: () => 27 }); } catch (x) { }
+    (document.activeElement || document).dispatchEvent(e);
+  }, true);
   function isFav(c) { return Store.favorites().includes(favKey(c)); }
   // Родительский контроль: при «Скрыть 18+» каналы и папки для взрослых не показываются (как в Android)
   const ADULT = /18\+|\+18|xxx|adult|porn|erotic|eroti[ck]|playboy|brazzers|hustler|penthouse|dorcel|redlight|private\s?tv|эрот|порно|для взрослых|ночной клуб 18|eromania|extasy|o-la-la|ола-ла/i;
@@ -4673,6 +4688,9 @@ const DvbSub = (() => {
   document.addEventListener('keydown', () => { lastKeyAt = Date.now(); }, true);
   document.addEventListener('mousedown', () => { lastKeyAt = Date.now(); }, true);
   function tryBackupChannel(c) {
+    // 12.12 (Марк): Лупо никогда сам не переключает на другой канал — канал с ошибкой остаётся на экране с надписью
+    return false;
+    // eslint-disable-next-line no-unreachable
     if (!c || vod || arch || split >= 0 || screen !== 'player') return false;
     const k0 = bkNorm(c.name);
     if (!k0 || !shown.some(x => x !== c && x.url !== c.url && !backupTried.has(x.url) && bkNorm(x.name) === k0)) return false;
