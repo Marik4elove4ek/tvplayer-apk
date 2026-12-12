@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.12';
+  const VERSION = '1.13';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -4154,10 +4154,16 @@ const DvbSub = (() => {
       el.className = 'ep-item focusable' + (p.s <= Date.now() ? ' live' : '');
       el.tabIndex = 0;
       el.innerHTML = '<div class="t"></div><div class="n"></div>';
-      el.firstChild.textContent = hm(p.s);
+      // 12.12: будущая передача — OK / щелчок ставит или снимает напоминание (🔔, янтарный цвет), как в Android;
+      // идущая — включить канал
+      const paint = on => { el.firstChild.textContent = (on ? '🔔 ' : '') + hm(p.s); el.style.color = on ? '#ffc04d' : ''; };
+      paint(p.s > Date.now() && remHas(c, p));
       el.lastChild.textContent = p.t;
       el.addEventListener('focus', () => sideDesc(p));
-      el.onclick = () => { const i = sideShown.indexOf(c); if (i >= 0) sidePlay(i); };
+      el.onclick = () => {
+        if (p.s > Date.now()) { paint(remToggle(c, p)); return; }
+        const i = sideShown.indexOf(c); if (i >= 0) sidePlay(i);
+      };
       box.appendChild(el);
     });
     if (c && !list.length) box.textContent = t('no_epg_channel');
