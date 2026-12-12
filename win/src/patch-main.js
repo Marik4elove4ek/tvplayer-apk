@@ -158,6 +158,8 @@
         const orig = Player.info;
         Player.info = function () {
           const r = orig.apply(this, arguments);
+          // Чересстрочный канал показывает свой расшифровщик (ac3.js, Vid): размер кадра — от него
+          try { const h = window.__lupoMainHls, vd = h && !h.__lupoDead && h.__lupoAc3Ctl && h.__lupoAc3Ctl.vid; if (r && vd && vd.w) { r.w = vd.w; r.h = vd.h; } } catch (e) { }
           try {
             const v = document.getElementById('video');
             // 12.12: только звук — лишь если картинки нет и через 12 секунд показа (у многих видеоканалов картинка

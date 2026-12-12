@@ -16,6 +16,136 @@
   };
   const isDolby = c => /^(ac-3|ec-3)$/i.test(String(c).trim());
 
+  // SPS H.264 в данных: true — чересстрочное (frame_mbs_only_flag = 0), false — обычное, null — SPS не найден
+  function spsInterlaced(b) {
+    for (let i = 0; i + 4 < b.length; i++) {
+      if (b[i] !== 0 || b[i + 1] !== 0 || b[i + 2] !== 1 || (b[i + 3] & 0x1f) !== 7) continue;
+      const r = [];
+      for (let k = i + 4; k < Math.min(b.length, i + 120); k++) { if (k >= i + 6 && b[k] === 3 && b[k - 1] === 0 && b[k - 2] === 0) continue; r.push(b[k]); }
+      let bit = 0;
+      const b1 = () => { const v = (r[bit >> 3] >> (7 - (bit & 7))) & 1; bit++; return v; };
+      const bits = n => { let v = 0; for (let j = 0; j < n; j++) v = v * 2 + b1(); return v; };
+      const ue = () => { let z = 0; while (!b1()) { if (++z > 31) throw 0; } return (1 << z) - 1 + bits(z); };
+      const se = () => { const v = ue(); return v & 1 ? (v + 1) >> 1 : -(v >> 1); };
+      try {
+        const prof = bits(8); bits(16); ue();
+        if ([100, 110, 122, 244, 44, 83, 86, 118, 128, 138, 139, 134, 135].indexOf(prof) >= 0) {
+          const cf = ue(); if (cf === 3) b1(); ue(); ue(); b1();
+          if (b1()) for (let j = 0; j < (cf !== 3 ? 8 : 12); j++) if (b1()) { let last = 8, next = 8; const n = j < 6 ? 16 : 64; for (let k = 0; k < n; k++) { if (next) next = (last + se() + 256) % 256; last = next || last; } }
+        }
+        ue(); const poc = ue();
+        if (poc === 0) ue(); else if (poc === 1) { b1(); se(); se(); const n = ue(); for (let j = 0; j < n; j++) se(); }
+        ue(); b1(); ue(); ue();
+        return b1() === 0;
+      } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  // Показ кадров своего расшифровщика поверх элемента <video> (на том же месте и того же размера), в такт со звуком
+  const VS = 'attribute vec2 p;varying vec2 t;void main(){t=vec2((p.x+1.)/2.,(1.-p.y)/2.);gl_Position=vec4(p,0.,1.);}';
+  const FS = 'precision mediump float;varying vec2 t;uniform sampler2D Y,U,V;uniform float il,dy;' +
+    'float s(sampler2D x,vec2 c){return il>.5?(texture2D(x,c-vec2(0.,dy))+2.*texture2D(x,c)+texture2D(x,c+vec2(0.,dy))).r*.25:texture2D(x,c).r;}' +
+    'void main(){float y=1.1643*(s(Y,t)-.0625),u=texture2D(U,t).r-.5,v=texture2D(V,t).r-.5;' +
+    'gl_FragColor=vec4(y+1.7927*v,y-.2132*u-.5329*v,y+2.1124*u,1.);}';
+  class Vid {
+    constructor(ctl) {
+      this.ctl = ctl; this.frames = []; this.w = 0; this.h = 0; this.dead = false; this.lastSent = 0; this.cc = 0; this.shown = null;
+      this.worker = new Worker(new URL('../h264/h264-worker.js', location.href).href);
+      this.worker.onmessage = ev => this.msg(ev.data);
+      this.worker.postMessage({ t: 'init' });
+      const cv = this.cv = document.createElement('canvas');
+      cv.className = 'lupo-vid';
+      cv.style.cssText = 'position:absolute;pointer-events:none;background:#000;display:none';
+      const gl = this.gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+      const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+      const pr = this.pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+      this.tx = ['Y', 'U', 'V'].map((n, i) => {
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(pr, n), i);
+        return t;
+      });
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      this.uIl = gl.getUniformLocation(pr, 'il'); this.uDy = gl.getUniformLocation(pr, 'dy');
+      const loop = () => { if (this.dead) return; try { this.tick(); } catch (e) { } this.raf = requestAnimationFrame(loop); };
+      this.raf = requestAnimationFrame(loop);
+    }
+    msg(m) {
+      if (this.dead) return;
+      if (m.t === 'frame') {
+        this.frames.push(m);
+        if (this.frames.length > 40) this.frames.splice(0, this.frames.length - 40);
+      } else if (m.t === 'error') { try { (window.__lupoEv = window.__lupoEv || []).push('h264:' + m.msg); } catch (e) { } }
+    }
+    au(pts, cc, data) {
+      this.cc = cc;
+      this.worker.postMessage({ t: 'au', pts, cc, data: data.buffer }, [data.buffer]);
+    }
+    mt(f) { const o = this.ctl.off[f.cc]; if (typeof o !== 'number') return null; let t = f.pts / 90000 - o; if (t < -3600) t += 8589934592 / 90000; return t; }
+    tick() {
+      const v = this.ctl.hls.media, cv = this.cv;
+      if (!v || !v.parentNode) { cv.style.display = 'none'; return; }
+      if (cv.parentNode !== v.parentNode || cv.previousSibling !== v) v.parentNode.insertBefore(cv, v.nextSibling);
+      // место и размер — как у самого <video>
+      const st = getComputedStyle(v);
+      const show = st.display !== 'none' && st.visibility !== 'hidden' && v.offsetWidth > 0;
+      if (!show) { cv.style.display = 'none'; return; }
+      const L = v.offsetLeft + 'px', T = v.offsetTop + 'px', W = v.offsetWidth + 'px', H = v.offsetHeight + 'px';
+      if (cv.style.left !== L) cv.style.left = L; if (cv.style.top !== T) cv.style.top = T;
+      if (cv.style.width !== W) cv.style.width = W; if (cv.style.height !== H) cv.style.height = H;
+      if (cv.style.zIndex !== st.zIndex) cv.style.zIndex = st.zIndex;
+      const ct = v.currentTime, now = performance.now();
+      // расшифровщику: на сколько вперёд готовить кадры
+      const o = this.ctl.off[this.cc];
+      if (typeof o === 'number' && now - this.lastSent > 100) { this.lastSent = now; this.worker.postMessage({ t: 'time', pts: Math.round((ct + o + 0.6) * 90000) }); }
+      let pick = null;
+      for (const f of this.frames) { const t = this.mt(f); if (t !== null && t <= ct + 0.01 && (!pick || t >= pick.T)) { pick = f; pick.T = t; } }
+      if (pick) {
+        this.frames = this.frames.filter(f => { const t = this.mt(f); return t === null || t > pick.T; });
+        this.draw(pick);
+      }
+      if (this.shown) cv.style.display = '';
+    }
+    draw(f) {
+      const gl = this.gl, cv = this.cv, w = f.w, h = f.h, cw = w >> 1, ch = h >> 1, b = new Uint8Array(f.buf);
+      this.w = w; this.h = h;
+      const dw = Math.max(2, Math.round(this.cv.clientWidth * (window.devicePixelRatio || 1))), dh = Math.max(2, Math.round(this.cv.clientHeight * (window.devicePixelRatio || 1)));
+      if (cv.width !== dw) cv.width = dw; if (cv.height !== dh) cv.height = dh;
+      const planes = [[b.subarray(0, w * h), w, h], [b.subarray(w * h, w * h + cw * ch), cw, ch], [b.subarray(w * h + cw * ch), cw, ch]];
+      planes.forEach((pl, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tx[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, pl[1], pl[2], 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, pl[0]); });
+      // картинка целиком внутри окна, с полями (как object-fit: contain), с учётом формы пикселя (SAR)
+      const ar = (w * (f.sar || 1)) / h, war = dw / dh;
+      let vw = dw, vh = dh;
+      if (war > ar) vw = Math.round(dh * ar); else vh = Math.round(dw / ar);
+      gl.viewport(0, 0, dw, dh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport((dw - vw) >> 1, (dh - vh) >> 1, vw, vh);
+      gl.uniform1f(this.uIl, f.il ? 1 : 0); gl.uniform1f(this.uDy, 1 / h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!this.shown && this.ctl.hls.media && this.ctl.hls.media.id === 'video') {
+        // Картинка есть — это не радио: убираем экран радио и забываем «только звук» для этого канала
+        // (раньше, без своего расшифровщика, такой канал мог запомниться как радио — звук без картинки)
+        try {
+          const k = window.__lupoCurUrl, a = JSON.parse(localStorage.getItem('lupo.win.audio') || '[]');
+          if (k && a.indexOf(k) >= 0) localStorage.setItem('lupo.win.audio', JSON.stringify(a.filter(x => x !== k)));
+          if (typeof Radio !== 'undefined' && Radio.isOn && Radio.isOn()) Radio.hide();
+        } catch (e) { }
+      }
+      this.shown = f;
+    }
+    destroy() {
+      this.dead = true; cancelAnimationFrame(this.raf);
+      try { this.worker.terminate(); } catch (e) { }
+      try { this.cv.remove(); } catch (e) { }
+      try { const x = this.gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } catch (e) { }
+    }
+  }
+
   class Ctl {
     constructor(hls, Hls) {
       this.hls = hls; this.on = false; this.dec = null; this.decP = null;
@@ -123,12 +253,69 @@
         if (auto) setTimeout(() => { try { if (!h.__lupoDead) h.nextLevel = -1; } catch (e) { } }, 4000);
       } catch (e) { }
     }
+    // Чересстрочное видео H.264 (1080i, поле за полем): движок Chrome его не показывает (звук есть, экран чёрный).
+    // Такой канал программа показывает сама: видео из кусочка эфира уходит в свой расшифровщик (h264/), а плееру HLS
+    // остаётся только звук (видео в таблице PMT помечается как «не видео»). Обычные каналы это не трогает
+    video(u, f) {
+      if (this.vidOff) return;
+      const cc = f ? f.cc : 0;
+      let pmtPid = -1, vpid = this.vpid === undefined ? -1 : this.vpid;
+      const pes = [];
+      let cur = this.vpes || null;
+      for (let p = 0; p + 188 <= u.length; p += 188) {
+        if (u[p] !== 0x47) break;
+        const pusi = u[p + 1] & 0x40, pid = ((u[p + 1] & 0x1f) << 8) | u[p + 2], afc = (u[p + 3] >> 4) & 3;
+        let o = p + 4;
+        if (afc & 2) o += 1 + u[p + 4];
+        if (!(afc & 1) || o >= p + 188) continue;
+        if (pid === 0 && pusi) { const q = o + 1 + u[o]; pmtPid = ((u[q + 10] & 0x1f) << 8) | u[q + 11]; continue; }
+        if (pid === pmtPid && pusi) {
+          const q = o + 1 + u[o];
+          if (u[q] !== 2) continue;
+          const sl = ((u[q + 1] & 0x0f) << 8) | u[q + 2], end = Math.min(q + 3 + sl - 4, p + 188);
+          let i = q + 12 + (((u[q + 10] & 0x0f) << 8) | u[q + 11]);
+          while (i + 5 <= end) {
+            if (u[i] === 0x1b) { vpid = ((u[i + 1] & 0x1f) << 8) | u[i + 2]; this.vpid = vpid; if (this.vid) u[i] = 0x05; }
+            i += 5 + (((u[i + 3] & 0x0f) << 8) | u[i + 4]);
+          }
+          continue;
+        }
+        if (pid !== vpid || vpid < 0) continue;
+        if (pusi && u[o] === 0 && u[o + 1] === 0 && u[o + 2] === 1) {
+          if (cur) pes.push(cur);
+          let pts = cur ? cur.pts : -1;
+          if (u[o + 7] & 0x80) pts = (u[o + 9] & 0x0e) * 536870912 + u[o + 10] * 4194304 + (u[o + 11] & 0xfe) * 16384 + u[o + 12] * 128 + (u[o + 13] >> 1);
+          cur = { pts, parts: [u.slice(o + 9 + u[o + 8], p + 188)] };
+        } else if (cur) cur.parts.push(u.slice(o, p + 188));
+      }
+      if (cur) { pes.push(cur); cur = null; }
+      this.vpes = null;
+      const join = x => { let n = 0; x.parts.forEach(a => n += a.length); const b = new Uint8Array(n); n = 0; x.parts.forEach(a => { b.set(a, n); n += a.length; }); return b; };
+      if (!this.vid) {
+        if (this.vidChecked) return;
+        // Ищем SPS: frame_mbs_only_flag = 0 — видео чересстрочное
+        for (const x of pes) {
+          const b = join(x), il = spsInterlaced(b);
+          if (il === null) continue;
+          this.vidChecked = true;
+          if (!il) { this.vidOff = true; return; }
+          if (typeof Worker !== 'function') { this.vidOff = true; return; }
+          this.vid = new Vid(this);
+          // этот же кусочек: видео в PMT уже помечаем, чтобы плеер HLS его не брал
+          this.video(u, f);
+          return;
+        }
+        return;
+      }
+      for (const x of pes) if (x.pts >= 0) this.vid.au(x.pts, cc, join(x));
+    }
     frag(buf, f) {
       const u = new Uint8Array(buf);
       if (u[0] !== 0x47) return;
       try { this.tracks(u); this.swap(u); } catch (e) { }
       // Субтитры-картинки DVB: тот же кусок эфира отдаём программе (она их рисует сама, см. app.js dvbBeginDesk)
       try { if (this.hls.media && this.hls.media.id === 'video' && window.__lupoDvbSeg) window.__lupoDvbSeg(u, f ? f.cc : 0, this); } catch (e) { }
+      try { this.video(u, f); } catch (e) { }
       if (native()) return;
       // Расшифровщик ещё загружается — кусочек подождёт его
       if (this.on && !this.dec) return this.later(buf, f);
@@ -251,6 +438,7 @@
       this.chunks = this.chunks.filter(c => { const t = this.mt(c); return c.src || t === null || t + c.dur > ct - 3; });
     }
     destroy() {
+      try { this.vid && this.vid.destroy(); } catch (e) { } this.vid = null;
       this.stopAll(); clearInterval(this.timer); this.on = false; this.chunks = [];
       try { this.gain && this.gain.disconnect(); } catch (e) { }
       try { this.dec && this.dec.free(); } catch (e) { }
