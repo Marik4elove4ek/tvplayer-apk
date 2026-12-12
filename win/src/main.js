@@ -10,11 +10,16 @@ const PUBKEY = '2fad02aeff31c7a2452af0657b2b0c44aa5f71a672be7560a54ffdb166475204
 const FEED = 'https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/win/version.json';
 const updDir = () => path.join(app.getPath('userData'), 'update');
 // Скачанное обновление ставится при запуске: установщик тихо заменяет программу и сам её открывает
-function applyPending() {
+function applyPending(norun) {
   const f = upd.pending({ dir: updDir(), current: app.getVersion() });
   if (!f) return false;
-  try { spawn(f, ['/S'], { detached: true, stdio: 'ignore' }).unref(); app.quit(); return true; } catch (e) { return false; }
+  // norun — программу закрыли: обновление ставится тихо, но Lupo заново не открывается
+  try { spawn(f, norun ? ['/S', '/norun'] : ['/S'], { detached: true, stdio: 'ignore' }).unref(); if (!norun) app.quit(); return true; } catch (e) { return false; }
 }
+// 12.12 (Марк): обновление — по кнопке «Проверить обновление» или при закрытии программы, без проверок каждый час.
+// При запуске новая версия только тихо скачивается; ставится, когда Lupo закрывают
+let installedOnQuit = false;
+app.on('will-quit', () => { if (!installedOnQuit) { installedOnQuit = true; applyPending(true); } });
 function checkUpdate() {
   upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir() }).catch(() => { });
 }
@@ -135,6 +140,5 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(true));
   create();
   setTimeout(checkUpdate, 20000);
-  setInterval(checkUpdate, 3600 * 1000);
 });
 app.on('window-all-closed', () => app.quit());

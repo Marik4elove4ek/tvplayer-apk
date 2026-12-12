@@ -2375,6 +2375,46 @@ const DvbSub = (() => {
     }, typeof ms === 'number' ? ms : 60000);
   }
   document.addEventListener('keydown', () => armPanelIdle(), true);
+  // 12.12: мышь (компьютер, «волшебный» пульт LG) — тоже действие: пока ею пользуются, меню не закрываются
+  let mouseIdleAt = 0;
+  const mouseActive = () => { const n = Date.now(); if (n - mouseIdleAt > 1000) { mouseIdleAt = n; armPanelIdle(); } };
+  ['mousedown', 'wheel', 'mousemove'].forEach(ev => document.addEventListener(ev, mouseActive, { capture: true, passive: true }));
+  // Мышь на видео: левая кнопка — плашка (что идёт сейчас), правая — список каналов слева.
+  // В телепрограмме щелчок по самому видео (окошко вверху) — вернуться к видео на весь экран
+  const shownEl = id => !$(id).classList.contains('hidden');
+  window.addEventListener('click', ev => {
+    if (screen !== 'player' || ev.button !== 0) return;
+    const tg = ev.target;
+    if (!tg) return;
+    // Телепрограмма открыта: щелчок в окошко видео вверху слева (рамка VIDEO_RECT, со сдвигом, если слева меню)
+    if (shownEl('guide') && !(tg.closest && tg.closest('#g-rows, #drawer, .tile, #g-tiles'))) {
+      const br = document.body.getBoundingClientRect();
+      const px = (ev.clientX - br.left) * 1920 / br.width, py = (ev.clientY - br.top) * 1080 / br.height;
+      const vr = $('video').getBoundingClientRect();
+      const inVid = vr && vr.width > 0 ? (ev.clientX >= vr.left && ev.clientX <= vr.right && ev.clientY >= vr.top && ev.clientY <= vr.bottom)
+        : (px >= VIDEO_RECT.x && px <= VIDEO_RECT.x + VIDEO_RECT.w && py >= VIDEO_RECT.y && py <= VIDEO_RECT.y + VIDEO_RECT.h);
+      if (!inVid) return;
+    } else if (tg.id !== 'video' && tg.id !== 'scr-player' && tg.id !== 'radio-bg' && !(tg.closest && tg.closest('#radio'))) return;
+    if (shownEl('guide')) {
+      if (vod || !Player.isPlaying() || !(cur >= 0 || playingCh)) return;
+      ev.stopPropagation();
+      if (shownEl('drawer')) closeDrawer();
+      closeGuide(); playerScope(); showBar();
+      return;
+    }
+    if (shownEl('side') || shownEl('sched') || shownEl('pick') || shownEl('input') || shownEl('doc')) return;
+    ev.stopPropagation();
+    showBar();
+  }, true);
+  window.addEventListener('contextmenu', ev => {
+    if (screen !== 'player') return;
+    ev.preventDefault();
+    if (vod || shownEl('guide') || shownEl('sched') || shownEl('pick') || shownEl('input') || shownEl('doc')) return;
+    // Правая кнопка: первый раз — каналы, второй — папки (как ◀ на пульте), третий — закрыть
+    if (!shownEl('side')) openSide();
+    else if (!shownEl('side-groups')) openSideGroups();
+    else closeSide();
+  }, true);
   // Меню на видео (удерживать OK): смотреть рядом, звук, субтитры, программа
   function playerMenu() {
     const c = shown[cur];

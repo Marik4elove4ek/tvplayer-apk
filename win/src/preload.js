@@ -111,8 +111,19 @@ window.addEventListener('DOMContentLoaded', () => {
       if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 2) return;
     }
     e.preventDefault();
+    // 12.12: поверх видео открыта программа передач, меню, список или окно — колесо листает его (как стрелки ▲▼),
+    // а громкость меняется колесом только над чистым видео
+    const open = ['guide', 'sched', 'pick', 'drawer', 'doc', 'speed', 'input', 'side', 'search'].some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+    if (open) {
+      const now = Date.now();
+      if (now - lastWheel < 90) return;   // тачпад шлёт много мелких толчков — не больше ~10 шагов в секунду
+      lastWheel = now;
+      ipcRenderer.send('lupo:keys', [e.deltaY < 0 ? 'Up' : 'Down']);
+      return;
+    }
     change(e.deltaY < 0 ? 0.05 : -0.05);
   }, { capture: true, passive: false });
+  let lastWheel = 0;
   applyAll();
 });
 
@@ -121,7 +132,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const st = document.createElement('style');
   st.textContent = '.ri-name,.ri-sub{unicode-bidi:plaintext}'
     // Видео на весь экран окна (плеер ставит его в рамку 1920 точек, как на телевизоре — на компьютере справа оставалась чёрная полоса)
-    + 'body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}';
+    + 'body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}'
+    // 12.12: сцена всегда 1920×1080, как на телевизоре, посередине окна (поля по краям чёрные). Раньше в окне другой формы
+    // страница становилась шире 1920: программа передач обрезалась, а видео в сетке и с меню слева стояло не в своей рамке
+    + 'html{background:#000!important;width:100%;height:100%;overflow:hidden!important}'
+    + 'body{position:absolute!important;left:50%!important;top:50%!important;width:1920px!important;height:1080px!important;margin:0!important;'
+    + 'transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;overflow:hidden!important}';
   document.head.appendChild(st);
 });
 

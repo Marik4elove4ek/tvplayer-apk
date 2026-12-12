@@ -1,5 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
+!include "FileFunc.nsh"
 Name "Lupo Player"
 OutFile "Lupo-Player-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Lupo Player"
@@ -25,8 +26,13 @@ Function .onInit
   Sleep 2500
 FunctionEnd
 Function .onInstSuccess
-  IfSilent 0 +2
+  IfSilent 0 done
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/norun" $R1
+  IfErrors 0 done
   Exec '"$INSTDIR\Lupo Player.exe"'
+  done:
 FunctionEnd
 
 Section "Install"
