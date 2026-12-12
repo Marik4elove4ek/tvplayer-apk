@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.11';
+  const VERSION = '1.12';
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -1904,6 +1904,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       name.textContent = chName(c);
       markChk(name, c);
       ch.append(num, logoEl(c), name);
+      ch.dataset.r = r;
       const lineEl = document.createElement("div");
       lineEl.className = "g-line";
       const progs = Epg.list(c).filter((p) => p.e > winStart && p.s < winEnd);
@@ -1914,6 +1915,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         cell.style.width = "100%";
         cell.innerHTML = "<b></b>";
         cell.firstChild.textContent = t("no_epg");
+        cell.dataset.r = r;
         if (r === gi) {
           cell.classList.add("focus");
           focused = { c, p: null };
@@ -1928,7 +1930,11 @@ const DvbSub = /* @__PURE__ */ (() => {
         cell.style.left = l + "px";
         cell.style.width = Math.max(4, rr - l) + "px";
         cell.innerHTML = "<b></b><span></span>";
-        cell.firstChild.textContent = p.t;
+        const bell = p.s > Date.now() && remHas(c, p);
+        cell.firstChild.textContent = (bell ? "🔔 " : "") + p.t;
+        if (bell) cell.style.color = "#ffc04d";
+        cell.dataset.r = r;
+        cell.dataset.s = p.s;
         cell.lastChild.textContent = hm(p.s) + "–" + hm(p.e);
         if (r === gi && p.s <= gt && p.e > gt) {
           cell.classList.add("focus");
@@ -1953,6 +1959,15 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     fillInfo(focused && focused.c, focused && focused.p);
   }
+  window.addEventListener("click", (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest("#g-rows [data-r]") : null;
+    if (!el || $("guide").classList.contains("hidden")) return;
+    ev.stopPropagation();
+    gi = +el.dataset.r;
+    gt = el.dataset.s ? Math.max(+el.dataset.s, winStart) + 1 : Date.now();
+    renderGuide();
+    playFromGuide(gi);
+  }, true);
   function fillInfo(c, p) {
     $("g-chan").textContent = c ? shown.indexOf(c) + 1 + "  " + dispName(c) : "";
     $("g-title").textContent = p ? p.t : c ? t("no_epg") : "";
@@ -2041,7 +2056,13 @@ const DvbSub = /* @__PURE__ */ (() => {
       playArchive(i, p);
       return;
     }
-    if (p && p.s > Date.now()) return;
+    if (p && p.s > Date.now()) {
+      if (shown[i]) {
+        remToggle(shown[i], p);
+        renderGuide();
+      }
+      return;
+    }
     if (!shown[i]) return;
     if (i === cur && Player.isPlaying() && !arch) {
       closeGuide();
@@ -2671,13 +2692,26 @@ const DvbSub = /* @__PURE__ */ (() => {
         $("sp-status").textContent = t("speed_heavy");
         const t0 = performance.now();
         let total = 0, mb = 0;
-        const rate = (n) => (total + n) * 8 / ((performance.now() - t0) / 1e3) / 1e6;
-        for (let part = 0; part < 20 && performance.now() - t0 < 1e4; part++) {
-          const got = await xhr("https://speed.cloudflare.com/__down?bytes=10000000", (n) => gauge(rate(n)), 2e4);
-          total += got;
-          mb = rate(0);
-          gauge(mb);
-        }
+        const STREAMS = 4, inFlight = new Array(STREAMS).fill(0);
+        const rate = () => (total + inFlight.reduce((a, b) => a + b, 0)) * 8 / ((performance.now() - t0) / 1e3) / 1e6;
+        await Promise.all(inFlight.map((_, w) => (async () => {
+          for (let part = 0; part < 20 && performance.now() - t0 < 1e4; part++) {
+            try {
+              const got = await xhr("https://speed.cloudflare.com/__down?bytes=10000000", (n) => {
+                inFlight[w] = n;
+                gauge(rate());
+              }, 2e4);
+              inFlight[w] = 0;
+              total += got;
+            } catch (e) {
+              inFlight[w] = 0;
+              if (w === 0 && !total) throw e;
+              break;
+            }
+          }
+        })()));
+        mb = rate();
+        gauge(mb);
         $("sp-hd").textContent = mb >= 25 ? "✓ 4K" : mb >= 8 ? "✓ HD" : "✗";
         grade($("sp-hd"), mb >= 25 ? "good" : mb >= 8 ? "mid" : "bad");
         const my = ++run;
