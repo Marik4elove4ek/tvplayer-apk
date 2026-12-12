@@ -128,6 +128,19 @@
         clearInterval(t);
         const key = u => String(u || '').split('|')[0].split('#')[0];
         const store = () => { try { return JSON.parse(localStorage.getItem('lupo.win.audio') || '[]'); } catch (e) { return []; } };
+        // Звуковые дорожки внутри потока MPEG-TS (см. ac3.js): меню «Звуковая дорожка» и язык звука из настроек
+        const ctlNow = () => { const h = window.__lupoMainHls; const c = h && !h.__lupoDead && h.__lupoAc3Ctl; return c && c.atr && c.atr.length > 1 ? c : null; };
+        const origTracks = Player.audioTracks, origSetAudio = Player.setAudio;
+        Player.audioTracks = function () {
+          const c = ctlNow();
+          if (c) return c.atr.map((a, i) => ({ lang: a.lang, name: '', on: i === c.asel }));
+          return origTracks.apply(this, arguments);
+        };
+        Player.setAudio = function (i) {
+          const c = ctlNow();
+          if (c) return c.select(i);
+          return origSetAudio.apply(this, arguments);
+        };
         const origStart = Player.start;
         Player.start = function (url) {
           window.__lupoCurUrl = key(url); window.__lupoEv = [];

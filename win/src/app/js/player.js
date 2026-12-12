@@ -721,5 +721,5 @@ const Player = (() => {
     try { live = String(av.getStreamingProperty('GET_LIVE_DURATION') || ''); } catch (e) { }
     return { ct, live };
   }
-  return { splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { emitTracks: () => emit('tracks'), splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();

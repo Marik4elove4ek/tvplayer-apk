@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.23';
+  const VERSION = '1.24';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -3415,10 +3415,14 @@ const DvbSub = (() => {
     if (coreH >= 0.45 && coreH <= 0.7 && top2 < 1.5 && asc / tot < 0.14 && desc / tot < 0.12) return 'ru';
     return '';
   }
-  function dvbCan(c) { return !!c && Player.av && !Player.usingWeb() && !vod && !arch && split < 0 && /m3u8/i.test(c.url) && onVariant !== c; }
+  // Компьютер (Windows): Chrome субтитры-картинки DVB не показывает. Куски эфира программе отдаёт сам плеер (ac3.js),
+  // время фразы — по часам самого видео (метка PTS минус начало потока у плеера HLS)
+  const DVB_DESK = !!window.lupoDesktop;
+  function dvbCan(c) { return DVB_DESK ? !!c && !vod && !arch && split < 0 : !!c && Player.av && !Player.usingWeb() && !vod && !arch && split < 0 && /m3u8/i.test(c.url) && onVariant !== c; }
   function dvbHide() { if (dvb.canvas) dvb.canvas.style.display = 'none'; dvb.shown = 0; dvb.clearAt = 0; }
   function dvbStop() {
     dvb.tok++;
+    window.__lupoDvbSeg = null;
     clearInterval(dvb.poll); clearInterval(dvb.tick);
     dvb.c = null; dvb.q = []; dvb.d = []; dvb.wait = [];
     dvbHide();
@@ -3486,6 +3490,7 @@ const DvbSub = (() => {
     const want = dvbWant(c);
     if (want < 0 || !dvbCan(c) || dvbCount.get(c.url) === 0) return;
     const my = dvb.tok;
+    if (DVB_DESK) return dvbBeginDesk(c, want, my);
     dvb.c = c; dvb.tl = new Map(); dvb.edge = 0; dvb.mode = ''; dvb.D = null; dvb.d = [];
     const seen = new Set(), tries = new Map();
     let media = null, info = null, dem = null, dec = null, busy = false, vref = null, sel = 0, votes = [], relang = false;
@@ -3570,6 +3575,64 @@ const DvbSub = (() => {
         dvb.shown = now; dvb.clearAt = now + dvbRead(f);
       }
       if (dvb.shown && now >= dvb.clearAt && !dvb.wait.length) dvbHide();
+    }, 200);
+  }
+  // Компьютер: те же субтитры-картинки, но куски приходят от плеера, а «сейчас» — время самого видео
+  function dvbBeginDesk(c, want, my) {
+    dvb.c = c; dvb.q = []; dvb.wait = [];
+    let info = null, dem = null, dec = null, sel = 0, votes = [], relang = false;
+    window.__lupoDvbSeg = (u, cc, ctl) => {
+      if (my !== dvb.tok) return;
+      try {
+        if (!info) {
+          info = DvbSub.pmt(u);
+          if (!info) return;
+          dvbCount.set(c.url, info.subs.length);
+          dvbPmtLang.set(c.url, info.subs.map(x => x.lang));
+          if (!info.subs.length) { dvbStop(); return; }
+          if (dvbWant(c) !== want) { setTimeout(() => { if (my === dvb.tok) dvbBegin(c); }, 0); return; }
+          sel = Math.min(want, info.subs.length - 1);
+          dem = info.subs.map(x => DvbSub.demuxer(x.pid)); dec = info.subs.map(() => DvbSub.decoder());
+          votes = info.subs.map((x, i) => (dvbLang(c, i) ? null : { he: 0, ru: 0, n: 0 }));
+        }
+        dem.forEach((dm, k) => dm.push(u).forEach(pes => {
+          if (pes.pts < 0) return;
+          dec[k].feed(pes.data, pes.pts).forEach(f => {
+            if (k === sel) dvb.q.push({ pts: pes.pts, cc, ctl, f });
+            const v = votes[k];
+            if (!v) return;
+            f.rects.forEach(r => { const sc = dvbScript(r); v.n++; if (sc) v[sc]++; });
+            const l = v.n >= 8 && v.he >= v.n * 0.6 ? 'he' : v.n >= 8 && v.ru >= v.n * 0.6 ? 'ru' : '';
+            if (l) { dvbSaveLang(c, k, l); votes[k] = null; relang = true; }
+            else if (v.n >= 60) votes[k] = null;
+          });
+        }));
+        if (relang) { relang = false; if (dvbWant(c) !== want) { setTimeout(() => { if (my === dvb.tok) dvbBegin(c); }, 0); return; } }
+        if (dvb.q.length > 300) dvb.q.splice(0, dvb.q.length - 300);
+      } catch (e) { }
+    };
+    dvb.tick = setInterval(() => {
+      if (my !== dvb.tok) return;
+      if (shown[cur] !== c || !dvbCan(c)) { dvbStop(); return; }
+      const v = $('video'), now = v.currentTime;
+      // Время фразы на часах видео: метка PTS минус начало потока у плеера (сдвиг по номеру разрыва cc)
+      dvb.q.forEach(x => {
+        if (x.T !== undefined) return;
+        const o = x.ctl && x.ctl.off ? x.ctl.off[x.cc] : undefined;
+        if (typeof o !== 'number') return;
+        let tt = x.pts / 90000 - o;
+        if (tt < -3600) tt += 95443.7;
+        x.T = tt;
+      });
+      const ready = dvb.q.filter(x => x.T !== undefined && x.T <= now).sort((a, b) => a.T - b.T);
+      if (ready.length) dvb.q = dvb.q.filter(x => ready.indexOf(x) < 0);
+      ready.forEach(x => { if (x.f.rects.length && now - x.T < 6) dvb.wait.push(x.f); });
+      if (dvb.wait.length && (!dvb.shown || now >= dvb.shown + (dvb.wait.length > 1 ? 0.7 : 1.2) || now < dvb.shown)) {
+        const f = dvb.wait.shift();
+        dvbDraw(f);
+        dvb.shown = now; dvb.clearAt = now + dvbRead(f);
+      }
+      if (dvb.shown && (now >= dvb.clearAt || now < dvb.shown - 1) && !dvb.wait.length) dvbHide();
     }, 200);
   }
   Player.on('playing', () => { const c = shown[cur]; if (c && dvbCan(c) && dvb.c !== c) dvbBegin(c); });

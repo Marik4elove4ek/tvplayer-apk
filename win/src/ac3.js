@@ -28,7 +28,9 @@
           if (d.frag && typeof b === 'number' && ts) this.off[d.frag.cc] = b / ts;
         } catch (er) { }
       });
-      hls.on(Hls.Events.MEDIA_ATTACHED, () => this.attach());
+      hls.on(Hls.Events.MEDIA_ATTACHED, () => { this.attach(); if (hls.media && hls.media.id === 'video') window.__lupoMainHls = hls; });
+      hls.on(Hls.Events.FRAG_BUFFERED, () => { this.appended = true; });
+      this.atr = []; this.asel = 0; this.appended = false; this.Hls = Hls;
       hls.on(Hls.Events.MEDIA_DETACHING, () => this.stopAll());
     }
     // Список качеств: «ac-3» в CODECS — плеер отказался бы от канала. Убираем, звук берём сами
@@ -56,10 +58,78 @@
       this.timer = setInterval(go, 250);
     }
     // Кусочек эфира (MPEG-TS): достаём из него звук Dolby
+    // Звуковые дорожки внутри потока MPEG-TS (несколько PID звука: английский, русский…). Движок Chrome берёт только
+    // первую. Выбранную дорожку программа подставляет на место первой (меняет номера PID в пакетах) — тогда
+    // играет она. Список дорожек отдаётся в меню «Звуковая дорожка», язык из настроек выбирается сам
+    tracks(u) {
+      let pmt = -1;
+      for (let p = 0; p + 188 <= u.length && p < 188 * 400; p += 188) {
+        if (u[p] !== 0x47) return;
+        const pusi = u[p + 1] & 0x40, pid = ((u[p + 1] & 0x1f) << 8) | u[p + 2], afc = (u[p + 3] >> 4) & 3;
+        let o = p + 4;
+        if (afc & 2) o += 1 + u[p + 4];
+        if (!(afc & 1) || !pusi || o >= p + 188) continue;
+        if (pid === 0) { const q = o + 1 + u[o]; pmt = ((u[q + 10] & 0x1f) << 8) | u[q + 11]; continue; }
+        if (pid !== pmt) continue;
+        const q = o + 1 + u[o];
+        if (u[q] !== 2) return;
+        const sl = ((u[q + 1] & 0x0f) << 8) | u[q + 2], end = Math.min(q + 3 + sl - 4, p + 188);
+        let i = q + 12 + (((u[q + 10] & 0x0f) << 8) | u[q + 11]);
+        const aud = [];
+        while (i + 5 <= end) {
+          const st = u[i], ep = ((u[i + 1] & 0x1f) << 8) | u[i + 2], il = ((u[i + 3] & 0x0f) << 8) | u[i + 4];
+          let lang = '', kind = null;
+          if (st === 0x0f || st === 0x11 || st === 0x03 || st === 0x04 || st === 0x81 || st === 0x87) kind = st === 0x04 ? 0x03 : st;
+          for (let k = i + 5; k + 2 <= i + 5 + il && k + 2 <= end; k += 2 + u[k + 1]) {
+            if (u[k] === 0x0a && u[k + 1] >= 3) lang = String.fromCharCode(u[k + 2], u[k + 3], u[k + 4]).replace(/[^a-z]/gi, '').toLowerCase();
+            if (st === 0x06 && (u[k] === 0x6a || u[k] === 0x7a)) kind = 0x81;
+          }
+          if (kind !== null) aud.push({ pid: ep, kind, lang });
+          i += 5 + il;
+        }
+        // Подставлять можно только дорожку того же вида, что и первая (AAC на место AAC и т. п.)
+        const same = aud.filter(a => aud.length && a.kind === aud[0].kind);
+        const key = same.map(a => a.pid + a.lang).join('|');
+        if (same.length > 1 && key !== this.atrKey) {
+          this.atrKey = key; this.atr = same;
+          if (this.asel >= same.length) this.asel = 0;
+          // Сразу сообщаем программе: она выберет язык из настроек или запомненную дорожку ещё до показа
+          try { if (this.hls.media && this.hls.media.id === 'video' && typeof Player !== 'undefined' && Player.emitTracks) Player.emitTracks(); } catch (e) { }
+        } else if (same.length < 2) { this.atr = []; this.atrKey = ''; this.asel = 0; }
+        return;
+      }
+    }
+    swap(u) {
+      if (!this.asel || this.atr.length < 2) return;
+      const a = this.atr[0].pid, b = this.atr[this.asel] && this.atr[this.asel].pid;
+      if (b === undefined || a === b) return;
+      for (let p = 0; p + 188 <= u.length; p += 188) {
+        if (u[p] !== 0x47) break;
+        const pid = ((u[p + 1] & 0x1f) << 8) | u[p + 2];
+        const to = pid === b ? a : pid === a ? b : -1;
+        if (to < 0) continue;
+        u[p + 1] = (u[p + 1] & 0xe0) | (to >> 8); u[p + 2] = to & 0xff;
+      }
+    }
+    select(i) {
+      if (!(i >= 0 && i < this.atr.length) || i === this.asel) return;
+      this.asel = i;
+      if (!this.appended) return;
+      // Уже накоплен эфир со старой дорожкой — перечитываем его заново с новой (короткая пауза)
+      const h = this.hls;
+      try {
+        const auto = h.autoLevelEnabled, lvl = h.currentLevel;
+        h.currentLevel = lvl >= 0 ? lvl : 0;
+        if (auto) setTimeout(() => { try { if (!h.__lupoDead) h.nextLevel = -1; } catch (e) { } }, 4000);
+      } catch (e) { }
+    }
     frag(buf, f) {
-      if (native()) return;
       const u = new Uint8Array(buf);
       if (u[0] !== 0x47) return;
+      try { this.tracks(u); this.swap(u); } catch (e) { }
+      // Субтитры-картинки DVB: тот же кусок эфира отдаём программе (она их рисует сама, см. app.js dvbBeginDesk)
+      try { if (this.hls.media && this.hls.media.id === 'video' && window.__lupoDvbSeg) window.__lupoDvbSeg(u, f ? f.cc : 0, this); } catch (e) { }
+      if (native()) return;
       // Расшифровщик ещё загружается — кусочек подождёт его
       if (this.on && !this.dec) return this.later(buf, f);
       const sn = f && typeof f.sn === 'number' ? f.sn : null, cc = f ? f.cc : 0;
@@ -195,7 +265,7 @@
     if (!Base) return Hls;
     const mk = (kind, ctl) => class extends Base {
       load(context, config, cb) {
-        if (!native()) {
+        {
           const ok = cb.onSuccess;
           cb = Object.assign({}, cb, {
             onSuccess: (res, stats, ctx, nd) => {
@@ -225,7 +295,7 @@
         box.c = new Ctl(this, Hls);
         this.__lupoAc3Ctl = box.c;
       }
-      destroy() { try { this.__lupoAc3Ctl && this.__lupoAc3Ctl.destroy(); } catch (e) { } return super.destroy(); }
+      destroy() { try { this.__lupoAc3Ctl && this.__lupoAc3Ctl.destroy(); } catch (e) { } if (window.__lupoMainHls === this) window.__lupoMainHls = null; return super.destroy(); }
     }
     LHls.__lupoAc3 = true;
     return LHls;
