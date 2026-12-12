@@ -175,16 +175,14 @@ window.addEventListener('DOMContentLoaded', () => {
   document.head.appendChild(st);
   let tm = null;
   const vis = id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
-  const hide = () => {
-    // Только на экране плеера и когда поверх видео нет телепрограммы, списков и окон
-    if (!vis('scr-player') || vis('guide') || vis('sched') || vis('pick') || vis('doc') || vis('speed')) return arm();
-    document.documentElement.classList.add('lupo-nocursor');
-  };
+  // 12.12 (Марк): мышь не двигалась 3 секунды — курсор прячется везде (на видео, в меню, в списках); клавиатура его не показывает
+  const hide = () => { document.documentElement.classList.add('lupo-nocursor'); };
   const arm = () => { clearTimeout(tm); tm = setTimeout(hide, 3000); };
   const wake = () => { document.documentElement.classList.remove('lupo-nocursor'); arm(); };
-  document.addEventListener('mousemove', wake, true);
+  // Только настоящее движение: Chromium сам шлёт «пустые» mousemove, когда под курсором меняется экран (переключили канал клавишей)
+  let lx = -1, ly = -1;
+  document.addEventListener('mousemove', e => { if (e.screenX === lx && e.screenY === ly) return; lx = e.screenX; ly = e.screenY; wake(); }, true);
   document.addEventListener('mousedown', wake, true);
   document.addEventListener('wheel', wake, { capture: true, passive: true });
-  document.addEventListener('keydown', () => document.documentElement.classList.remove('lupo-nocursor'), true);
   arm();
 });
