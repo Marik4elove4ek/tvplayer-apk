@@ -1,4 +1,4 @@
 {
- "manifest": "{\"v\":\"1.22.0\",\"url\":\"https://github.com/Marik4elove4ek/tvplayer-apk/releases/download/win-1.22/Lupo-Player-Setup.exe\",\"sha512\":\"d72aab5bc27543c1d0e0158e58f81961eb40664c6c2ac8cdd836e968dc93cda4e7c279c64bd6418b2c65c6c6f9e4df8f3abe6f32582234dd0c738c32c84aeafc\"}",
- "sig": "1fa9a160abd5d5c75daabf3f807abcd747912beaf9b464996485c48b299cdc52ef8caf87f473f8f0b9ed3c96e6164782e9c60e8550b9bd0ce9f401dbf7372d02"
+ "manifest": "{\"v\":\"1.23.0\",\"url\":\"https://github.com/Marik4elove4ek/tvplayer-apk/releases/download/win-1.23/Lupo-Player-Setup.exe\",\"sha512\":\"7eccd7c2d34554ee0007aeb96787cfa7a41cb098e8fa7499fa4a20477f8fcfc4cbc6f480fd2e02f65d52c499d7fc77a72ea5c847a8571c15845d1eae723a7371\"}",
+ "sig": "d6d7ebd397b08c5665a0697744363907848b0aced19abaa75300e5d9ec4dbf669f7c75a0e379cccbad8387bb35ab4326a9f2b7852b9ba093425f061f32f00f02"
 }
