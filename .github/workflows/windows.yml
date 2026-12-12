@@ -38,6 +38,8 @@ jobs:
             --ignore="^/dist" --ignore="^/icon.ico" --ignore="^/setup" --ignore="\.exe$" --ignore="\.nsi$" --ignore="^/README" \
             --app-version=${{ steps.v.outputs.full }}
           mv "dist/Lupo Player-win32-x64" "dist/Lupo Player"
+          # Лишнее: языки окон Chromium, которых нет в программе (языки самой программы не трогаем)
+          cd "dist/Lupo Player/locales" && for f in *.pak; do case "$f" in ru.pak|en-US.pak|en-GB.pak|he.pak|ar.pak|fr.pak|it.pak|ja.pak|ko.pak|zh-CN.pak|zh-TW.pak|uk.pak|bg.pak|cs.pak|pl.pak) ;; *) rm -f "$f";; esac; done; cd - >/dev/null
           makensis -V2 -DVER=${{ steps.v.outputs.short }} setup.nsi
           sha512sum Lupo-Player-Setup.exe
       - name: Выпуск

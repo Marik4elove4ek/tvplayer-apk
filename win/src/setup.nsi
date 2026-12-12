@@ -37,6 +37,7 @@ FunctionEnd
 
 Section "Install"
   SetOutPath "$INSTDIR"
+  RMDir /r "$INSTDIR\locales"
   File /r "dist\Lupo Player\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\Lupo Player.lnk" "$INSTDIR\Lupo Player.exe"

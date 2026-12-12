@@ -13,6 +13,9 @@
       const E = Hls.Events, T = Hls.ErrorTypes;
       const RETRY = ['manifestLoadError', 'manifestLoadTimeOut', 'manifestParsingError', 'levelLoadError', 'levelLoadTimeOut', 'levelParsingError'];
       const BUDGET = 60000, GAP = 2500;
+      // Ждать терпеливо — только для настоящих списков HLS (в адресе «m3u8» или уже проверено, что там список).
+      // Адрес без «m3u8» может оказаться сплошным потоком MPEG-TS: его ошибку не прячем, программа включит TS-плеер
+      const knownHls = u => { u = String(u || ''); if (/m3u8/i.test(u)) return true; try { return JSON.parse(localStorage.getItem('lupo.win.lists') || '[]').indexOf(u.split('#')[0]) >= 0; } catch (e) { return false; } };
       const trig = Hls.prototype.trigger, destroy = Hls.prototype.destroy;
       Hls.prototype.trigger = function (ev, data) {
         try {
@@ -20,7 +23,7 @@
           if (window.__lupoEv.length > 12) window.__lupoEv.shift();
           if (ev === E.FRAG_LOADED || ev === E.FRAG_BUFFERED) this.__lupoPlayed = true;
           if (ev === E.MANIFEST_LOADING) { this.__lupoT0 = this.__lupoT0 || Date.now(); }
-          if (ev === E.ERROR && data && data.fatal && data.type === T.NETWORK_ERROR && RETRY.indexOf(data.details) >= 0 && !(/ParsingError/.test(data.details) && !/m3u8/i.test(String(this.url))) && !this.__lupoPlayed && !this.__lupoDead) {
+          if (ev === E.ERROR && data && data.fatal && data.type === T.NETWORK_ERROR && RETRY.indexOf(data.details) >= 0 && knownHls(this.url) && !this.__lupoPlayed && !this.__lupoDead) {
             this.__lupoT0 = this.__lupoT0 || Date.now();
             if (Date.now() - this.__lupoT0 < BUDGET) {
               if (!this.__lupoTimer) {
@@ -59,6 +62,8 @@
           try { self.stopLoad(); } catch (e) { }
           try { self.detachMedia(); } catch (e) { }
           media.src = url;
+          // Не заиграло (ошибка формата) — забываем «обычный поток», чтобы в следующий раз проверить заново
+          media.addEventListener('error', function forget() { media.removeEventListener('error', forget); try { const l = JSON.parse(localStorage.getItem('lupo.win.plain') || '[]').filter(x => x !== plainKey); localStorage.setItem('lupo.win.plain', JSON.stringify(l)); } catch (e) { } });
           try { media.play().catch(() => { }); } catch (e) { }
           return true;
         };
@@ -82,7 +87,23 @@
           // MPEG-TS (видео без «.ts» в адресе) обычному <video> не по зубам — пусть идёт прежним путём (HLS → TS)
           const isTs = got[0] === 0x47;
           if (isList) { try { if (lists.indexOf(plainKey) < 0) { lists.push(plainKey); localStorage.setItem('lupo.win.lists', JSON.stringify(lists.slice(-500))); } } catch (e) { } }
-          if (isList || isTs) return go();
+          if (isList) return go();
+          if (isTs) {
+            // Сплошной поток MPEG-TS (сервер отдаёт его без конца): сразу говорим программе «это не список» —
+            // она запомнит формат и включит TS-плеер (раньше список HLS ждал конца потока и канал не поднимался)
+            done = true; try { ac.abort(); } catch (e) { }
+            try { self.url = url; } catch (e) { }
+            setTimeout(() => { try { self.trigger(Hls.Events.ERROR, { type: Hls.ErrorTypes.NETWORK_ERROR, details: 'manifestParsingError', fatal: true, url: url, reason: 'MPEG-TS stream' }); } catch (e) { } }, 0);
+            return;
+          }
+          // Обычным <video> играем только то, что точно звук/видеофайл (MP3, AAC, OGG, FLAC, MP4…).
+          // Пустой ответ или непонятные байты — не запоминаем, пусть решает обычный путь
+          const b = got;
+          const isAudio = b.length >= 4 && ((b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0) ||
+            (b[0] === 0x4F && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) || (b[0] === 0x66 && b[1] === 0x4C && b[2] === 0x61 && b[3] === 0x43) ||
+            (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46) || (b.length >= 8 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) ||
+            (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3));
+          if (!isAudio) return go();
           done = true;
           try { ac.abort(); } catch (e) { }
           try { if (plain.indexOf(plainKey) < 0) { plain.push(plainKey); localStorage.setItem('lupo.win.plain', JSON.stringify(plain.slice(-500))); } } catch (e) { }
