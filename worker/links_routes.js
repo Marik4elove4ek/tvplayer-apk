@@ -659,7 +659,7 @@ button.gray{background:#555}button.red{background:#b33}button.green{background:#
 .box{background:#1c1c1c;border-radius:14px;padding:16px;margin:14px 0}.err{color:#f77}.ok{color:#7f7}
 details{background:#1c1c1c;border-radius:12px;margin:10px 0;padding:8px 14px}summary{cursor:pointer;font-size:24px;padding:6px 0}
 .row{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #2a2a2a}.row img{width:64px;height:40px;object-fit:contain;background:#333;border-radius:6px}
-.row .nm{flex:1;word-break:break-word}.row.gone .nm{text-decoration:line-through;opacity:.5}.row.gone img{opacity:.4}
+.row .nm{word-break:break-word}.row .dl{margin-left:4px}.row.gone .nm{text-decoration:line-through;opacity:.5}.row.gone img{opacity:.4}
 .row input{width:26px;height:26px}.dl{color:#8cf;font-size:18px;cursor:pointer;text-decoration:underline}
 #bar{position:sticky;top:0;background:#111;padding:8px 0;z-index:5}</style></head><body>
 <a href="/admin" style="color:#8cf;font-size:22px">← Меню</a><h1>Добавленные плейлисты</h1>
