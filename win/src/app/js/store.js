@@ -68,6 +68,8 @@ const Store = (() => {
         .replace(/(https?:\/\/[^\/\s]+\/)([^\/\s.]{3,})\/([^\/\s.]{3,})\/(\d+(?:\.ts|\.m3u8)?)(?=$|[\s?|])/gm, '$1***/***/$4');
     } catch (e) { return line; }
   }
+  function psfx() { const id = get('profile', '') || ''; return id ? '@' + id : ''; }
+  function isKids() { const id = get('profile', '') || ''; if (!id) return false; const l = get('profiles', []); const p = Array.isArray(l) && l.find(x => x && x.id === id); return !!(p && p.kids); }
   return {
     playlists: () => get('playlists', []),
     savePlaylists: l => set('playlists', l),
@@ -81,10 +83,18 @@ const Store = (() => {
     // keepMem — убрать только сохранённую копию: до выхода из программы каналы остаются в памяти
     pruneChannels: (ids, keepMem) => { [...chMem.keys()].forEach(k => { if (!ids.includes(k)) { if (!keepMem) chMem.delete(k); idb('readwrite', st => st.delete(k)); } }); },
     ready,
-    favorites: () => get('fav', []),
-    saveFavorites: l => set('fav', l),
-    last: () => get('last', null),
-    saveLast: v => set('last', v),
+    // 13.12: профили — у каждого своё избранное и последний канал. Основной профиль (id '') — прежние ключи
+    favorites: () => get('fav' + psfx(), []),
+    saveFavorites: l => set('fav' + psfx(), l),
+    last: () => get('last' + psfx(), null),
+    saveLast: v => set('last' + psfx(), v),
+    profiles: () => { const l = get('profiles', []); return Array.isArray(l) ? l : []; },
+    saveProfiles: l => set('profiles', l),
+    profileId: () => get('profile', '') || '',
+    saveProfileId: v => set('profile', v || ''),
+    mainProfile: () => get('profileMain', { name: '', pin: null }),
+    saveMainProfile: v => set('profileMain', v),
+    kids: () => isKids(),
     lang: () => get('lang', null),
     saveLang: v => set('lang', v),
     // Язык звука на всех каналах (null — как задаёт канал) и субтитров (null — выключены)
@@ -112,7 +122,7 @@ const Store = (() => {
     pin: () => get('pin', null),
     savePin: v => set('pin', v),
     // Родительский контроль 18+, папки под PIN-кодом, PIN на вход в программу, часы на экране
-    parental: () => get('parental', false),
+    parental: () => get('parental', false) || isKids(),
     saveParental: v => set('parental', v),
     lockedGroups: () => get('lockedGroups', []),
     saveLockedGroups: v => set('lockedGroups', v),

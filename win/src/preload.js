@@ -11,6 +11,12 @@ contextBridge.exposeInMainWorld('lupoDesktop', {
   check: () => ipcRenderer.invoke('lupo:upd-check'),
   download: () => ipcRenderer.invoke('lupo:upd-download'),
   install: () => ipcRenderer.send('lupo:upd-install'),
+  // 13.12: загрузки фильмов и серий, картинка в картинке
+  dl: (url, title) => ipcRenderer.invoke('lupo:dl', { url, title }),
+  dls: () => ipcRenderer.invoke('lupo:dls'),
+  dlDel: id => ipcRenderer.invoke('lupo:dl-del', id),
+  pip: () => ipcRenderer.send('lupo:pip'),
+  onPip: cb => ipcRenderer.on('lupo:pip-state', (_e, on) => { try { cb(!!on); } catch (x) { } }),
 });
 
 // Windows: поля кода (логин и пароль из 6 цифр) на телевизоре закрыты для клавиатуры (цифры идут с пульта).
@@ -149,6 +155,10 @@ window.addEventListener('DOMContentLoaded', () => {
     // «Рядом» в широком окне: каждая половина — ровно половина ширины, по середине высоты
     + 'html.split-web #video,html.split-web #video2{width:calc(var(--lupo-w,1920px) / 2)!important;height:min(1080px,calc(var(--lupo-w,1920px) * 9 / 32))!important;top:max(0px,calc(540px - var(--lupo-w,1920px) * 9 / 64))!important}'
     + 'html.split-web #video{left:0!important}html.split-web #video2{left:calc(var(--lupo-w,1920px) / 2)!important}'
+    // 13.12: 3–4 окна — сетка 2×2
+    + 'html.split-web.split-quad #video,html.split-web.split-quad #video2,html.split-quad #video3,html.split-quad #video4{position:absolute!important;width:calc(var(--lupo-w,1920px) / 2)!important;height:540px!important;object-fit:contain!important;background:#000;opacity:.999}'
+    + 'html.split-web.split-quad #video{left:0!important;top:0!important}html.split-web.split-quad #video2{left:calc(var(--lupo-w,1920px) / 2)!important;top:0!important}'
+    + 'html.split-quad #video3{left:0!important;top:540px!important}html.split-quad #video4{left:calc(var(--lupo-w,1920px) / 2)!important;top:540px!important}'
     + 'html:not(.split-web) body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}'
     // 12.12: сцена всегда 1920×1080, как на телевизоре, посередине окна (поля по краям чёрные). Раньше в окне другой формы
     // страница становилась шире 1920: программа передач обрезалась, а видео в сетке и с меню слева стояло не в своей рамке

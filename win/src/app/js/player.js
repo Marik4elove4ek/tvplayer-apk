@@ -563,14 +563,17 @@ const Player = (() => {
   //  2) 'web' — левый канал в родном плеере, правый — в браузерном (hls.js, без звука).
   // Звук — только у левого канала
   const store = (() => { try { return window.webapis && webapis.avplaystore ? webapis.avplaystore : null; } catch (e) { return null; } })();
-  let sp = [], splitWeb = null, video2 = null;
+  let sp = [], splitWeb = null, video2 = null, quadEls = [];
   function splitStop() {
     sp.forEach(p => { try { p.stop(); } catch (e) { } try { p.close(); } catch (e) { } });
     sp = [];
     if (splitWeb) { try { splitWeb.destroy(); } catch (e) { } splitWeb = null; }
     if (video2) { try { video2.remove(); } catch (e) { } video2 = null; }
+    quadEls.slice(2).forEach(el => { try { el.remove(); } catch (e) { } });
+    quadEls.forEach(el => { try { el.classList.remove('qsel'); el.muted = false; } catch (e) { } });
+    quadEls = [];
     video.style.visibility = '';
-    document.documentElement.classList.remove('split-web', 'split-right-audio');
+    document.documentElement.classList.remove('split-web', 'split-right-audio', 'split-quad');
     splitOn = false;
     video.muted = false;
     video.muted = false;
@@ -606,6 +609,7 @@ const Player = (() => {
   // Сменить канал в одной половине «рядом» (только два браузерных плеера); false — так нельзя
   function splitReplace(i, u) {
     if (!video2 || !splitWeb || !splitWeb.replace) return false;
+    if (i >= 2 && !quadEls[i]) return false;
     splitWeb.replace(i, u);
     return true;
   }
@@ -617,6 +621,31 @@ const Player = (() => {
     if (video2) [video, video2].forEach((v, i) => out.push({ i, state: 'video rs' + v.readyState + (v.error ? ' err' + v.error.code : '') + ' ' + v.videoWidth + 'x' + v.videoHeight, time: Math.round(v.currentTime * 1000), web: true, pic: v.videoWidth > 0 }));
     return out;
   }
+  // 13.12: «Смотреть рядом» на 3–4 окна (программа для компьютера): каждое окно — свой браузерный плеер,
+  // звук только у выбранного окна. Окна: 0 — слева вверху, 1 — справа вверху, 2 — слева внизу, 3 — справа внизу
+  function quad(urls) {
+    split(urls[0], urls[1], 'web2');
+    if (!splitWeb || !video2) return;
+    document.documentElement.classList.add('split-quad');
+    quadEls = [video, video2];
+    for (let i = 2; i < urls.length && i < 4; i++) {
+      const el = document.createElement('video');
+      el.id = 'video' + (i + 1);
+      el.muted = true; el.playsInline = true;
+      video.parentNode.insertBefore(el, quadEls[quadEls.length - 1].nextSibling);
+      quadEls.push(el);
+      splitWeb.add(el, urls[i], i);
+      el.play().catch(() => { });
+    }
+    quadAudio(0);
+  }
+  function quadAudio(i) {
+    if (!quadEls.length) return false;
+    quadEls.forEach((el, k) => { el.muted = k !== i; el.classList.toggle('qsel', k === i); });
+    try { const v = Math.max(...quadEls.map(e => e.volume)); quadEls.forEach(e => { e.volume = v; }); } catch (e) { }
+    return true;
+  }
+  function quadCount() { return quadEls.length; }
   function split(url1, url2, mode) {
     stop();
     splitStop();
@@ -676,11 +705,13 @@ const Player = (() => {
         video.muted = false;
         video.parentNode.insertBefore(video2, video.nextSibling);
         const hs = [mk(video, url1, 0, 0), mk(video2, url2, 960, 1)];
+        const elOf = i => (i === 0 ? video : i === 1 ? video2 : quadEls[i]);
         splitWeb = {
           destroy() { hs.forEach(h => { try { h.destroy(); } catch (e) { } }); },
+          add(el, u, i) { hs[i] = mk(el, u, i % 2 ? 960 : 0, i); },
           // 12.12 (Марк): сменить канал только в одной половине — вторая играет дальше, не гаснет и не начинается заново
           replace(i, u) {
-            const el = i ? video2 : video;
+            const el = elOf(i);
             // 12.12 (Марк): при смене канала в половине его картинка на долю секунды мелькала в другой половине.
             // Половина, где меняется канал, скрыта, пока новый канал не нарисует настоящие кадры
             el.style.visibility = 'hidden';
@@ -695,7 +726,7 @@ const Player = (() => {
             el.addEventListener('playing', onPlay);
             try { hs[i].destroy(); } catch (e) { }
             try { el.removeAttribute('src'); el.load(); } catch (e) { }
-            hs[i] = mk(el, u, i ? 960 : 0, i);
+            hs[i] = mk(el, u, i % 2 ? 960 : 0, i);
             el.play().catch(() => { });
           }
         };
@@ -721,5 +752,5 @@ const Player = (() => {
     try { live = String(av.getStreamingProperty('GET_LIVE_DURATION') || ''); } catch (e) { }
     return { ct, live };
   }
-  return { emitTracks: () => emit('tracks'), splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { quad, quadAudio, quadCount, emitTracks: () => emit('tracks'), splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();

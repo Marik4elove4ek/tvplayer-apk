@@ -132,6 +132,82 @@ ipcMain.on('lupo:probe', async (e, o) => {
     if (!e.sender.isDestroyed()) e.sender.send('lupo:log', line);
   } catch (x) { }
 });
+// ---------- 13.12: загрузки фильмов и серий (папка «Видео/Lupo Player») ----------
+const dlFile = () => path.join(app.getPath('userData'), 'downloads.json');
+let dlList = null;
+function dlLoad() { if (!dlList) { try { dlList = JSON.parse(fs.readFileSync(dlFile(), 'utf8')); } catch (e) { dlList = []; } if (!Array.isArray(dlList)) dlList = []; } return dlList; }
+let dlSaveT = null;
+function dlSave() { clearTimeout(dlSaveT); dlSaveT = setTimeout(() => { try { fs.writeFileSync(dlFile(), JSON.stringify(dlList)); } catch (e) { } }, 500); }
+const dlWant = new Map();   // адрес → название (ждёт начала загрузки)
+const dlItems = new Map();  // номер → идущая загрузка
+function dlDir() { const d = path.join(app.getPath('videos'), 'Lupo Player'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) { } return d; }
+function dlHook(ses) {
+  ses.on('will-download', (e, item) => {
+    const chain = item.getURLChain ? item.getURLChain() : [item.getURL()];
+    const src = chain.find(u => dlWant.has(u));
+    if (!src) return;   // чужая загрузка (не из «Скачать») — как обычно
+    const title = dlWant.get(src); dlWant.delete(src);
+    const ext = (path.extname(new URL(src).pathname) || '.mp4').slice(0, 6);
+    const safe = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').trim().slice(0, 80) || 'video';
+    let f = path.join(dlDir(), safe + ext), n = 2;
+    while (fs.existsSync(f)) f = path.join(dlDir(), safe + ' (' + (n++) + ')' + ext);
+    item.setSavePath(f);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const rec = { id, title, file: f, src, state: 'run', got: 0, total: item.getTotalBytes(), time: Date.now() };
+    dlLoad().push(rec); dlSave(); dlItems.set(id, item);
+    item.on('updated', () => { rec.got = item.getReceivedBytes(); rec.total = item.getTotalBytes(); dlSave(); });
+    item.once('done', (_e, st) => { dlItems.delete(id); rec.state = st === 'completed' ? 'done' : 'failed'; rec.got = item.getReceivedBytes(); dlSave(); });
+  });
+}
+ipcMain.handle('lupo:dl', async (e, o) => {
+  if (!o || !/^https?:\/\//i.test(String(o.url))) return 'bad';
+  const title = String(o.title || 'video');
+  if (dlLoad().some(d => d.title === title && d.state !== 'failed' && (d.state === 'run' || fs.existsSync(d.file)))) return 'exists';
+  dlWant.set(String(o.url), title);
+  e.sender.downloadURL(String(o.url));
+  return 'ok';
+});
+ipcMain.handle('lupo:dls', async () => {
+  const { pathToFileURL } = require('url');
+  return dlLoad().slice().reverse().map(d => {
+    let state = d.state;
+    if (state === 'run' && !dlItems.has(d.id)) state = 'failed';   // программу закрывали во время загрузки
+    if (state === 'done' && !fs.existsSync(d.file)) state = 'failed';
+    return { id: d.id, title: d.title, state, got: d.got, total: d.total, url: pathToFileURL(d.file).href };
+  });
+});
+ipcMain.handle('lupo:dl-del', async (e, id) => {
+  const d = dlLoad().find(x => x.id === id);
+  if (!d) return false;
+  const it = dlItems.get(id); if (it) { try { it.cancel(); } catch (x) { } }
+  try { fs.unlinkSync(d.file); } catch (x) { }
+  dlList = dlLoad().filter(x => x.id !== id); dlSave();
+  return true;
+});
+// ---------- 13.12: картинка в картинке — маленькое окно поверх всех окон ----------
+let pipBack = null;
+ipcMain.on('lupo:pip', e => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w) return;
+  const { screen } = require('electron');
+  if (!pipBack) {
+    if (w.isFullScreen()) w.setFullScreen(false);
+    pipBack = { bounds: w.getBounds(), max: w.isMaximized() };
+    if (w.isMaximized()) w.unmaximize();
+    const wa = screen.getDisplayMatching(w.getBounds()).workArea;
+    const W = 480, H = 270;
+    w.setMinimumSize(320, 180);
+    w.setBounds({ x: wa.x + wa.width - W - 24, y: wa.y + wa.height - H - 24, width: W, height: H });
+    w.setAlwaysOnTop(true, 'floating');
+    w.webContents.send('lupo:pip-state', true);
+  } else {
+    w.setAlwaysOnTop(false);
+    w.setMinimumSize(640, 360);
+    w.setBounds(pipBack.bounds);
+    if (pipBack.max) w.maximize();
+    pipBack = null;
+    w.webContents.send('lupo:pip-state', false);
+  }
+});
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   if (gotLock && applyPending()) return;
@@ -139,6 +215,7 @@ app.whenReady().then(() => {
   // Серверы отказывают «чужим» программам: представляемся обычным браузером Chrome (как на телевизоре — обычным браузером)
   session.defaultSession.setUserAgent(app.userAgentFallback.replace(/\s*Electron\/\S+/g, '').replace(/\s*lupo[-\w]*\/\S+/gi, ''));
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(true));
+  dlHook(session.defaultSession);
   create();
   setTimeout(checkUpdate, 20000);
 });
