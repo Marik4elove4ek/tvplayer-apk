@@ -1038,7 +1038,22 @@ const Player = (() => {
           st.width = "960px";
           st.height = "540px";
           st.background = "#000";
-          if (/m3u8/i.test(u) && window.Hls && Hls.isSupported()) {
+          const tsLike = /\.ts(\?|$)/i.test(u) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(u) || fmtGet(u) === "ts";
+          if (tsLike && window.mpegts && mpegts.isSupported()) {
+            const m = mpegts.createPlayer({ type: "mpegts", isLive: true, url: u }, { enableWorker: true, liveBufferLatencyChasing: true });
+            m.on(mpegts.Events.ERROR, (type, detail) => {
+              if (my === token) emit("splitError", { i, msg: "TS: " + type + " " + (detail || "") });
+            });
+            m.attachMediaElement(el);
+            m.load();
+            return { destroy() {
+              try {
+                m.destroy();
+              } catch (e) {
+              }
+            } };
+          }
+          if ((/m3u8/i.test(u) || fmtGet(u) === "hls" || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
             const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
             h.on(Hls.Events.ERROR, (ev, d) => {
               if (d.fatal && my === token) emit("splitError", { i, msg: "HLS: " + (d.details || d.type) });

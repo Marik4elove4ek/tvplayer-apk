@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.16';
+  const VERSION = '1.17';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -3758,7 +3758,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   function splitStart(list, j, mode) {
     splitList = list;
     split = (j + list.length) % list.length;
-    splitMode = mode || "multiview";
+    splitMode = mode || (Player.av ? "multiview" : "web2");
     cancelPending();
     Radio.hide();
     $("bar").classList.add("hidden");
@@ -3777,7 +3777,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       Store.addNote((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + t("split_watch") + " (" + splitMode + ")\n" + JSON.stringify(st));
       if (ok) return;
       splitGiveUp();
-    }, 9e3);
+    }, Player.av ? 9e3 : 25e3);
   }
   let splitCheck = null, splitRun = 0;
   function splitKeys(e) {
@@ -3828,6 +3828,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       splitStart(splitList, split, "web2");
       return;
     }
+    if (!Player.av) {
+      splitEnd();
+      toast(t("play_error"));
+      return;
+    }
     try {
       localStorage.setItem("lupo.noSplit", VERSION);
     } catch (e) {
@@ -3862,7 +3867,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   })();
   function canSplit() {
     try {
-      return splitByModel && !localStorage.getItem("lupo.noSplit");
+      return splitByModel && (!Player.av || !localStorage.getItem("lupo.noSplit"));
     } catch (e) {
       return splitByModel;
     }
