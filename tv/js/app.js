@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.17';
+  const VERSION = '1.18';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -3178,7 +3178,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       const vr = $("video").getBoundingClientRect();
       const inVid = vr && vr.width > 0 ? ev.clientX >= vr.left && ev.clientX <= vr.right && ev.clientY >= vr.top && ev.clientY <= vr.bottom : px >= VIDEO_RECT.x && px <= VIDEO_RECT.x + VIDEO_RECT.w && py >= VIDEO_RECT.y && py <= VIDEO_RECT.y + VIDEO_RECT.h;
       if (!inVid) return;
-    } else if (tg.id !== "video" && tg.id !== "scr-player" && tg.id !== "radio-bg" && !(tg.closest && tg.closest("#radio"))) return;
+    } else if (tg.id !== "video" && tg.id !== "video2" && tg.id !== "scr-player" && tg.id !== "radio-bg" && !(tg.closest && tg.closest("#radio"))) return;
     if (shownEl("guide")) {
       if (vod || !Player.isPlaying() || !(cur >= 0 || playingCh)) return;
       ev.stopPropagation();
@@ -3190,6 +3190,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     if (shownEl("side") || shownEl("sched") || shownEl("pick") || shownEl("input") || shownEl("doc")) return;
     ev.stopPropagation();
+    if (split >= 0 && Player.splitAudio(tg.id === "video2" ? 1 : 0)) {
+      toast(dispName(tg.id === "video2" ? splitList[split] : shown[cur]));
+      return;
+    }
     showBar();
   }, true);
   window.addEventListener("contextmenu", (ev) => {
@@ -3806,6 +3810,10 @@ const DvbSub = /* @__PURE__ */ (() => {
         i = shown.indexOf(c);
       }
       play(i);
+      return true;
+    }
+    if ((k === 37 || k === 39) && Player.splitAudio(k === 39 ? 1 : 0)) {
+      toast(dispName(k === 39 ? splitList[split] : shown[cur]));
       return true;
     }
     return ![27, 8, 10009, 461].includes(k);

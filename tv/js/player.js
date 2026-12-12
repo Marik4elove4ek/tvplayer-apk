@@ -948,8 +948,9 @@ const Player = (() => {
       }
       video2 = null;
     }
-    document.documentElement.classList.remove("split-web");
+    document.documentElement.classList.remove("split-web", "split-right-audio");
     splitOn = false;
+    video.muted = false;
     video.muted = false;
     const s = video.style, r = rect;
     if (r) {
@@ -1002,6 +1003,17 @@ const Player = (() => {
     }, (e) => {
       if (my === token) emit("splitError", { i, msg: "prepare " + (i + 1) + ": " + (e && (e.message || e.name) || e) });
     });
+  }
+  function splitAudio(i) {
+    if (!video2) return false;
+    video.muted = i === 1;
+    video2.muted = i !== 1;
+    try {
+      video.volume = video2.volume = Math.max(video.volume, video2.volume);
+    } catch (e) {
+    }
+    document.documentElement.classList.toggle("split-right-audio", i === 1);
+    return true;
   }
   function splitState() {
     const out = [];
@@ -1072,8 +1084,10 @@ const Player = (() => {
           } };
         };
         video2 = document.createElement("video");
+        video2.id = "video2";
         video2.muted = true;
         video2.playsInline = true;
+        video.muted = false;
         video.parentNode.insertBefore(video2, video.nextSibling);
         const h1 = mk(video, url1, 0, 0), h2 = mk(video2, url2, 960, 1);
         splitWeb = { destroy() {
@@ -1114,5 +1128,5 @@ const Player = (() => {
     }
     return { ct, live };
   }
-  return { liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { splitAudio, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();
