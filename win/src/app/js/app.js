@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.16';
+  const VERSION = '1.17';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -2885,7 +2885,8 @@ const DvbSub = (() => {
   function splitStart(list, j, mode) {
     splitList = list;
     split = (j + list.length) % list.length;
-    splitMode = mode || 'multiview';
+    // Компьютер и браузер: родного плеера телевизора нет — сразу два браузерных плеера
+    splitMode = mode || (Player.av ? 'multiview' : 'web2');
     cancelPending();
     Radio.hide();
     $('bar').classList.add('hidden');
@@ -2906,7 +2907,7 @@ const DvbSub = (() => {
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + t('split_watch') + ' (' + splitMode + ')\n' + JSON.stringify(st));
       if (ok) return;
       splitGiveUp();
-    }, 9000);
+    }, Player.av ? 9000 : 25000);   // на компьютере медленные каналы успевают подняться
   }
   let splitCheck = null, splitRun = 0;
   function splitKeys(e) {
@@ -2944,6 +2945,8 @@ const DvbSub = (() => {
   // не показывает. Запоминаем это, и пункт «Смотреть рядом» в меню больше не появляется
   function splitGiveUp() {
     if (splitMode === 'multiview') { splitStart(splitList, split, 'web2'); return; }
+    // Компьютер умеет два видео — не заработал сам канал: пункт меню не убираем, только сообщаем
+    if (!Player.av) { splitEnd(); toast(t('play_error')); return; }
     try { localStorage.setItem('lupo.noSplit', VERSION); } catch (e) { }
     splitEnd();
     doc(t('split_watch'), t('split_none'), playerScope);
@@ -2967,7 +2970,7 @@ const DvbSub = (() => {
     if (/^[A-Z]{2}\d{2}[A-Z]\d{4}/.test(TV_MODEL.toUpperCase())) return false;   // HD / Full HD: UE32T5300
     return true;
   })();
-  function canSplit() { try { return splitByModel && !localStorage.getItem('lupo.noSplit'); } catch (e) { return splitByModel; } }
+  function canSplit() { try { return splitByModel && (!Player.av || !localStorage.getItem('lupo.noSplit')); } catch (e) { return splitByModel; } }
 
   // Размер картинки (удерживать OK на видео): по размеру, растянуть, увеличить — запоминается
   const SIZES = ['fit', 'stretch', 'zoom', 'cinema', '16:9', '4:3', '16:10', '21:9'];

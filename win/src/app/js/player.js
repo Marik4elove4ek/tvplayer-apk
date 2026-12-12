@@ -614,7 +614,15 @@ const Player = (() => {
         const mk = (el, u, x, i) => {
           const st = el.style;
           st.position = 'absolute'; st.left = x + 'px'; st.top = '270px'; st.width = '960px'; st.height = '540px'; st.background = '#000';
-          if (/m3u8/i.test(u) && window.Hls && Hls.isSupported()) {
+          // 12.12: как и основной плеер — адрес без «m3u8» тоже может быть HLS, а поток .ts — через mpegts.js
+          const tsLike = /\.ts(\?|$)/i.test(u) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(u) || fmtGet(u) === 'ts';
+          if (tsLike && window.mpegts && mpegts.isSupported()) {
+            const m = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: u }, { enableWorker: true, liveBufferLatencyChasing: true });
+            m.on(mpegts.Events.ERROR, (type, detail) => { if (my === token) emit('splitError', { i, msg: 'TS: ' + type + ' ' + (detail || '') }); });
+            m.attachMediaElement(el); m.load();
+            return { destroy() { try { m.destroy(); } catch (e) { } } };
+          }
+          if ((/m3u8/i.test(u) || fmtGet(u) === 'hls' || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
             const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
             h.on(Hls.Events.ERROR, (ev, d) => { if (d.fatal && my === token) emit('splitError', { i, msg: 'HLS: ' + (d.details || d.type) }); });
             h.loadSource(u); h.attachMedia(el);
