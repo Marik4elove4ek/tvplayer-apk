@@ -948,6 +948,7 @@ const Player = (() => {
       }
       video2 = null;
     }
+    video.style.visibility = "";
     document.documentElement.classList.remove("split-web", "split-right-audio");
     splitOn = false;
     video.muted = false;
@@ -1143,6 +1144,25 @@ const Player = (() => {
           // 12.12 (Марк): сменить канал только в одной половине — вторая играет дальше, не гаснет и не начинается заново
           replace(i, u) {
             const el = i ? video2 : video;
+            el.style.visibility = "hidden";
+            const show = () => {
+              el.style.visibility = "";
+            };
+            const tmo = setTimeout(show, 15e3);
+            const onPlay = () => {
+              el.removeEventListener("playing", onPlay);
+              let n = 0;
+              const step = () => {
+                if (++n >= 3) {
+                  clearTimeout(tmo);
+                  show();
+                } else if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step);
+                else setTimeout(step, 120);
+              };
+              if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step);
+              else setTimeout(step, 120);
+            };
+            el.addEventListener("playing", onPlay);
             try {
               hs[i].destroy();
             } catch (e) {

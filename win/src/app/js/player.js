@@ -569,6 +569,7 @@ const Player = (() => {
     sp = [];
     if (splitWeb) { try { splitWeb.destroy(); } catch (e) { } splitWeb = null; }
     if (video2) { try { video2.remove(); } catch (e) { } video2 = null; }
+    video.style.visibility = '';
     document.documentElement.classList.remove('split-web', 'split-right-audio');
     splitOn = false;
     video.muted = false;
@@ -680,6 +681,18 @@ const Player = (() => {
           // 12.12 (Марк): сменить канал только в одной половине — вторая играет дальше, не гаснет и не начинается заново
           replace(i, u) {
             const el = i ? video2 : video;
+            // 12.12 (Марк): при смене канала в половине его картинка на долю секунды мелькала в другой половине.
+            // Половина, где меняется канал, скрыта, пока новый канал не нарисует настоящие кадры
+            el.style.visibility = 'hidden';
+            const show = () => { el.style.visibility = ''; };
+            const tmo = setTimeout(show, 15000);
+            const onPlay = () => {
+              el.removeEventListener('playing', onPlay);
+              let n = 0;
+              const step = () => { if (++n >= 3) { clearTimeout(tmo); show(); } else if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step); else setTimeout(step, 120); };
+              if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step); else setTimeout(step, 120);
+            };
+            el.addEventListener('playing', onPlay);
             try { hs[i].destroy(); } catch (e) { }
             try { el.removeAttribute('src'); el.load(); } catch (e) { }
             hs[i] = mk(el, u, i ? 960 : 0, i);

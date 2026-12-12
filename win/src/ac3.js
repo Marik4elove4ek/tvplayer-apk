@@ -214,6 +214,10 @@
       constructor(cfg) {
         const box = {};
         cfg = Object.assign({}, cfg || {});
+        // 12.12 (Марк): при быстром щёлканье канал иногда «не заходил», а туда-обратно — сразу шёл: первый запрос списка
+        // к серверу повисал, и плеер ждал его 10 секунд. Ждём не больше 5 с и спрашиваем заново
+        if (cfg.manifestLoadingTimeOut === undefined) cfg.manifestLoadingTimeOut = 5000;
+        if (cfg.levelLoadingTimeOut === undefined) cfg.levelLoadingTimeOut = 5000;
         const ctlP = { playlist: t => box.c ? box.c.playlist(t) : t, frag: (b, f) => box.c && box.c.frag(b, f) };
         if (!cfg.pLoader) cfg.pLoader = mk('p', ctlP);
         if (!cfg.fLoader) cfg.fLoader = mk('f', ctlP);
