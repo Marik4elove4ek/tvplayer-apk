@@ -143,14 +143,24 @@ window.addEventListener('DOMContentLoaded', () => {
     // 12.12 (Марк): «рядом» — при переключении звука или канала картинка одной половины на миг мелькала в другой.
     // Windows показывает видео без рамки особым быстрым способом («наложение»), а рамка звука переходит с половины
     // на половину — и видео перескакивали между способами. В режиме «рядом» обе половины рисуются одинаково
-    + 'html.split-web #video,html.split-web #video2{opacity:.999}'
+    // 12.12 (Марк): то же «наложение» ставило видео в сетке программы не в своё окошко (мимо рамки, в угол окна):
+    // Windows считала место видео без учёта масштаба страницы. Видео всегда рисуется обычным способом, вместе со страницей
+    + '#video,#video2{opacity:.999}'
+    // «Рядом» в широком окне: каждая половина — ровно половина ширины, по середине высоты
+    + 'html.split-web #video,html.split-web #video2{width:calc(var(--lupo-w,1920px) / 2)!important;height:min(1080px,calc(var(--lupo-w,1920px) * 9 / 32))!important;top:max(0px,calc(540px - var(--lupo-w,1920px) * 9 / 64))!important}'
+    + 'html.split-web #video{left:0!important}html.split-web #video2{left:calc(var(--lupo-w,1920px) / 2)!important}'
     + 'html:not(.split-web) body:has(#guide.hidden) #video:not([style*="cover"]){position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}'
     // 12.12: сцена всегда 1920×1080, как на телевизоре, посередине окна (поля по краям чёрные). Раньше в окне другой формы
     // страница становилась шире 1920: программа передач обрезалась, а видео в сетке и с меню слева стояло не в своей рамке
     + 'html{background:#000!important;width:100%;height:100%;overflow:hidden!important}'
-    + 'body{position:absolute!important;left:50%!important;top:50%!important;width:1920px!important;height:1080px!important;margin:0!important;'
+    // 12.12 (Марк): в широком окне сцена растягивается по ширине (высота 1080 как на телевизоре) — программа передач
+    // и списки идут до краёв окна, без чёрных полос по бокам
+    + 'body{position:absolute!important;left:50%!important;top:50%!important;width:var(--lupo-w,1920px)!important;height:1080px!important;margin:0!important;'
     + 'transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;overflow:hidden!important}';
   document.head.appendChild(st);
+  const fitW = () => { try { document.documentElement.style.setProperty('--lupo-w', Math.max(1920, Math.round(window.innerWidth * 1080 / Math.max(1, window.innerHeight))) + 'px'); } catch (e) { } };
+  fitW();
+  window.addEventListener('resize', fitW);
 });
 
 // ---- Двойной щелчок по видео — на весь экран и обратно (как в обычных плеерах). Меню, списки и кнопки не трогаем ----

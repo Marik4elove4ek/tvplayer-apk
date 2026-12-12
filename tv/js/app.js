@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.24';
+  const VERSION = '1.25';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -1758,6 +1758,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       }
     } catch (e) {
       if (!data && pl && pl.id === p.id) toast(t("load_error", errorText(e)).split("\n")[0]);
+      Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + p.name + "\n" + errorText(e));
     } finally {
       plLoading.delete(p.id);
     }

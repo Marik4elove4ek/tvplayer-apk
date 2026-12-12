@@ -137,15 +137,20 @@ const M3U = (() => {
     return s;
   }
 
+  // 12.12 (Марк): сервер плейлиста, который не отвечает вовсе, держал загрузку бесконечно — остальные плейлисты
+  // (они качаются по очереди) так и оставались пустыми. Ждём не больше минуты
   async function getText(url) {
     let r;
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => { try { ac.abort(); } catch (e) { } }, 60000) : 0;
     try {
-      r = await fetch(url, { cache: 'no-store' });
+      r = await fetch(url, ac ? { cache: 'no-store', signal: ac.signal } : { cache: 'no-store' });
+      if (!r.ok) throw new LupoError('err_http', r.status);
+      return await r.text();
     } catch (e) {
+      if (e instanceof LupoError) throw e;
       throw new LupoError('err_no_connection');
-    }
-    if (!r.ok) throw new LupoError('err_http', r.status);
-    return r.text();
+    } finally { clearTimeout(tm); }
   }
 
   async function loadXtream(p, noGroup, channelName) {

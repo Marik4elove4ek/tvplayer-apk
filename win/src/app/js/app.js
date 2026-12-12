@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.24';
+  const VERSION = '1.25';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -1330,6 +1330,8 @@ const DvbSub = (() => {
       else { channels = noAdult(fresh.channels); keepGroup(); setShown(inGroup(group)); Epg.open(pl.id, fresh.epg || [], channels); }
     } catch (e) {
       if (!data && pl && pl.id === p.id) toast(t('load_error', errorText(e)).split('\n')[0]);
+      // В журнал — как и у остальных плейлистов: зритель видит, какой плейлист не загрузился и почему
+      Store.addLog(new Date().toLocaleString(LANG) + ' — ' + p.name + '\n' + errorText(e));
     } finally { plLoading.delete(p.id); }
   }
   const plLoading = new Set();

@@ -157,13 +157,23 @@ const M3U = /* @__PURE__ */ (() => {
   }
   async function getText(url) {
     let r;
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => {
+      try {
+        ac.abort();
+      } catch (e) {
+      }
+    }, 6e4) : 0;
     try {
-      r = await fetch(url, { cache: "no-store" });
+      r = await fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" });
+      if (!r.ok) throw new LupoError("err_http", r.status);
+      return await r.text();
     } catch (e) {
+      if (e instanceof LupoError) throw e;
       throw new LupoError("err_no_connection");
+    } finally {
+      clearTimeout(tm);
     }
-    if (!r.ok) throw new LupoError("err_http", r.status);
-    return r.text();
   }
   async function loadXtream(p, noGroup, channelName) {
     const base = normalizeServer(p.server);
