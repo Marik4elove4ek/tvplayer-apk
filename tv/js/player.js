@@ -65,7 +65,9 @@ const Player = (() => {
       }
     }
   }
+  let splitOn = false;
   function placeVideo() {
+    if (splitOn) return;
     const s = video.style, b = boxOf(rect);
     if (rect || ["16:9", "4:3", "16:10", "21:9", "cinema"].includes(size)) {
       s.position = "absolute";
@@ -947,6 +949,7 @@ const Player = (() => {
       video2 = null;
     }
     document.documentElement.classList.remove("split-web");
+    splitOn = false;
     video.muted = false;
     const s = video.style, r = rect;
     if (r) {
@@ -1026,6 +1029,7 @@ const Player = (() => {
       if (mode === "web2") {
         document.documentElement.classList.remove("av-on");
         document.documentElement.classList.add("split-web");
+        splitOn = true;
         const mk = (el, u, x, i) => {
           const st = el.style;
           st.position = "absolute";

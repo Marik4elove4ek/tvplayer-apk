@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.13';
+  const VERSION = '1.14';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -1964,6 +1964,11 @@ const DvbSub = /* @__PURE__ */ (() => {
   window.addEventListener("click", (ev) => {
     const el = ev.target && ev.target.closest ? ev.target.closest("#g-rows [data-r]") : null;
     if (!el || $("guide").classList.contains("hidden")) return;
+    if (window.__lupoLongPress) {
+      window.__lupoLongPress = false;
+      ev.stopPropagation();
+      return;
+    }
     ev.stopPropagation();
     gi = +el.dataset.r;
     gt = el.dataset.s ? Math.max(+el.dataset.s, winStart) + 1 : Date.now();
@@ -3098,7 +3103,55 @@ const DvbSub = /* @__PURE__ */ (() => {
   };
   ["mousedown", "wheel", "mousemove"].forEach((ev) => document.addEventListener(ev, mouseActive, { capture: true, passive: true }));
   const shownEl = (id) => !$(id).classList.contains("hidden");
+  let pressTimer = null, pressMenu = false;
+  const onVideo = (tg) => tg && (tg.id === "video" || tg.id === "scr-player" || tg.id === "radio-bg" || tg.closest && tg.closest("#radio"));
+  window.addEventListener("mousedown", (ev) => {
+    clearTimeout(pressTimer);
+    pressMenu = false;
+    if (screen !== "player" || ev.button !== 0 || vod || !onVideo(ev.target)) return;
+    if (["guide", "side", "sched", "pick", "input", "doc"].some(shownEl)) return;
+    pressTimer = setTimeout(() => {
+      pressMenu = true;
+      playerMenu();
+    }, 600);
+  }, true);
+  const fakeKey = (type, el) => {
+    const e = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: "Enter" });
+    try {
+      Object.defineProperty(e, "keyCode", { get: () => 13 });
+      Object.defineProperty(e, "which", { get: () => 13 });
+    } catch (x) {
+    }
+    (el || document.activeElement || document).dispatchEvent(e);
+  };
+  window.addEventListener("mousedown", (ev) => {
+    if (ev.button !== 0 || !ev.target || !ev.target.closest) return;
+    const cell = ev.target.closest("#g-rows [data-r]");
+    const el = cell || ev.target.closest("#side .focusable, #g-tiles .focusable, #drawer .focusable");
+    if (!el) return;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      pressMenu = true;
+      window.__lupoLongPress = !!cell;
+      if (cell) {
+        gi = +cell.dataset.r;
+        if (cell.dataset.s) gt = Math.max(+cell.dataset.s, winStart) + 1;
+        renderGuide();
+      } else Nav.focus(el);
+      const target = cell ? document.activeElement : el;
+      fakeKey("keydown", target);
+      setTimeout(() => fakeKey("keyup", target), 700);
+    }, 600);
+  }, true);
+  ["mouseup", "mouseleave", "mousemove"].forEach((evn) => window.addEventListener(evn, (ev) => {
+    if (evn !== "mousemove" || Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(pressTimer);
+  }, true));
   window.addEventListener("click", (ev) => {
+    if (pressMenu) {
+      pressMenu = false;
+      ev.stopPropagation();
+      return;
+    }
     if (screen !== "player" || ev.button !== 0) return;
     const tg = ev.target;
     if (!tg) return;
@@ -3778,7 +3831,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   const TV_MODEL = tvModel();
   const splitByModel = (() => {
-    if (!Player.av) return false;
+    if (!Player.av) return !!window.lupoDesktop;
     let ver = 0;
     try {
       ver = parseFloat(tizen.systeminfo.getCapability("http://tizen.org/feature/platform.version")) || 0;
