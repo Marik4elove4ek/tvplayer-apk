@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.21';
+  const VERSION = '1.22';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -4843,10 +4843,24 @@ const DvbSub = /* @__PURE__ */ (() => {
       webCant(c, msg);
       return;
     }
+    if (c && split < 0 && !arch && openRetry(c)) return;
     const d = /* @__PURE__ */ new Date();
     Store.addLog(d.toLocaleDateString(LANG) + " " + hm(d) + " — " + (c ? c.name : "") + "\n" + msg + (c ? "\n" + c.url : ""));
     if (tryBackupChannel(c)) return;
     toast(t("play_error"));
+  }
+  let opRetry = { c: null, n: 0, t: 0 };
+  function openRetry(c) {
+    const now = Date.now();
+    if (opRetry.c !== c || now - opRetry.t > 3e4) opRetry = { c, n: 0, t: now };
+    if (opRetry.n >= 2) return false;
+    opRetry.n++;
+    $("pl-spinner").classList.remove("hidden");
+    setTimeout(() => {
+      if (shown[cur] !== c || screen !== "player" || split >= 0 || vod) return;
+      startChannel(c, streamUrl(c));
+    }, 1500 * opRetry.n);
+    return true;
   }
   Player.on("buffering", (on) => $("pl-spinner").classList.toggle("hidden", !on));
   Player.on("playing", () => {

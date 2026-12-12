@@ -43,6 +43,9 @@ ipcMain.on('lupo:upd-install', () => { applyPending(); });
 app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport');
 // Звук и видео стартуют без нажатия кнопки
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// 12.12 (Марк): при смене чего-то на экране (надпись, рамка «рядом», плашка) видео на миг дёргалось — Windows
+// переключала показ видео между «наложением» и обычным рисованием. Видео всегда рисуется одним способом
+app.commandLine.appendSwitch('disable-direct-composition-video-overlays');
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();

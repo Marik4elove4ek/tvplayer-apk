@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.21';
+  const VERSION = '1.22';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -3760,10 +3760,23 @@ const DvbSub = (() => {
       webCant(c, msg);
       return;
     }
+    // 12.12 (Марк): при быстром щёлканье канал иногда не открывался, а «туда-обратно» — открывался. Сервер ещё
+    // держал прошлый канал. Тот же канал сам открываем заново ещё два раза, с паузой
+    if (c && split < 0 && !arch && openRetry(c)) return;
     const d = new Date();
     Store.addLog(d.toLocaleDateString(LANG) + ' ' + hm(d) + ' — ' + (c ? c.name : '') + '\n' + msg + (c ? '\n' + c.url : ''));
     if (tryBackupChannel(c)) return;
     toast(t('play_error'));
+  }
+  let opRetry = { c: null, n: 0, t: 0 };
+  function openRetry(c) {
+    const now = Date.now();
+    if (opRetry.c !== c || now - opRetry.t > 30000) opRetry = { c, n: 0, t: now };
+    if (opRetry.n >= 2) return false;
+    opRetry.n++;
+    $('pl-spinner').classList.remove('hidden');
+    setTimeout(() => { if (shown[cur] !== c || screen !== 'player' || split >= 0 || vod) return; startChannel(c, streamUrl(c)); }, 1500 * opRetry.n);
+    return true;
   }
   Player.on('buffering', on => $('pl-spinner').classList.toggle('hidden', !on));
   Player.on('playing', () => { $('pl-spinner').classList.add('hidden'); $('guide').classList.toggle('playing', true); });

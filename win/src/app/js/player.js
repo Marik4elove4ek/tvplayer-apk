@@ -646,7 +646,8 @@ const Player = (() => {
             return { destroy() { try { m.destroy(); } catch (e) { } } };
           }
           if ((/m3u8/i.test(u) || fmtGet(u) === 'hls' || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
-            const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
+            // 12.12 (Марк): два канала 4K сразу то тут, то там подвисали — запас эфира больше (сеть успевает догнать)
+            const h = new Hls({ enableWorker: true, liveSyncDurationCount: 4, maxBufferLength: 30, backBufferLength: 10, capLevelToPlayerSize: true });
             // 12.12 (Марк): канал уже шёл и споткнулся — поднимаем его заново, а не выключаем «рядом»
             let tries = 0;
             h.on(Hls.Events.ERROR, (ev, d) => {

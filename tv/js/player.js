@@ -1089,7 +1089,7 @@ const Player = (() => {
             } };
           }
           if ((/m3u8/i.test(u) || fmtGet(u) === "hls" || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
-            const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
+            const h = new Hls({ enableWorker: true, liveSyncDurationCount: 4, maxBufferLength: 30, backBufferLength: 10, capLevelToPlayerSize: true });
             let tries2 = 0;
             h.on(Hls.Events.ERROR, (ev, d) => {
               if (!d.fatal || my !== token) return;
