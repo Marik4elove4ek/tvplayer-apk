@@ -844,7 +844,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.12';
+  const VERSION = '1.13';
+  const DESK = window.lupoDesktop || null;
+  const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
     try {
@@ -977,7 +979,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         (i) => Player.lg ? doc(t("set_backup"), t("backup_tv_none"), again("backup")) : i === 0 ? saveBackup() : restoreBackup(),
         again("backup")
       )],
-      ["update", t("st_check_update"), t("settings_version", VERSION), () => checkUpdate(again("update"))],
+      ["update", t("st_check_update"), t("settings_version", SHOWN_VERSION), () => checkUpdate(again("update"))],
       // 10.12 (Марк): проверка каналов — здесь, а не на папке
       ["chkf", t("check_folder"), t(chkRunning() ? "check_stop" : "check_folder_value"), () => {
         if (chkRunning()) {
@@ -2269,7 +2271,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     });
     const ver = document.createElement("div");
     ver.className = "version dr-version";
-    ver.textContent = t("settings_version", VERSION);
+    ver.textContent = t("settings_version", SHOWN_VERSION);
     menu.appendChild(ver);
     menu.classList.add("hidden");
     $("guide").classList.remove("with-menu");
@@ -3086,6 +3088,48 @@ const DvbSub = /* @__PURE__ */ (() => {
     }, typeof ms === "number" ? ms : 6e4);
   }
   document.addEventListener("keydown", () => armPanelIdle(), true);
+  let mouseIdleAt = 0;
+  const mouseActive = () => {
+    const n = Date.now();
+    if (n - mouseIdleAt > 1e3) {
+      mouseIdleAt = n;
+      armPanelIdle();
+    }
+  };
+  ["mousedown", "wheel", "mousemove"].forEach((ev) => document.addEventListener(ev, mouseActive, { capture: true, passive: true }));
+  const shownEl = (id) => !$(id).classList.contains("hidden");
+  window.addEventListener("click", (ev) => {
+    if (screen !== "player" || ev.button !== 0) return;
+    const tg = ev.target;
+    if (!tg) return;
+    if (shownEl("guide") && !(tg.closest && tg.closest("#g-rows, #drawer, .tile, #g-tiles"))) {
+      const br = document.body.getBoundingClientRect();
+      const px = (ev.clientX - br.left) * 1920 / br.width, py = (ev.clientY - br.top) * 1080 / br.height;
+      const vr = $("video").getBoundingClientRect();
+      const inVid = vr && vr.width > 0 ? ev.clientX >= vr.left && ev.clientX <= vr.right && ev.clientY >= vr.top && ev.clientY <= vr.bottom : px >= VIDEO_RECT.x && px <= VIDEO_RECT.x + VIDEO_RECT.w && py >= VIDEO_RECT.y && py <= VIDEO_RECT.y + VIDEO_RECT.h;
+      if (!inVid) return;
+    } else if (tg.id !== "video" && tg.id !== "scr-player" && tg.id !== "radio-bg" && !(tg.closest && tg.closest("#radio"))) return;
+    if (shownEl("guide")) {
+      if (vod || !Player.isPlaying() || !(cur >= 0 || playingCh)) return;
+      ev.stopPropagation();
+      if (shownEl("drawer")) closeDrawer();
+      closeGuide();
+      playerScope();
+      showBar();
+      return;
+    }
+    if (shownEl("side") || shownEl("sched") || shownEl("pick") || shownEl("input") || shownEl("doc")) return;
+    ev.stopPropagation();
+    showBar();
+  }, true);
+  window.addEventListener("contextmenu", (ev) => {
+    if (screen !== "player") return;
+    ev.preventDefault();
+    if (vod || shownEl("guide") || shownEl("sched") || shownEl("pick") || shownEl("input") || shownEl("doc")) return;
+    if (!shownEl("side")) openSide();
+    else if (!shownEl("side-groups")) openSideGroups();
+    else closeSide();
+  }, true);
   function playerMenu() {
     const c = shown[cur];
     const items = [
@@ -5209,10 +5253,18 @@ const DvbSub = /* @__PURE__ */ (() => {
       el.className = "ep-item focusable" + (p.s <= Date.now() ? " live" : "");
       el.tabIndex = 0;
       el.innerHTML = '<div class="t"></div><div class="n"></div>';
-      el.firstChild.textContent = hm(p.s);
+      const paint = (on) => {
+        el.firstChild.textContent = (on ? "🔔 " : "") + hm(p.s);
+        el.style.color = on ? "#ffc04d" : "";
+      };
+      paint(p.s > Date.now() && remHas(c, p));
       el.lastChild.textContent = p.t;
       el.addEventListener("focus", () => sideDesc(p));
       el.onclick = () => {
+        if (p.s > Date.now()) {
+          paint(remToggle(c, p));
+          return;
+        }
         const i = sideShown.indexOf(c);
         if (i >= 0) sidePlay(i);
       };
@@ -6292,6 +6344,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   let updBusy = false;
   async function checkUpdate(back) {
     if (updBusy) return;
+    if (DESK) return deskUpdate(back);
     updBusy = true;
     toast(t("update_checking"));
     let info;
@@ -6336,6 +6389,42 @@ const DvbSub = /* @__PURE__ */ (() => {
       }
     }, back);
   }
+  async function deskUpdate(back) {
+    updBusy = true;
+    toast(t("update_checking"));
+    let r = null;
+    try {
+      r = await DESK.check();
+    } catch (e) {
+      r = { err: String(e && e.message || e) };
+    }
+    updBusy = false;
+    if (screen !== "settings") return;
+    if (!r || r.err) {
+      toast(t("update_check_failed"));
+      Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — update check\n" + (r && r.err || "?"));
+      return back();
+    }
+    if (!r.v) {
+      toast(t("update_latest", SHOWN_VERSION));
+      return back();
+    }
+    $("pick").classList.add("center");
+    pick(t("update_title", r.v) + "\n" + t("update_msg"), [{ label: t("update_btn") }, { label: t("update_later") }], async (i) => {
+      if (i !== 0) return back();
+      toast(t("update_downloading"));
+      try {
+        const d = await DESK.download();
+        if (!d || d.err) throw new Error(d && d.err || "download");
+        Player.stop();
+        DESK.install();
+      } catch (e) {
+        toast(t("update_failed"));
+        Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — update " + r.v + "\n" + (e && (e.message || e.name) || e));
+        back();
+      }
+    }, back);
+  }
   const T_START = Date.now();
   let lastUpdCheck = 0, updReady = false, updRunning = false;
   function badNow(v) {
@@ -6346,6 +6435,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
   }
   async function quietUpdate(why) {
+    if (DESK) return;
     if (updRunning || updBusy) return;
     if (updReady) {
       if (why === "return" || Date.now() - T_START < 18e4) {
@@ -6377,7 +6467,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (updReady) location.reload();
+      if (updReady && !DESK) location.reload();
       return;
     }
     quietUpdate("return");
