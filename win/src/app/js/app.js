@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.18';
+  const VERSION = '1.19';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -3972,9 +3972,20 @@ const DvbSub = (() => {
     }
     return rates.get(c.url);
   }
+  // 12.12 (Марк): на плашке — только верное качество. Поток часто начинается с низкого качества и через пару секунд
+  // поднимается: пока размер кадра не простоял 5 секунд без изменений, размер и скорость потока не показываем
+  let techKey = '', techSettleAt = 0;
+  setInterval(() => {
+    try {
+      if (screen !== 'player') return;
+      const i = Player.info(), k = (i.w || 0) + 'x' + (i.h || 0) + '|' + (cur >= 0 && shown[cur] ? shown[cur].url : '');
+      if (k !== techKey) { techKey = k; techSettleAt = Date.now() + 5000; }
+    } catch (e) { }
+  }, 2000);
   function bubbles() {
     const box = $('bar-bubbles');
     const i = Player.info();
+    const settled = Date.now() >= techSettleAt && techKey === (i.w || 0) + 'x' + (i.h || 0) + '|' + (cur >= 0 && shown[cur] ? shown[cur].url : '');
     const r = vod ? null : streamRate(shown[cur]);
     const h = (r && r.h) || i.h;
     // Радио: битрейт звука (128, 320 кбит/с), как в Android. Если замер потока ещё не готов или не удался —
@@ -3983,9 +3994,10 @@ const DvbSub = (() => {
     const kbps = live || (r && r.kbps) || (Player.native && !Player.usingWeb() && (i.w || i.h) ? 0 : i.kbps);
     const out = [];
     // Размер кадра как на Android: «3840×2160»; если плеер ширину не сообщил — по высоте (из списка качеств)
-    if (i.w && i.h) out.push(i.w + '×' + i.h);
+    if (!settled && !live) { }
+    else if (i.w && i.h) out.push(i.w + '×' + i.h);
     else if (h) out.push(h >= 2000 ? '4K' : h >= 1400 ? '1440p' : h >= 1000 ? '1080p' : h >= 700 ? '720p' : h + 'p');
-    if (kbps) out.push(kbps >= 1000 ? t('bitrate_mbps', (kbps / 1000).toFixed(1)) : t('bitrate_kbps', kbps));
+    if (kbps && (settled || live)) out.push(kbps >= 1000 ? t('bitrate_mbps', (kbps / 1000).toFixed(1)) : t('bitrate_kbps', kbps));
     if (i.ch) out.push(i.ch === 1 ? t('sound_mono') : i.ch === 2 ? t('sound_stereo') : i.ch === 6 ? '5.1' : i.ch === 8 ? '7.1' : t('sound_channels', i.ch));
     box.innerHTML = '';
     out.forEach(x => { const b = document.createElement('span'); b.textContent = x; box.appendChild(b); });
@@ -4659,6 +4671,9 @@ const DvbSub = (() => {
     let i = channels.findIndex(c => c.name === name && (c._pl || '') === (plId || ''));
     if (i < 0) i = channels.findIndex(c => c.name === name);
     if (i < 0) return;
+    // 12.12 (Марк): канал открывается в своей папке, а не во «Всех каналах»
+    const c = channels[i];
+    if (c.group && groupsOf(channels).includes(c.group)) { group = c.group; setShown(inGroup(group)); const j = shown.indexOf(c); if (j >= 0) { prev = -1; play(j); return; } }
     group = ALL; setShown(channels); prev = -1; play(i);
   }
 

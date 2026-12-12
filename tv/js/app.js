@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.18';
+  const VERSION = '1.19';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -5062,17 +5062,31 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     return rates.get(c.url);
   }
+  let techKey = "", techSettleAt = 0;
+  setInterval(() => {
+    try {
+      if (screen !== "player") return;
+      const i = Player.info(), k = (i.w || 0) + "x" + (i.h || 0) + "|" + (cur >= 0 && shown[cur] ? shown[cur].url : "");
+      if (k !== techKey) {
+        techKey = k;
+        techSettleAt = Date.now() + 5e3;
+      }
+    } catch (e) {
+    }
+  }, 2e3);
   function bubbles() {
     const box = $("bar-bubbles");
     const i = Player.info();
+    const settled = Date.now() >= techSettleAt && techKey === (i.w || 0) + "x" + (i.h || 0) + "|" + (cur >= 0 && shown[cur] ? shown[cur].url : "");
     const r = vod ? null : streamRate(shown[cur]);
     const h = r && r.h || i.h;
     const live = Radio.isOn() && Player.usingWeb() && i.kbps ? snapKbps(i.kbps) : 0;
     const kbps = live || r && r.kbps || (Player.native && !Player.usingWeb() && (i.w || i.h) ? 0 : i.kbps);
     const out = [];
-    if (i.w && i.h) out.push(i.w + "×" + i.h);
+    if (!settled && !live) {
+    } else if (i.w && i.h) out.push(i.w + "×" + i.h);
     else if (h) out.push(h >= 2e3 ? "4K" : h >= 1400 ? "1440p" : h >= 1e3 ? "1080p" : h >= 700 ? "720p" : h + "p");
-    if (kbps) out.push(kbps >= 1e3 ? t("bitrate_mbps", (kbps / 1e3).toFixed(1)) : t("bitrate_kbps", kbps));
+    if (kbps && (settled || live)) out.push(kbps >= 1e3 ? t("bitrate_mbps", (kbps / 1e3).toFixed(1)) : t("bitrate_kbps", kbps));
     if (i.ch) out.push(i.ch === 1 ? t("sound_mono") : i.ch === 2 ? t("sound_stereo") : i.ch === 6 ? "5.1" : i.ch === 8 ? "7.1" : t("sound_channels", i.ch));
     box.innerHTML = "";
     out.forEach((x) => {
@@ -6029,9 +6043,20 @@ const DvbSub = /* @__PURE__ */ (() => {
     Nav.focus(watch);
   }
   function openByName(name, plId) {
-    let i = channels.findIndex((c) => c.name === name && (c._pl || "") === (plId || ""));
-    if (i < 0) i = channels.findIndex((c) => c.name === name);
+    let i = channels.findIndex((c2) => c2.name === name && (c2._pl || "") === (plId || ""));
+    if (i < 0) i = channels.findIndex((c2) => c2.name === name);
     if (i < 0) return;
+    const c = channels[i];
+    if (c.group && groupsOf(channels).includes(c.group)) {
+      group = c.group;
+      setShown(inGroup(group));
+      const j = shown.indexOf(c);
+      if (j >= 0) {
+        prev = -1;
+        play(j);
+        return;
+      }
+    }
     group = ALL;
     setShown(channels);
     prev = -1;
