@@ -18,6 +18,21 @@ function applyPending() {
 function checkUpdate() {
   upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir() }).catch(() => { });
 }
+// Номер версии для экрана настроек: 1.19.0 → 1.19
+const shortVer = () => app.getVersion().replace(/\.0$/, '');
+ipcMain.on('lupo:version', e => { e.returnValue = shortVer(); });
+// Кнопка «Проверить обновление»: есть ли новее (подпись проверяется), скачать, установить сейчас
+ipcMain.handle('lupo:upd-check', async () => {
+  try { const v = await upd.latest({ feed: FEED, pubHex: PUBKEY, current: app.getVersion() }); return { v: v ? v.replace(/\.0$/, '') : null }; }
+  catch (e) { return { err: String(e && e.message || e) }; }
+});
+ipcMain.handle('lupo:upd-download', async () => {
+  try {
+    if (!upd.pending({ dir: updDir(), current: app.getVersion() })) await upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir() });
+    return upd.pending({ dir: updDir(), current: app.getVersion() }) ? { ok: true } : { err: 'not downloaded' };
+  } catch (e) { return { err: String(e && e.message || e) }; }
+});
+ipcMain.on('lupo:upd-install', () => { applyPending(); });
 
 // Видео H.265 (HEVC) на Windows — через видеокарту, если она умеет
 app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport');
@@ -120,6 +135,6 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(true));
   create();
   setTimeout(checkUpdate, 20000);
-  setInterval(checkUpdate, 6 * 3600 * 1000);
+  setInterval(checkUpdate, 3600 * 1000);
 });
 app.on('window-all-closed', () => app.quit());

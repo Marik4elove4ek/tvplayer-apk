@@ -74,6 +74,16 @@ async function checkAndDownload({ feed, pubHex, current, dir, urlRe = URL_RE, lo
   return m.v;
 }
 
+// Только узнать номер новой версии (подпись проверена), ничего не скачивая. null — новее нет
+async function latest({ feed, pubHex, current, urlRe = URL_RE }) {
+  const info = JSON.parse(await get(feed + '?t=' + Date.now(), { timeout: 10000 }));
+  if (!info || typeof info.manifest !== 'string' || typeof info.sig !== 'string') throw new Error('not signed');
+  if (!verifySig(info.manifest, info.sig, pubHex)) throw new Error('bad signature');
+  const m = JSON.parse(info.manifest);
+  if (!m || !VER_RE.test(String(m.v)) || !urlRe.test(String(m.url)) || !/^[0-9a-f]{128}$/.test(String(m.sha512))) throw new Error('bad manifest');
+  return newer(m.v, current) ? m.v : null;
+}
+
 // Есть ли скачанный и проверенный установщик новее текущей версии: путь к нему или null
 function pending({ dir, current }) {
   try {
@@ -85,4 +95,4 @@ function pending({ dir, current }) {
   } catch (e) { return null; }
 }
 
-module.exports = { checkAndDownload, pending, verifySig, newer, URL_RE };
+module.exports = { checkAndDownload, latest, pending, verifySig, newer, URL_RE };

@@ -196,12 +196,14 @@
   document.body.appendChild(cover);
 
   (async () => {
-    let saved = await readSaved();
+    // Программа для компьютера (Windows) обновляется целиком своим установщиком — части отдельно не скачиваются
+    const desk = !!window.lupoDesktop;
+    let saved = desk ? null : await readSaved();
     // Версия, которая не запустилась, 12 часов не скачивается заново; потом пробуем ещё раз (сбой мог быть разовым)
     const bad = saved && saved.bad && Date.now() - (saved.at || 0) < 12 * 3600000 ? saved.bad : null;
     if (saved && !newer(saved.v, LOCAL)) saved = null;   // своя версия уже новее скачанной
     let pack = saved;
-    try {
+    if (!desk) try {
       const up = await fetchUpdate(saved ? saved.v : LOCAL, bad);
       if (up) pack = up;
     } catch (e) {

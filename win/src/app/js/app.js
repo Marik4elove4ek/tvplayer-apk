@@ -690,6 +690,9 @@ const DvbSub = (() => {
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
   const VERSION = '1.12';
+  // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
+  const DESK = window.lupoDesktop || null;
+  const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
   // Старый браузер телевизора не знает «gap» в строках (flex) — включаем запасные отступы (см. конец app.css)
@@ -756,7 +759,7 @@ const DvbSub = (() => {
       ['backup', t('set_backup'), t('st_backup_value'), () => pick(t('set_backup'), [{ label: t('backup_save') }, { label: t('backup_restore') }],
         // LG не даёт программам доступ к файлам — честно говорим об этом, а не «сохраняем» в никуда
         i => (Player.lg ? doc(t('set_backup'), t('backup_tv_none'), again('backup')) : i === 0 ? saveBackup() : restoreBackup()), again('backup'))],
-      ['update', t('st_check_update'), t('settings_version', VERSION), () => checkUpdate(again('update'))],
+      ['update', t('st_check_update'), t('settings_version', SHOWN_VERSION), () => checkUpdate(again('update'))],
       // 10.12 (Марк): проверка каналов — здесь, а не на папке
       ['chkf', t('check_folder'), t(chkRunning() ? 'check_stop' : 'check_folder_value'), () => {
         if (chkRunning()) { chkStop(); toast(t('check_stopped')); return openSettings('chkf'); }
@@ -1739,7 +1742,7 @@ const DvbSub = (() => {
     // Номер версии — внизу меню (раньше был внизу Настроек); пультом не выбирается
     const ver = document.createElement('div');
     ver.className = 'version dr-version';
-    ver.textContent = t('settings_version', VERSION);
+    ver.textContent = t('settings_version', SHOWN_VERSION);
     menu.appendChild(ver);
     menu.classList.add('hidden');
     $('guide').classList.remove('with-menu'); shiftVideo();
@@ -4872,6 +4875,7 @@ const DvbSub = (() => {
   let updBusy = false;
   async function checkUpdate(back) {
     if (updBusy) return;
+    if (DESK) return deskUpdate(back);
     updBusy = true;
     toast(t('update_checking'));
     let info;
@@ -4907,6 +4911,37 @@ const DvbSub = (() => {
     }, back);
   }
 
+  // Компьютер: проверка, скачивание и установка — целиком, одной версией (установщик проверяет подпись сам)
+  async function deskUpdate(back) {
+    updBusy = true;
+    toast(t('update_checking'));
+    let r = null;
+    try { r = await DESK.check(); } catch (e) { r = { err: String(e && e.message || e) }; }
+    updBusy = false;
+    if (screen !== 'settings') return;
+    if (!r || r.err) {
+      toast(t('update_check_failed'));
+      Store.addLog(new Date().toLocaleString(LANG) + ' — update check\n' + (r && r.err || '?'));
+      return back();
+    }
+    if (!r.v) { toast(t('update_latest', SHOWN_VERSION)); return back(); }
+    $('pick').classList.add('center');
+    pick(t('update_title', r.v) + '\n' + t('update_msg'), [{ label: t('update_btn') }, { label: t('update_later') }], async i => {
+      if (i !== 0) return back();
+      toast(t('update_downloading'));
+      try {
+        const d = await DESK.download();
+        if (!d || d.err) throw new Error(d && d.err || 'download');
+        Player.stop();
+        DESK.install();
+      } catch (e) {
+        toast(t('update_failed'));
+        Store.addLog(new Date().toLocaleString(LANG) + ' — update ' + r.v + '\n' + (e && (e.message || e.name) || e));
+        back();
+      }
+    }, back);
+  }
+
   // Телевизор часто не закрывает Лупо, а прячет его (кнопка «Домой», удержание «Назад», выключение пультом).
   // Тогда при возвращении программа не запускается заново и новую версию не проверяет — проверяем сами:
   // есть новее — тихо скачиваем и перезапускаемся (не чаще раза в 20 минут)
@@ -4921,6 +4956,7 @@ const DvbSub = (() => {
     try { return localStorage.getItem('lupo.badVersion') === v && Date.now() - (+localStorage.getItem('lupo.badAt') || 0) < 12 * 3600000; } catch (e) { return false; }
   }
   async function quietUpdate(why) {
+    if (DESK) return;   // на компьютере тихо обновляет сама программа (установщик), см. lupo-win/main.js
     if (updRunning || updBusy) return;
     if (updReady) { if (why === 'return' || Date.now() - T_START < 180000) { Player.stop(); location.reload(); } return; }
     if (Date.now() - lastUpdCheck < 2 * 60000) return;
@@ -4941,7 +4977,7 @@ const DvbSub = (() => {
   }
   document.addEventListener('visibilitychange', () => {
     // Спрятали — скачанная версия включается сразу; вернули — проверяем, нет ли новее
-    if (document.hidden) { if (updReady) location.reload(); return; }
+    if (document.hidden) { if (updReady && !DESK) location.reload(); return; }
     quietUpdate('return');
     if (pl && Date.now() - plFreshAt > 3 * 3600000) staleRefresh(pl);
   });

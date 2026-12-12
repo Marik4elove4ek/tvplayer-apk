@@ -4,6 +4,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('tizen', {
   application: { getCurrentApplication: () => ({ exit: () => ipcRenderer.send('lupo:quit') }) },
 });
+// Программа для компьютера: один номер версии и одно обновление (проверить, скачать, установить) — кнопка «Проверить обновление»
+const deskVer = (() => { try { return ipcRenderer.sendSync('lupo:version'); } catch (e) { return ''; } })();
+contextBridge.exposeInMainWorld('lupoDesktop', {
+  version: deskVer,
+  check: () => ipcRenderer.invoke('lupo:upd-check'),
+  download: () => ipcRenderer.invoke('lupo:upd-download'),
+  install: () => ipcRenderer.send('lupo:upd-install'),
+});
 
 // Windows: поля кода (логин и пароль из 6 цифр) на телевизоре закрыты для клавиатуры (цифры идут с пульта).
 // На компьютере их можно и печатать, и вставлять (Ctrl+V), и щёлкать мышью
