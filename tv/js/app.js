@@ -844,7 +844,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.19';
+  const VERSION = '1.20';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -1005,20 +1005,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           openSettings("chkf");
         }, again("chkf"));
       }],
-      ["chkc", t("check_channel"), t("check_channel_value"), () => {
-        const fs = chkFolders();
-        if (!fs.length) {
-          toast(t("check_none"));
-          return openSettings("chkc");
-        }
-        pick(t("check_pick_folder"), fs.map((g) => ({ label: groupLabel(g) })), (j) => {
-          const list = groupChannels(fs[j]).filter((c) => c.url);
-          pick(groupLabel(fs[j]), list.map((c) => ({ label: dispName(c) })), (k) => {
-            checkOne(list[k]);
-            openSettings("chkc");
-          }, again("chkc"));
-        }, again("chkc"));
-      }],
+      // 12.12 (Марк): «Проверка канала» убрана из настроек — она есть в меню самого канала (удерживать OK), это удобнее
       ["log", t("log_title"), t("st_exo_log_value", Store.log().length), () => {
         const l = Store.log();
         try {
@@ -3769,6 +3756,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     Player.split(streamUrl(shown[cur]), splitList[split].url, splitMode);
     Nav.setScope($("scr-player"), splitEnd, splitKeys);
     toast(dispName(shown[cur]) + "  |  " + dispName(splitList[split]));
+    splitRecheck();
+  }
+  function splitRecheck() {
     clearTimeout(splitCheck);
     const my = ++splitRun;
     splitCheck = setTimeout(() => {
@@ -3780,13 +3770,45 @@ const DvbSub = /* @__PURE__ */ (() => {
       const ok = good(right) && good(left);
       Store.addNote((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + t("split_watch") + " (" + splitMode + ")\n" + JSON.stringify(st));
       if (ok) return;
-      splitGiveUp();
+      splitGiveUp(good(left) ? 1 : 0);
     }, Player.av ? 9e3 : 25e3);
   }
   let splitCheck = null, splitRun = 0;
   function splitKeys(e) {
     const k = e.keyCode;
     if (k === 38 || k === 427 || k === 40 || k === 428) {
+      const up = k === 38 || k === 427;
+      if (!Player.av && Player.splitAudioSide) {
+        const side = Player.splitAudioSide();
+        const list = side ? splitList : shown;
+        const other = side ? shown[cur] : splitList[split];
+        let j2 = side ? split : cur, guard2 = list.length;
+        do {
+          j2 = (j2 + (up ? 1 : -1) + list.length) % list.length;
+        } while (guard2-- > 0 && (list[j2] === other || needsPin(list[j2])) && list.length > 1);
+        if (needsPin(list[j2]) || list[j2] === other) return true;
+        if (side) {
+          split = j2;
+          if (!Player.splitReplace(1, list[j2].url)) {
+            splitStart(splitList, j2, splitMode);
+            return true;
+          }
+        } else {
+          cur = j2;
+          playingCh = shown[cur];
+          try {
+            Store.saveLast({ pl: pl.id, group, name: shown[cur].name, url: shown[cur].url });
+          } catch (e2) {
+          }
+          if (!Player.splitReplace(0, streamUrl(shown[cur]))) {
+            splitStart(splitList, split, splitMode);
+            return true;
+          }
+        }
+        toast(dispName(list[j2]));
+        splitRecheck();
+        return true;
+      }
       let j = split;
       let guard = splitList.length;
       do {
@@ -3829,16 +3851,16 @@ const DvbSub = /* @__PURE__ */ (() => {
   Player.on("splitError", (e) => {
     if (split < 0) return;
     Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + t("split_watch") + " (" + splitMode + ")\n" + (e && e.msg || e));
-    splitGiveUp();
+    splitGiveUp(e && e.i);
   });
-  function splitGiveUp() {
+  function splitGiveUp(i) {
     if (splitMode === "multiview") {
       splitStart(splitList, split, "web2");
       return;
     }
     if (!Player.av) {
-      splitEnd();
-      toast(t("play_error"));
+      const c = i === 1 ? splitList[split] : shown[cur];
+      toast((c ? dispName(c) + ": " : "") + t("play_error"));
       return;
     }
     try {

@@ -1015,6 +1015,14 @@ const Player = (() => {
     document.documentElement.classList.toggle("split-right-audio", i === 1);
     return true;
   }
+  function splitReplace(i, u) {
+    if (!video2 || !splitWeb || !splitWeb.replace) return false;
+    splitWeb.replace(i, u);
+    return true;
+  }
+  function splitAudioSide() {
+    return video2 && !video2.muted ? 1 : 0;
+  }
   function splitState() {
     const out = [];
     sp.forEach((p, i) => {
@@ -1053,8 +1061,23 @@ const Player = (() => {
           const tsLike = /\.ts(\?|$)/i.test(u) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(u) || fmtGet(u) === "ts";
           if (tsLike && window.mpegts && mpegts.isSupported()) {
             const m = mpegts.createPlayer({ type: "mpegts", isLive: true, url: u }, { enableWorker: true, liveBufferLatencyChasing: true });
+            let tries2 = 0;
             m.on(mpegts.Events.ERROR, (type, detail) => {
-              if (my === token) emit("splitError", { i, msg: "TS: " + type + " " + (detail || "") });
+              if (my !== token) return;
+              if (el.videoWidth > 0 && tries2++ < 20) {
+                setTimeout(() => {
+                  if (my !== token) return;
+                  try {
+                    m.unload();
+                    m.load();
+                    el.play().catch(() => {
+                    });
+                  } catch (e) {
+                  }
+                }, 1500);
+                return;
+              }
+              emit("splitError", { i, msg: "TS: " + type + " " + (detail || "") });
             });
             m.attachMediaElement(el);
             m.load();
@@ -1067,8 +1090,26 @@ const Player = (() => {
           }
           if ((/m3u8/i.test(u) || fmtGet(u) === "hls" || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
             const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
+            let tries2 = 0;
             h.on(Hls.Events.ERROR, (ev, d) => {
-              if (d.fatal && my === token) emit("splitError", { i, msg: "HLS: " + (d.details || d.type) });
+              if (!d.fatal || my !== token) return;
+              if (el.videoWidth > 0 && tries2++ < 20) {
+                setTimeout(() => {
+                  if (my !== token) return;
+                  try {
+                    if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
+                    else h.startLoad(-1);
+                    el.play().catch(() => {
+                    });
+                  } catch (e) {
+                  }
+                }, 1500);
+                return;
+              }
+              emit("splitError", { i, msg: "HLS: " + (d.details || d.type) });
+            });
+            el.addEventListener("playing", () => {
+              tries2 = 0;
             });
             h.loadSource(u);
             h.attachMedia(el);
@@ -1089,17 +1130,33 @@ const Player = (() => {
         video2.playsInline = true;
         video.muted = false;
         video.parentNode.insertBefore(video2, video.nextSibling);
-        const h1 = mk(video, url1, 0, 0), h2 = mk(video2, url2, 960, 1);
-        splitWeb = { destroy() {
-          try {
-            h1.destroy();
-          } catch (e) {
+        const hs = [mk(video, url1, 0, 0), mk(video2, url2, 960, 1)];
+        splitWeb = {
+          destroy() {
+            hs.forEach((h) => {
+              try {
+                h.destroy();
+              } catch (e) {
+              }
+            });
+          },
+          // 12.12 (Марк): сменить канал только в одной половине — вторая играет дальше, не гаснет и не начинается заново
+          replace(i, u) {
+            const el = i ? video2 : video;
+            try {
+              hs[i].destroy();
+            } catch (e) {
+            }
+            try {
+              el.removeAttribute("src");
+              el.load();
+            } catch (e) {
+            }
+            hs[i] = mk(el, u, i ? 960 : 0, i);
+            el.play().catch(() => {
+            });
           }
-          try {
-            h2.destroy();
-          } catch (e) {
-          }
-        } };
+        };
         video.play().catch(() => {
         });
         video2.play().catch(() => {
@@ -1128,5 +1185,5 @@ const Player = (() => {
     }
     return { ct, live };
   }
-  return { splitAudio, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();

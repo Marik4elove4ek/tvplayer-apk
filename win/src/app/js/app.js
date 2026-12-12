@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.19';
+  const VERSION = '1.20';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -778,14 +778,7 @@ const DvbSub = (() => {
           openSettings('chkf');
         }, again('chkf'));
       }],
-      ['chkc', t('check_channel'), t('check_channel_value'), () => {
-        const fs = chkFolders();
-        if (!fs.length) { toast(t('check_none')); return openSettings('chkc'); }
-        pick(t('check_pick_folder'), fs.map(g => ({ label: groupLabel(g) })), j => {
-          const list = groupChannels(fs[j]).filter(c => c.url);
-          pick(groupLabel(fs[j]), list.map(c => ({ label: dispName(c) })), k => { checkOne(list[k]); openSettings('chkc'); }, again('chkc'));
-        }, again('chkc'));
-      }],
+      // 12.12 (Марк): «Проверка канала» убрана из настроек — она есть в меню самого канала (удерживать OK), это удобнее
       ['log', t('log_title'), t('st_exo_log_value', Store.log().length), () => {
         const l = Store.log();
         try { navigator.storage.estimate().then(u => { $('doc-title').textContent = t('log_title') + '   ·   ' + Math.round(u.usage / 1e6) + ' / ' + Math.round(u.quota / 1e6) + ' MB'; }); } catch (e) { }
@@ -2897,6 +2890,9 @@ const DvbSub = (() => {
     toast(dispName(shown[cur]) + '  |  ' + dispName(splitList[split]));
     // Через 9 с проверяем правую половину: время в ней должно идти. Не идёт — другой способ; оба способа
     // не дали картинку — записываем в журнал, что ответил телевизор
+    splitRecheck();
+  }
+  function splitRecheck() {
     clearTimeout(splitCheck);
     const my = ++splitRun;
     splitCheck = setTimeout(() => {
@@ -2908,13 +2904,33 @@ const DvbSub = (() => {
       const ok = good(right) && good(left);
       Store.addNote(new Date().toLocaleString(LANG) + ' — ' + t('split_watch') + ' (' + splitMode + ')\n' + JSON.stringify(st));
       if (ok) return;
-      splitGiveUp();
+      splitGiveUp(good(left) ? 1 : 0);
     }, Player.av ? 9000 : 25000);   // на компьютере медленные каналы успевают подняться
   }
   let splitCheck = null, splitRun = 0;
   function splitKeys(e) {
     const k = e.keyCode;
     if (k === 38 || k === 427 || k === 40 || k === 428) {
+      const up = k === 38 || k === 427;
+      // 12.12 (Марк): на компьютере (два браузерных плеера) ▲▼ листают ту половину, где сейчас звук,
+      // и меняется только она — другая половина играет дальше
+      if (!Player.av && Player.splitAudioSide) {
+        const side = Player.splitAudioSide();
+        const list = side ? splitList : shown;
+        const other = side ? shown[cur] : splitList[split];
+        let j = side ? split : cur, guard = list.length;
+        do { j = (j + (up ? 1 : -1) + list.length) % list.length; } while (guard-- > 0 && (list[j] === other || needsPin(list[j])) && list.length > 1);
+        if (needsPin(list[j]) || list[j] === other) return true;
+        if (side) { split = j; if (!Player.splitReplace(1, list[j].url)) { splitStart(splitList, j, splitMode); return true; } }
+        else {
+          cur = j; playingCh = shown[cur];
+          try { Store.saveLast({ pl: pl.id, group, name: shown[cur].name, url: shown[cur].url }); } catch (e) { }
+          if (!Player.splitReplace(0, streamUrl(shown[cur]))) { splitStart(splitList, split, splitMode); return true; }
+        }
+        toast(dispName(list[j]));
+        splitRecheck();
+        return true;
+      }
       let j = split;
       // Листание второй половины: свой же канал и каналы под PIN-кодом пропускаются
       let guard = splitList.length;
@@ -2943,14 +2959,15 @@ const DvbSub = (() => {
   Player.on('splitError', e => {
     if (split < 0) return;
     Store.addLog(new Date().toLocaleString(LANG) + ' — ' + t('split_watch') + ' (' + splitMode + ')\n' + (e && e.msg || e));
-    splitGiveUp();
+    splitGiveUp(e && e.i);
   });
   // Способ не дал двух картинок: пробуем следующий; не вышел ни один — этот телевизор два видео сразу
   // не показывает. Запоминаем это, и пункт «Смотреть рядом» в меню больше не появляется
-  function splitGiveUp() {
+  function splitGiveUp(i) {
     if (splitMode === 'multiview') { splitStart(splitList, split, 'web2'); return; }
-    // Компьютер умеет два видео — не заработал сам канал: пункт меню не убираем, только сообщаем
-    if (!Player.av) { splitEnd(); toast(t('play_error')); return; }
+    // Компьютер умеет два видео — не заработал сам канал: «рядом» не выключаем (12.12, Марк), только сообщаем,
+    // какой канал не идёт; можно пролистать дальше или нажать «Назад»
+    if (!Player.av) { const c = i === 1 ? splitList[split] : shown[cur]; toast((c ? dispName(c) + ': ' : '') + t('play_error')); return; }
     try { localStorage.setItem('lupo.noSplit', VERSION); } catch (e) { }
     splitEnd();
     doc(t('split_watch'), t('split_none'), playerScope);

@@ -602,6 +602,14 @@ const Player = (() => {
     document.documentElement.classList.toggle('split-right-audio', i === 1);
     return true;
   }
+  // Сменить канал в одной половине «рядом» (только два браузерных плеера); false — так нельзя
+  function splitReplace(i, u) {
+    if (!video2 || !splitWeb || !splitWeb.replace) return false;
+    splitWeb.replace(i, u);
+    return true;
+  }
+  // С какой половины сейчас звук: 0 — левая, 1 — правая
+  function splitAudioSide() { return video2 && !video2.muted ? 1 : 0; }
   function splitState() {
     const out = [];
     sp.forEach((p, i) => { let st = '?', tm = -1; try { st = p.getState(); } catch (e) { } try { tm = p.getCurrentTime(); } catch (e) { } out.push({ i, state: st, time: tm }); });
@@ -627,13 +635,33 @@ const Player = (() => {
           const tsLike = /\.ts(\?|$)/i.test(u) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(u) || fmtGet(u) === 'ts';
           if (tsLike && window.mpegts && mpegts.isSupported()) {
             const m = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: u }, { enableWorker: true, liveBufferLatencyChasing: true });
-            m.on(mpegts.Events.ERROR, (type, detail) => { if (my === token) emit('splitError', { i, msg: 'TS: ' + type + ' ' + (detail || '') }); });
+            // 12.12 (Марк): канал уже шёл и споткнулся (сеть, сбой потока) — поднимаем его заново, а не выключаем «рядом»
+            let tries = 0;
+            m.on(mpegts.Events.ERROR, (type, detail) => {
+              if (my !== token) return;
+              if (el.videoWidth > 0 && tries++ < 20) { setTimeout(() => { if (my !== token) return; try { m.unload(); m.load(); el.play().catch(() => { }); } catch (e) { } }, 1500); return; }
+              emit('splitError', { i, msg: 'TS: ' + type + ' ' + (detail || '') });
+            });
             m.attachMediaElement(el); m.load();
             return { destroy() { try { m.destroy(); } catch (e) { } } };
           }
           if ((/m3u8/i.test(u) || fmtGet(u) === 'hls' || fmtGuessHls(u)) && window.Hls && Hls.isSupported()) {
             const h = new Hls({ enableWorker: true, liveSyncDurationCount: 3, capLevelToPlayerSize: true });
-            h.on(Hls.Events.ERROR, (ev, d) => { if (d.fatal && my === token) emit('splitError', { i, msg: 'HLS: ' + (d.details || d.type) }); });
+            // 12.12 (Марк): канал уже шёл и споткнулся — поднимаем его заново, а не выключаем «рядом»
+            let tries = 0;
+            h.on(Hls.Events.ERROR, (ev, d) => {
+              if (!d.fatal || my !== token) return;
+              if (el.videoWidth > 0 && tries++ < 20) {
+                setTimeout(() => {
+                  if (my !== token) return;
+                  try { if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError(); else h.startLoad(-1); el.play().catch(() => { }); } catch (e) { }
+                }, 1500);
+                return;
+              }
+              emit('splitError', { i, msg: 'HLS: ' + (d.details || d.type) });
+            });
+            // Сбой прошёл, картинка снова идёт — счётчик попыток с нуля
+            el.addEventListener('playing', () => { tries = 0; });
             h.loadSource(u); h.attachMedia(el);
             return h;
           }
@@ -645,8 +673,18 @@ const Player = (() => {
         video2.muted = true; video2.playsInline = true;
         video.muted = false;
         video.parentNode.insertBefore(video2, video.nextSibling);
-        const h1 = mk(video, url1, 0, 0), h2 = mk(video2, url2, 960, 1);
-        splitWeb = { destroy() { try { h1.destroy(); } catch (e) { } try { h2.destroy(); } catch (e) { } } };
+        const hs = [mk(video, url1, 0, 0), mk(video2, url2, 960, 1)];
+        splitWeb = {
+          destroy() { hs.forEach(h => { try { h.destroy(); } catch (e) { } }); },
+          // 12.12 (Марк): сменить канал только в одной половине — вторая играет дальше, не гаснет и не начинается заново
+          replace(i, u) {
+            const el = i ? video2 : video;
+            try { hs[i].destroy(); } catch (e) { }
+            try { el.removeAttribute('src'); el.load(); } catch (e) { }
+            hs[i] = mk(el, u, i ? 960 : 0, i);
+            el.play().catch(() => { });
+          }
+        };
         video.play().catch(() => { });
         video2.play().catch(() => { });
         return;
@@ -669,5 +707,5 @@ const Player = (() => {
     try { live = String(av.getStreamingProperty('GET_LIVE_DURATION') || ''); } catch (e) { }
     return { ct, live };
   }
-  return { splitAudio, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();
