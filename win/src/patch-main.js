@@ -124,7 +124,9 @@
           const r = orig.apply(this, arguments);
           try {
             const v = document.getElementById('video');
-            if (r && !r.w && !r.h && !r.ch && v && !v.videoWidth && v.readyState >= 2 && !v.paused && v.currentTime > 1.5) {
+            // 12.12: только звук — лишь если картинки нет и через 12 секунд показа (у многих видеоканалов картинка
+            // приходит позже звука — раньше на них включался экран радио, например «Наука 2.0»)
+            if (r && !r.w && !r.h && !r.ch && v && !v.videoWidth && v.readyState >= 2 && !v.paused && v.currentTime > 12) {
               r.ch = 2;
               // Запоминаем: эта станция — только звук, в следующий раз экран радио откроется сразу
               const u = window.__lupoCurUrl;
@@ -147,7 +149,7 @@
       if (typeof Radio !== 'undefined' && Radio && typeof Radio.looks === 'function') {
         clearInterval(t);
         const orig = Radio.looks;
-        const PAT = /live_audio|\/audio\/|icecast|\/stream\d*$|\/;$|:\d{2,5}\/;?$|mediacast\.co\.il|streamgates\.net\/(stream|radios-audio)|liveradio\.co\.il|ecast\.co\.il|glzwizzlv|livecdn\.biz|radio-beat|mizrahit\.fm|asurahosting|myradio24|streamingpulse|yesstreaming|radioking|streamerr|sweb\.co\.il|ereznet|eshelnet|kolnesher|menta-fm|runi\.ac\.il/i;
+        const PAT = /live_audio|icecast|\/;$|mediacast\.co\.il|streamgates\.net\/(stream|radios-audio)|liveradio\.co\.il|ecast\.co\.il|glzwizzlv|livecdn\.biz|radio-beat|mizrahit\.fm|asurahosting|myradio24|streamingpulse|yesstreaming|radioking|streamerr|sweb\.co\.il|ereznet|eshelnet|kolnesher|menta-fm|runi\.ac\.il/i;
         Radio.looks = function (c) {
           try {
             if (orig.apply(this, arguments)) return true;
@@ -162,4 +164,27 @@
       } else if (++n > 200) clearInterval(t);
     } catch (e) { }
   }, 100);
+})();
+
+
+// 12.12: у канала появилась картинка — это не радио: экран радио убираем в любой момент (не только в первые 8 секунд)
+// и забываем, если адрес по ошибке был записан как «только звук»
+(function () {
+  const hook = () => {
+    const v = document.getElementById('video');
+    if (!v) return setTimeout(hook, 200);
+    v.addEventListener('resize', () => {
+      try {
+        if (!v.videoWidth) return;
+        const u = window.__lupoCurUrl;
+        if (u) {
+          let a = []; try { a = JSON.parse(localStorage.getItem('lupo.win.audio') || '[]'); } catch (e) { }
+          const i = a.indexOf(u);
+          if (i >= 0) { a.splice(i, 1); localStorage.setItem('lupo.win.audio', JSON.stringify(a)); }
+        }
+        if (typeof Radio !== 'undefined' && Radio.isOn && Radio.isOn()) Radio.hide();
+      } catch (e) { }
+    });
+  };
+  hook();
 })();

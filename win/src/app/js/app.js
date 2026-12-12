@@ -689,7 +689,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.14';
+  const VERSION = '1.15';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
@@ -4667,16 +4667,31 @@ const DvbSub = (() => {
   // (тот же tvg-id или то же название; похожие «СТС» и «СТС 2» за один канал не считаются)
   let backupTried = new Set(), backupChain = false;
   function bkNorm(s) { return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(hd|fhd|uhd|sd|4k|hevc|h265|orig|original|50fps)\b/g, ' ').replace(/[^0-9a-zЀ-ӿ֐-׿؀-ۿ぀-ヿ一-鿿가-힯]/g, ''); }
+  // 12.12 (Марк): человек листает каналы — Лупо не уводит его на другой номер. Запасной источник включается, только если
+  // на канале с ошибкой остались 4 секунды (ничего не нажимали), и только тот же канал под тем же названием
+  let lastKeyAt = 0;
+  document.addEventListener('keydown', () => { lastKeyAt = Date.now(); }, true);
+  document.addEventListener('mousedown', () => { lastKeyAt = Date.now(); }, true);
   function tryBackupChannel(c) {
     if (!c || vod || arch || split >= 0 || screen !== 'player') return false;
+    const k0 = bkNorm(c.name);
+    if (!k0 || !shown.some(x => x !== c && x.url !== c.url && !backupTried.has(x.url) && bkNorm(x.name) === k0)) return false;
+    const at = Date.now();
+    setTimeout(() => {
+      if (lastKeyAt > at || playingCh !== c || vod || arch || screen !== 'player') return;   // переключили сами — не вмешиваемся
+      if (!backupNow(c)) toast(t('play_error'));
+    }, 4000);
+    toast(t('play_error'));
+    return true;
+  }
+  function backupNow(c) {
     backupTried.add(c.url);
-    const k = bkNorm(c.name), e = String(c.epgId || '').trim().toLowerCase();
+    const k = bkNorm(c.name);
     let best = -1, bd = 1e9;
     shown.forEach((x, i) => {
       if (x === c || x.url === c.url || backupTried.has(x.url)) return;
-      const sameE = e && String(x.epgId || '').trim().toLowerCase() === e;
       const sameN = k && bkNorm(x.name) === k;
-      if (!sameE && !sameN) return;
+      if (!sameN) return;
       const d = Math.abs(i - cur);
       if (d < bd) { bd = d; best = i; }
     });
