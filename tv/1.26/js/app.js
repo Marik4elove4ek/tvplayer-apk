@@ -3286,9 +3286,8 @@ const DvbSub = /* @__PURE__ */ (() => {
   function playerMenu() {
     const c = shown[cur];
     const items = [
-      ...canSplit() ? [{ label: t("split_watch"), act: () => splitPick() }] : [],
-      // 13.12: программа для компьютера — 3–4 окна сразу и маленькое окно поверх всех окон
-      ...canQuad() ? [{ label: t("quad_watch", Math.min(4, shown.length)), act: () => quadStart() }] : [],
+      // 13.12 (Марк): один пункт «Смотреть рядом»; на компьютере он спрашивает, сколько окон — 2 или 4
+      ...canSplit() ? [{ label: t("split_watch"), act: () => canQuad() ? splitHowMany() : splitPick() }] : [],
       ...DESK && DESK.pip ? [{ label: t("pip_title"), act: () => DESK.pip() }] : [],
       { label: t("size_title"), act: () => sizeMenu(playerScope) },
       { label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) },
@@ -4004,11 +4003,101 @@ const DvbSub = /* @__PURE__ */ (() => {
     splitRun++;
     split = -1;
     quadList = [];
+    quadPick = -1;
+    quadMark();
     Player.splitStop();
     playerScope();
     play(cur);
   }
-  let quadList = [], quadSel = 0;
+  let quadList = [], quadSel = 0, quadPick = -1, quadOkT = null, quadOkLong = false;
+  function splitHowMany() {
+    const n = Math.min(4, shown.length);
+    pick(t("split_watch"), [{ label: t("split_n", 2) }, { label: t("split_n", n) }], (i) => i === 0 ? splitPick() : quadStart(), playerScope);
+  }
+  function quadMark() {
+    let m = $("qmark");
+    if (!quadList.length) {
+      if (m) m.remove();
+      return;
+    }
+    const el = $(["video", "video2", "video3", "video4"][quadSel]);
+    if (!el) return;
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "qmark";
+      m.style.cssText = "position:absolute;pointer-events:none;z-index:40;border:4px solid var(--accent);border-radius:6px;box-sizing:border-box";
+      $("scr-player").appendChild(m);
+    }
+    m.style.left = el.offsetLeft + "px";
+    m.style.top = el.offsetTop + "px";
+    m.style.width = el.offsetWidth + "px";
+    m.style.height = el.offsetHeight + "px";
+  }
+  function quadAt(ev) {
+    const r = $("scr-player").getBoundingClientRect();
+    const col = ev.clientX - r.left >= r.width / 2 ? 1 : 0, row = ev.clientY - r.top >= r.height / 2 ? 1 : 0;
+    return Math.min(quadList.length - 1, row * 2 + col);
+  }
+  document.addEventListener("click", (ev) => {
+    if (!quadList.length || quadPick >= 0 || !$("scr-player").contains(ev.target) || Nav.scope() !== $("scr-player")) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    const k = quadAt(ev);
+    if (k === quadSel) quadOpenList();
+    else quadSelect(k);
+  }, true);
+  document.addEventListener("dblclick", (ev) => {
+    if (!quadList.length || quadPick >= 0 || !$("scr-player").contains(ev.target)) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    quadSel = quadAt(ev);
+    quadFull();
+  }, true);
+  function quadOpenList() {
+    quadPick = quadSel;
+    splitPending = false;
+    openSide();
+  }
+  function quadPicked(list, i) {
+    const k = quadPick;
+    quadPick = -1;
+    const c = list[i];
+    closeSide();
+    if (!c || k < 0 || !quadList[k]) return quadBack();
+    const done = () => {
+      quadList[k] = { list, j: i };
+      if (k === 0) {
+        if (list !== shown) setShown(list);
+        cur = shown.indexOf(c);
+        if (cur < 0) cur = 0;
+        playingCh = shown[cur];
+        try {
+          Store.saveLast({ pl: pl.id, group, name: c.name, url: c.url });
+        } catch (x) {
+        }
+        Player.splitReplace(0, streamUrl(c));
+      } else {
+        if (k === 1) {
+          splitList = list;
+          split = i;
+        }
+        Player.splitReplace(k, c.url);
+      }
+      toast(dispName(c));
+      splitRecheck();
+      quadBack();
+    };
+    if (needsPin(c)) return checkPin(() => {
+      unlocked.add(favKey(c));
+      unlockedGroups.add(groupKey(c.group, c._pl));
+      done();
+    }, quadBack);
+    done();
+  }
+  function quadBack() {
+    Nav.setScope($("scr-player"), splitEnd, quadKeys);
+    quadMark();
+  }
   function canQuad() {
     return !!DESK && canSplit() && shown.length >= 3;
   }
@@ -4028,22 +4117,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     $("bar").classList.add("hidden");
     Player.quad(quadList.map((q, k) => k === 0 ? streamUrl(shown[cur]) : q.list[q.j].url));
     quadSel = 0;
-    ["video", "video2", "video3", "video4"].forEach((id, k) => {
-      const el = $(id);
-      if (!el) return;
-      el.onclick = (ev) => {
-        if (!quadList.length) return;
-        ev.stopPropagation();
-        quadSelect(k);
-      };
-      el.ondblclick = (ev) => {
-        if (!quadList.length) return;
-        ev.stopPropagation();
-        quadSel = k;
-        quadFull();
-      };
-    });
+    quadPick = -1;
     Nav.setScope($("scr-player"), splitEnd, quadKeys);
+    setTimeout(quadMark, 50);
     toast(quadList.map((q, k) => dispName(quadCh(k))).join("  |  "));
     splitRecheck();
   }
@@ -4051,6 +4127,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (!quadList.length) return;
     quadSel = (k + quadList.length) % quadList.length;
     Player.quadAudio(quadSel);
+    quadMark();
     toast(dispName(quadCh(quadSel)));
   }
   function quadFull() {
@@ -4059,6 +4136,8 @@ const DvbSub = /* @__PURE__ */ (() => {
     splitRun++;
     split = -1;
     quadList = [];
+    quadPick = -1;
+    quadMark();
     Player.splitStop();
     playerScope();
     let i = shown.indexOf(c);
@@ -4101,7 +4180,19 @@ const DvbSub = /* @__PURE__ */ (() => {
       return true;
     }
     if (k === 13) {
-      quadFull();
+      if (e.repeat) {
+        if (!quadOkLong) {
+          quadOkLong = true;
+          clearTimeout(quadOkT);
+          quadFull();
+        }
+        return true;
+      }
+      quadOkLong = false;
+      clearTimeout(quadOkT);
+      quadOkT = setTimeout(() => {
+        if (!quadOkLong && quadList.length) quadOpenList();
+      }, 650);
       return true;
     }
     return ![27, 8, 10009, 461].includes(k);
@@ -5673,6 +5764,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     return $("side-list").children[i - sideFrom];
   }
   function sidePlay(i, p) {
+    if (quadPick >= 0) return quadPicked(sideShown.slice(), i);
     if (splitPending) {
       splitPending = false;
       const list = sideShown.slice();
@@ -5973,6 +6065,10 @@ const DvbSub = /* @__PURE__ */ (() => {
   function closeSide() {
     if (splitPending && split < 0) {
       splitPending = false;
+    }
+    if (quadPick >= 0) {
+      quadPick = -1;
+      setTimeout(quadBack, 0);
     }
     $("side").classList.add("hidden");
     $("side-list").innerHTML = "";
