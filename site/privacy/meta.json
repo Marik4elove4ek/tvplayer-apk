@@ -1,0 +1,20 @@
+{
+ "csp": "default-src 'none'; img-src 'self'; style-src 'sha256-YlcYTxWuBHy2f6yiXzUrGC3W41xQH/L0WRZfMZc0tkA='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+ "sha": {
+  "en": "00409d1580418dac420f86fb539debc6be74308ef9b156d815b49bc43e1f8fbe",
+  "ru": "eb4474099ec189cb0283b560ba731aeec3856ea973f42ad143c6baf1e31383df",
+  "he": "04c7b5d2cc043372c1a6c35f09208e194887dc123620785fd736cfac7387c270",
+  "fr": "3d777e29a483a652bda56b0d268a6271afe9f7417b96e540328a51a242001e24",
+  "ar": "bb0a737687d458087355772d9ebe4dc47da05ba90cac5ddd9f89a8b3eac337ba",
+  "it": "f83eb23d3e092efb1c8d54e4600e12226ea9cbc6710ca982c31c421fb5884a9f",
+  "ja": "25c61403f98c670351d0eaa9b70c9c6819ffa10c42c799672e0cb9358ed086fd",
+  "ko": "39afa49a1dd6f642076e7640f7e81226e94f001e5fac2163c77cdac366b4cb4a",
+  "zh": "c33be7be2a46baa885b1fb5b7db3bcb40dd034d8844089ec9157672f6ea97bed",
+  "uk": "225f87fb763d898de2f2927167223a4262b6bdd7690a3cea229c2e1690a6c55e",
+  "bg": "2ba565fc711b1da7218aa405449c70f0b804dd3d549cbe5dda851ff04bdf4e32",
+  "cs": "8295229d531474c7c869fb05ec98e5f8fce0bf98601ac0d6530c0016a30d64bc",
+  "pl": "74714720a3707466fdb0f6dc3b7817f48eac647c10ac30c087b48184418aa8d7",
+  "kk": "73654affc547bf303d8a691feb87544c2de8780b6fdaa223ba836afc4cc8f5b3",
+  "uz": "dfdf6b1601e26a10303f9a1fac849cc5ae772bdbf77e79eeca055b3197a40c29"
+ }
+}
