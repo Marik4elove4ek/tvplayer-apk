@@ -105,6 +105,9 @@
       // расшифровщику: на сколько вперёд готовить кадры (и когда видео сейчас не на экране — чтобы при показе всё было готово)
       const o = this.ctl.off[this.cc];
       if (typeof o === 'number' && now - this.lastSent > 100) { this.lastSent = now; this.worker.postMessage({ t: 'time', pts: Math.round((ct + o + 0.6) * 90000) }); }
+      // 13.12: «рядом» на 4 окна — окна без звука расшифровываются облегчённо
+      const quiet = !!(v.muted && document.documentElement.classList.contains('split-quad'));
+      if (quiet !== this.quiet) { this.quiet = quiet; this.worker.postMessage({ t: 'quiet', on: quiet }); }
       if (cv.parentNode !== v.parentNode || cv.previousSibling !== v) v.parentNode.insertBefore(cv, v.nextSibling);
       // место и размер — как у самого <video>
       const st = getComputedStyle(v);

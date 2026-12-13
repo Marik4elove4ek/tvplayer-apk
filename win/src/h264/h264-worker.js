@@ -6,7 +6,7 @@ const WASM_B64='AGFzbQEAAAABwQRGYAZ/f39/f38Bf2ACf38Bf2AEf39/fwF/YAF/AX9gAX8AYAN/
 'use strict';
 let E = null, mem = null, inBuf = 0, inCap = 0;
 const q = [];          // ещё не расшифрованные кадры: { pts, cc, data }
-let target = -1, lastPts = -1, curCc = 0, busy = false, gen = 0, skipping = false;
+let target = -1, lastPts = -1, curCc = 0, busy = false, gen = 0, skipping = false, quiet = false;
 const pool = [];
 function wasi() {
   const dv = () => new DataView(mem.buffer);
@@ -60,7 +60,9 @@ function work() {
       new Uint8Array(mem.buffer).set(a.data, inBuf);
       // Отстали от экрана (начало канала): кадры, на которые никто не ссылается, пропускаем — догоняем быстрее
       const behind = lastPts >= 0 && lastPts < target - 72000;
-      if (behind !== skipping) { skipping = behind; E.h_skip(behind ? 1 : 0); }
+      // 13.12: маленькое окно без звука («рядом» на 4 окна) — тоже без таких кадров: процессору легче
+      const want = behind || quiet;
+      if (want !== skipping) { skipping = want; E.h_skip(want ? 1 : 0); }
       E.h_send(inBuf, a.data.length, a.pts);
       pull();
       n++;
@@ -76,6 +78,7 @@ onmessage = ev => {
     else if (m.t === 'au') { q.push({ pts: m.pts, cc: m.cc, data: new Uint8Array(m.data) }); if (q.length > 3000) q.splice(0, q.length - 3000); work(); }
     else if (m.t === 'time') { target = m.pts; work(); }
     else if (m.t === 'ret') { if (pool.length < 12) pool.push(m.buf); }
+    else if (m.t === 'quiet') { quiet = !!m.on; }
     else if (m.t === 'flush') { q.length = 0; lastPts = -1; target = -1; curCc = 0; skipping = false; if (E) E.h_skip(0); if (m.gen !== undefined) gen = m.gen; if (E) E.h_flush(); }
   } catch (e) { postMessage({ t: 'error', msg: String(e && e.message || e) }); }
 };
