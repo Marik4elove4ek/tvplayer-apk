@@ -245,7 +245,7 @@ html.a-hc a.btn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
   <details class="rv"><summary data-k="q4"></summary><p data-k="a4"></p></details>
 </div></section>
 <div class="b9"><div class="wrap">
-<section id="a11y-statement" tabindex="-1" aria-labelledby="st-h"><h2 id="st-h"></h2><div id="st-b"></div></section>
+<section id="a11y-statement" tabindex="-1" aria-labelledby="st-h" hidden><h2 id="st-h"></h2><div id="st-b"></div></section>
 <div class="note" data-k="note"></div>
 </div></div>
 </main>
@@ -389,7 +389,9 @@ ap.onkeydown=function(e){if(e.key==='Escape'){openA(false);ab.focus();}};
 ap.onclick=function(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='fs+')S.fs=Math.min(3,S.fs+1);else if(a==='fs-')S.fs=Math.max(0,S.fs-1);else if(a==='reset'){S={fs:0,hc:0,gs:0,ul:0,rf:0};}else S[a]=S[a]?0:1;applyA();};
 applyA();
-document.getElementById('stl').addEventListener('click',function(){setTimeout(function(){document.getElementById('a11y-statement').focus();},0);});
+function stShow(){var sec=document.getElementById('a11y-statement');sec.hidden=false;sec.scrollIntoView({block:'start'});sec.focus({preventScroll:true});}
+document.getElementById('stl').addEventListener('click',function(e){e.preventDefault();if(history.replaceState)history.replaceState(null,'','#a11y-statement');stShow();});
+if(location.hash==='#a11y-statement')setTimeout(stShow,0);
 var l='';
 try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}
 if(!T[l]){
