@@ -21,9 +21,28 @@ BrandingText "Lupo Player"
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "Hebrew"
 
+; 13.12 (Марк): после обновления Лупо иногда стоял на чёрном экране — файлы менялись, пока старая программа
+; ещё не закрылась. Тихое обновление ждёт, пока все окна и процессы Лупо закроются (до 15 секунд), и только потом ставит
+Function WaitLupo
+  StrCpy $R2 0
+  wl_loop:
+    nsExec::ExecToStack 'cmd /c tasklist /FI "IMAGENAME eq Lupo Player.exe" /NH | find /I "Lupo Player.exe"'
+    Pop $R3
+    Pop $R4
+    StrCmp $R3 "0" 0 wl_gone
+    IntOp $R2 $R2 + 1
+    IntCmp $R2 30 wl_kill 0 wl_kill
+    Sleep 500
+    Goto wl_loop
+  wl_kill:
+    nsExec::Exec 'taskkill /F /IM "Lupo Player.exe"'
+    Sleep 1500
+  wl_gone:
+FunctionEnd
 Function .onInit
-  IfSilent 0 +2
-  Sleep 2500
+  IfSilent 0 +3
+  Sleep 1000
+  Call WaitLupo
 FunctionEnd
 Function .onInstSuccess
   IfSilent 0 done

@@ -721,6 +721,9 @@ const Player = (() => {
             const tmo = setTimeout(show, 15000);
             const onPlay = () => {
               el.removeEventListener('playing', onPlay);
+              // 13.12 (Марк): чересстрочные каналы (11, 12, 13, 14, HOT) рисует свой расшифровщик поверх окна —
+              // у самого <video> кадров нет, и окно ждало 15 секунд. Таким окнам картинку показываем сразу
+              if (!el.videoWidth) { clearTimeout(tmo); show(); return; }
               let n = 0;
               const step = () => { if (++n >= 3) { clearTimeout(tmo); show(); } else if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step); else setTimeout(step, 120); };
               if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(step); else setTimeout(step, 120);
