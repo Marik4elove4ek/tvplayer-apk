@@ -1021,6 +1021,7 @@ const Player = (() => {
   }
   function splitAudio(i) {
     if (!video2) return false;
+    if (quadEls.length) return quadAudio(i);
     video.muted = i === 1;
     video2.muted = i !== 1;
     try {

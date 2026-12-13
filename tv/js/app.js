@@ -933,8 +933,31 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.27';
+  const VERSION = '1.28';
   const DESK = window.lupoDesktop || null;
+  if (DESK && DESK.onPip) {
+    const inPip = () => document.documentElement.classList.contains("pip");
+    DESK.onPip((on) => {
+      document.documentElement.classList.toggle("pip", on);
+      try {
+        window.dispatchEvent(new Event("resize"));
+      } catch (e) {
+      }
+    });
+    const eat = (ev) => {
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+    };
+    ["mousedown", "mouseup", "dblclick", "contextmenu", "wheel", "keyup", "keypress"].forEach((n) => window.addEventListener(n, (ev) => {
+      if (inPip()) eat(ev);
+    }, { capture: true, passive: false }));
+    ["click", "keydown"].forEach((n) => window.addEventListener(n, (ev) => {
+      if (inPip()) {
+        eat(ev);
+        if (!ev.repeat) DESK.pip();
+      }
+    }, true));
+  }
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
   (function flexGap() {
@@ -3268,6 +3291,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       return;
     }
     if (shownEl("side") || shownEl("sched") || shownEl("pick") || shownEl("input") || shownEl("doc")) return;
+    if (quadList.length) return;
     ev.stopPropagation();
     if (split >= 0 && Player.splitAudio(tg.id === "video2" ? 1 : 0)) {
       toast(dispName(tg.id === "video2" ? splitList[split] : shown[cur]));
@@ -3288,7 +3312,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     const items = [
       // 13.12 (Марк): один пункт «Смотреть рядом»; на компьютере он спрашивает, сколько окон — 2 или 4
       ...canSplit() ? [{ label: t("split_watch"), act: () => canQuad() ? splitHowMany() : splitPick() }] : [],
-      ...DESK && DESK.pip ? [{ label: t("pip_title"), act: () => DESK.pip() }] : [],
+      ...DESK && DESK.pip ? [{ label: t("pip_title"), act: () => {
+        playerScope();
+        DESK.pip();
+      } }] : [],
       { label: t("size_title"), act: () => sizeMenu(playerScope) },
       { label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) },
       { label: t("audio_track"), act: openAudioMenu },
@@ -4196,23 +4223,6 @@ const DvbSub = /* @__PURE__ */ (() => {
       return true;
     }
     return ![27, 8, 10009, 461].includes(k);
-  }
-  if (DESK && DESK.onPip) {
-    DESK.onPip((on) => document.documentElement.classList.toggle("pip", on));
-    document.addEventListener("click", (ev) => {
-      if (document.documentElement.classList.contains("pip")) {
-        ev.stopPropagation();
-        ev.preventDefault();
-        DESK.pip();
-      }
-    }, true);
-    document.addEventListener("keydown", (ev) => {
-      if (document.documentElement.classList.contains("pip")) {
-        ev.stopPropagation();
-        ev.preventDefault();
-        DESK.pip();
-      }
-    }, true);
   }
   Player.on("splitError", (e) => {
     if (split < 0) return;
