@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.29';
+  const VERSION = '1.30';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -3209,6 +3209,14 @@ const DvbSub = /* @__PURE__ */ (() => {
         $("sched").classList.remove("center");
         playerScope();
       }
+      if (!$("pick").classList.contains("hidden") && Nav.scope() === $("pick") && $("guide").classList.contains("hidden")) {
+        ghostOut("pick");
+        $("pick").classList.add("hidden");
+        $("pick").classList.remove("center");
+        if (quadList.length) quadBack();
+        else if (split >= 0) Nav.setScope($("scr-player"), splitEnd, splitKeys);
+        else playerScope();
+      }
     }, typeof ms === "number" ? ms : 6e4);
   }
   document.addEventListener("keydown", () => armPanelIdle(), true);
@@ -3317,7 +3325,8 @@ const DvbSub = /* @__PURE__ */ (() => {
         DESK.pip();
       } }] : [],
       { label: t("size_title"), act: () => sizeMenu(playerScope) },
-      { label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) },
+      // 13.12 (Марк): на телевизоре (Samsung/LG) в этом меню программы передач нет — она открывается OK
+      ...DESK ? [{ label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) }] : [],
       { label: t("audio_track"), act: openAudioMenu },
       { label: t("choose_subtitles"), act: openSubsMenu },
       { label: t("sleep_title") + ": " + (sleepLeft() ? t("sleep_left", sleepLeft()) : t("off")), act: () => sleepMenu(playerScope) },
