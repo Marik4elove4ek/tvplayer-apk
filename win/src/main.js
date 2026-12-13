@@ -185,28 +185,44 @@ ipcMain.handle('lupo:dl-del', async (e, id) => {
   return true;
 });
 // ---------- 13.12: картинка в картинке — маленькое окно поверх всех окон ----------
-let pipBack = null;
-ipcMain.on('lupo:pip', e => {
-  const w = BrowserWindow.fromWebContents(e.sender); if (!w) return;
-  const { screen } = require('electron');
-  if (!pipBack) {
-    if (w.isFullScreen()) w.setFullScreen(false);
-    pipBack = { bounds: w.getBounds(), max: w.isMaximized() };
-    if (w.isMaximized()) w.unmaximize();
-    const wa = screen.getDisplayMatching(w.getBounds()).workArea;
-    const W = 480, H = 270;
-    w.setMinimumSize(320, 180);
-    w.setBounds({ x: wa.x + wa.width - W - 24, y: wa.y + wa.height - H - 24, width: W, height: H });
-    w.setAlwaysOnTop(true, 'floating');
-    w.webContents.send('lupo:pip-state', true);
-  } else {
-    w.setAlwaysOnTop(false);
-    w.setMinimumSize(640, 360);
-    w.setBounds(pipBack.bounds);
-    if (pipBack.max) w.maximize();
-    pipBack = null;
-    w.webContents.send('lupo:pip-state', false);
-  }
+let pipBack = null, pipBusy = false;
+// 13.12 (Марк): из полного экрана окно выходит не сразу — ждём, пока выйдет, и только потом делаем его маленьким;
+// при возврате — снова полный экран, если он был
+function pipLeaveFs(w) {
+  return new Promise(res => {
+    if (!w.isFullScreen()) return res();
+    let done = false; const fin = () => { if (!done) { done = true; setTimeout(res, 150); } };
+    w.once('leave-full-screen', fin); setTimeout(fin, 1500);
+    w.setFullScreen(false);
+  });
+}
+ipcMain.on('lupo:pip', async e => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w || pipBusy) return;
+  pipBusy = true;
+  try {
+    const { screen } = require('electron');
+    if (!pipBack) {
+      const fs = w.isFullScreen();
+      await pipLeaveFs(w);
+      pipBack = { bounds: w.getNormalBounds ? w.getNormalBounds() : w.getBounds(), max: w.isMaximized(), fs };
+      if (w.isMaximized()) w.unmaximize();
+      const wa = screen.getDisplayMatching(w.getBounds()).workArea;
+      const W = 480, H = 270;
+      w.setMinimumSize(320, 180);
+      w.setBounds({ x: wa.x + wa.width - W - 24, y: wa.y + wa.height - H - 24, width: W, height: H });
+      w.setAlwaysOnTop(true, 'floating');
+      w.webContents.send('lupo:pip-state', true);
+    } else {
+      const b = pipBack; pipBack = null;
+      w.setAlwaysOnTop(false);
+      w.setMinimumSize(640, 360);
+      w.setBounds(b.bounds);
+      if (b.max) w.maximize();
+      if (b.fs) w.setFullScreen(true);
+      w.focus(); w.webContents.focus();
+      w.webContents.send('lupo:pip-state', false);
+    }
+  } finally { setTimeout(() => { pipBusy = false; }, 300); }
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {

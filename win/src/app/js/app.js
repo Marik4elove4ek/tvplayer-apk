@@ -751,9 +751,26 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.26';
+  const VERSION = '1.28';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
+  // ---------- 13.12: картинка в картинке (компьютер): маленькое окно поверх всех окон ----------
+  // В маленьком окне — только видео; щелчок по нему или любая клавиша возвращают обычное окно.
+  // Слушаем раньше всех остальных обработчиков (13.12, Марк: после возврата кнопки не работали — щелчок и клавиши
+  // в маленьком окне успевали дойти до плеера: удержание мыши открывало скрытое меню, и оно забирало клавиши)
+  if (DESK && DESK.onPip) {
+    const inPip = () => document.documentElement.classList.contains('pip');
+    DESK.onPip(on => {
+      document.documentElement.classList.toggle('pip', on);
+      // размер окна поменялся — видео и картинка своего расшифровщика встают по новому месту
+      try { window.dispatchEvent(new Event('resize')); } catch (e) { }
+    });
+    const eat = ev => { ev.stopImmediatePropagation(); ev.preventDefault(); };
+    ['mousedown', 'mouseup', 'dblclick', 'contextmenu', 'wheel', 'keyup', 'keypress'].forEach(n =>
+      window.addEventListener(n, ev => { if (inPip()) eat(ev); }, { capture: true, passive: false }));
+    ['click', 'keydown'].forEach(n =>
+      window.addEventListener(n, ev => { if (inPip()) { eat(ev); if (!ev.repeat) DESK.pip(); } }, true));
+  }
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = 'support@lupoplayer.com'; // почта поддержки в настройках (3.12)
   // Если телевизор даёт странице не 1920 точек в ширину, вся страница уменьшается под экран — ничего не обрезается
@@ -2511,6 +2528,8 @@ const DvbSub = (() => {
       return;
     }
     if (shownEl('side') || shownEl('sched') || shownEl('pick') || shownEl('input') || shownEl('doc')) return;
+    // 13.12 (Марк): 4 окна — щелчок разбирает свой обработчик (выбор окна, повторный щелчок — список каналов), для всех окон одинаково
+    if (quadList.length) return;
     ev.stopPropagation();
     // «Смотреть рядом»: щелчок по половине — звук с неё
     if (split >= 0 && Player.splitAudio(tg.id === 'video2' ? 1 : 0)) { toast(dispName(tg.id === 'video2' ? splitList[split] : shown[cur])); return; }
@@ -2532,7 +2551,7 @@ const DvbSub = (() => {
     const items = [
       // 13.12 (Марк): один пункт «Смотреть рядом»; на компьютере он спрашивает, сколько окон — 2 или 4
       ...(canSplit() ? [{ label: t('split_watch'), act: () => (canQuad() ? splitHowMany() : splitPick()) }] : []),
-      ...(DESK && DESK.pip ? [{ label: t('pip_title'), act: () => DESK.pip() }] : []),
+      ...(DESK && DESK.pip ? [{ label: t('pip_title'), act: () => { playerScope(); DESK.pip(); } }] : []),
       { label: t('size_title'), act: () => sizeMenu(playerScope) },
       { label: t('schedule_title'), act: () => c && openSchedule(c, playerScope) },
       { label: t('audio_track'), act: openAudioMenu },
@@ -3197,13 +3216,6 @@ const DvbSub = (() => {
       return true;
     }
     return ![27, 8, 10009, 461].includes(k);
-  }
-  // ---------- 13.12: картинка в картинке (компьютер): маленькое окно поверх всех окон ----------
-  // В маленьком окне — только видео; щелчок по нему или любая клавиша возвращают обычное окно
-  if (DESK && DESK.onPip) {
-    DESK.onPip(on => document.documentElement.classList.toggle('pip', on));
-    document.addEventListener('click', ev => { if (document.documentElement.classList.contains('pip')) { ev.stopPropagation(); ev.preventDefault(); DESK.pip(); } }, true);
-    document.addEventListener('keydown', ev => { if (document.documentElement.classList.contains('pip')) { ev.stopPropagation(); ev.preventDefault(); DESK.pip(); } }, true);
   }
   // Второй видеоресурс телевизор не дал — пробуем правый канал через браузерный плеер; не вышло и так — сообщаем
   Player.on('splitError', e => {

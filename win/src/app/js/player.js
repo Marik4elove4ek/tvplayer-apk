@@ -601,6 +601,8 @@ const Player = (() => {
   // Звук в «Смотреть рядом»: 0 — левая половина, 1 — правая (браузерные плееры; у родного плеера Samsung звук всегда слева)
   function splitAudio(i) {
     if (!video2) return false;
+    // 13.12 (Марк): в 4 окнах звук только у одного окна — сверху и снизу одновременно не бывает
+    if (quadEls.length) return quadAudio(i);
     video.muted = i === 1; video2.muted = i !== 1;
     try { video.volume = video2.volume = Math.max(video.volume, video2.volume); } catch (e) { }
     document.documentElement.classList.toggle('split-right-audio', i === 1);
