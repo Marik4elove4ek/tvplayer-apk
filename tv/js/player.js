@@ -1207,6 +1207,11 @@ const Player = (() => {
             const tmo = setTimeout(show, 15e3);
             const onPlay = () => {
               el.removeEventListener("playing", onPlay);
+              if (!el.videoWidth) {
+                clearTimeout(tmo);
+                show();
+                return;
+              }
               let n = 0;
               const step = () => {
                 if (++n >= 3) {
