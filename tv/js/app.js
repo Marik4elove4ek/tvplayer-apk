@@ -660,6 +660,95 @@ const DvbSub = /* @__PURE__ */ (() => {
     }, back, 6, true);
   }
   $("btn-code-tab").onclick = openCode;
+  let qrGen = 0;
+  async function qrGet(url) {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 15e3);
+    try {
+      const r = await fetch(url, { cache: "no-store", signal: ac.signal });
+      return r.ok ? await r.json() : null;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+  function qrCanvas(rows, px) {
+    const n = rows.length, quiet = 4, cells = n + quiet * 2, sc = Math.max(1, Math.floor(px / cells));
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = cells * sc;
+    cv.style.cssText = "display:block;margin:0 auto 18px;width:" + cells * sc + "px;height:" + cells * sc + "px;border-radius:12px";
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = "#000";
+    rows.forEach((line, r) => {
+      for (let c = 0; c < line.length; c++) if (line[c] === "1") g.fillRect((c + quiet) * sc, (r + quiet) * sc, sc, sc);
+    });
+    return cv;
+  }
+  async function openQrAdd() {
+    const gen = ++qrGen;
+    const back = () => {
+      qrGen++;
+      openAdd(editing);
+    };
+    doc(t("qr_add"), t("checking"), back, [[t("cancel"), back]]);
+    while (gen === qrGen) {
+      const st = await qrGet("https://lupoplayer.com/qr/new");
+      if (gen !== qrGen) return;
+      if (!st || !/^\d{6}$/.test(st.code || "") || !Array.isArray(st.matrix)) {
+        $("doc-text").textContent = t("code_err_net");
+        return;
+      }
+      const box = $("doc-text");
+      box.textContent = "";
+      box.appendChild(qrCanvas(st.matrix, 300));
+      const code2 = document.createElement("div");
+      code2.style.cssText = "text-align:center;font-size:46px;letter-spacing:10px;font-weight:700;direction:ltr";
+      code2.textContent = st.code.slice(0, 3) + " " + st.code.slice(3);
+      box.appendChild(code2);
+      const hint = document.createElement("div");
+      hint.style.cssText = "text-align:center;margin-top:10px";
+      hint.textContent = t("qr_hint") + "\n\n" + t("qr_waiting");
+      box.appendChild(hint);
+      const until = Date.now() + 14 * 6e4;
+      let expired = false;
+      while (gen === qrGen && Date.now() < until) {
+        await new Promise((r2) => setTimeout(r2, 2e3));
+        if (gen !== qrGen) return;
+        const r = await qrGet("https://lupoplayer.com/qr/poll?c=" + st.code + "&s=" + encodeURIComponent(st.secret));
+        if (gen !== qrGen) return;
+        if (r && r.state === "done" && r.data) {
+          qrGen++;
+          $("doc").classList.add("hidden");
+          qrFill(r.data);
+          return;
+        }
+        if (r && r.state === "expired") {
+          expired = true;
+          break;
+        }
+      }
+      if (!expired && gen !== qrGen) return;
+    }
+  }
+  function qrFill(d) {
+    openAdd(editing);
+    if (d.name) $("f-name").value = String(d.name);
+    if (d.type === "xtream") {
+      setType("xtream");
+      $("f-server").value = String(d.server || "");
+      $("f-user").value = String(d.user || "");
+      $("f-pass").value = String(d.pass || "");
+    } else {
+      setType("m3u");
+      $("f-url").value = String(d.url || "");
+      if (d.epg) $("f-epg").value = String(d.epg);
+    }
+    $("btn-save").click();
+  }
+  $("btn-qr-tab").onclick = openQrAdd;
   $("btn-code-cancel").onclick = () => {
     if (!codeBusy) openAdd();
   };
@@ -844,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.25';
+  const VERSION = '1.26';
   const DESK = window.lupoDesktop || null;
   const SHOWN_VERSION = DESK && DESK.version ? DESK.version : VERSION;
   const SUPPORT_EMAIL = "support@lupoplayer.com";
@@ -974,6 +1063,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         openSettings("vol");
       }]],
       ["parental", t("st_parental"), t(Store.parental() ? "on" : "off"), () => chooseParental(again("parental"))],
+      ["profile", t("st_profile"), profileName(activeProfile()), () => chooseProfile(again("profile"))],
       ["backup", t("set_backup"), t("st_backup_value"), () => pick(
         t("set_backup"),
         [{ label: t("backup_save") }, { label: t("backup_restore") }],
@@ -3197,6 +3287,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     const c = shown[cur];
     const items = [
       ...canSplit() ? [{ label: t("split_watch"), act: () => splitPick() }] : [],
+      // 13.12: программа для компьютера — 3–4 окна сразу и маленькое окно поверх всех окон
+      ...canQuad() ? [{ label: t("quad_watch", Math.min(4, shown.length)), act: () => quadStart() }] : [],
+      ...DESK && DESK.pip ? [{ label: t("pip_title"), act: () => DESK.pip() }] : [],
       { label: t("size_title"), act: () => sizeMenu(playerScope) },
       { label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) },
       { label: t("audio_track"), act: openAudioMenu },
@@ -3349,6 +3442,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       Nav.focus($("vod-cats").firstChild);
     }));
     add(t("vod_all") + "  (" + vodList.items.length + ")", vodCat === null && !vodQuery, () => vodPickCat(null), "all");
+    if (DESK && DESK.dls) add("⬇  " + t("dl_title"), false, () => deskDownloads(() => {
+      Nav.setScope($("scr-vod"), vodBack, vodKeys);
+      vodFocusCat("dl");
+    }), "dl");
     const pre = (c) => {
       const i = c.name.indexOf("|");
       return i > 0 ? c.name.slice(0, i).trim() : "";
@@ -3566,12 +3663,24 @@ const DvbSub = /* @__PURE__ */ (() => {
     vodStatus("");
     const i = info || {};
     const meta = [x.year, x.rating ? "★ " + x.rating : "", i.duration || "", i.genre || ""].filter(Boolean).join("   ·   ");
-    const plot = String(i.plot || i.description || "").trim();
+    const who = [i.director ? t("vod_director", String(i.director).trim()) : "", i.cast || i.actors ? t("vod_cast", String(i.cast || i.actors).trim().slice(0, 220)) : ""].filter(Boolean).join("\n");
+    const plot = [String(i.plot || i.description || "").trim(), who].filter(Boolean).join("\n\n");
+    const big = [i.cover_big, i.movie_image, i.cover].find((u) => /^https?:/.test(u || ""));
+    const xi = big ? Object.assign({}, x, { poster: big }) : x;
+    const yt = vodTrailer(i);
+    const extra = [];
+    if (yt && DESK) extra.push(["▶  " + t("vod_trailer"), () => {
+      try {
+        window.open("https://www.youtube.com/watch?v=" + yt);
+      } catch (e) {
+      }
+    }]);
     if (vodKind !== "series") {
       const url = vodUrl("movie", x.id, x.ext);
       const at = vodPos(url);
       const btns2 = at > 0 ? [[t("vod_resume", timeText(at)), () => vodPlay(x, [url], [x.name], 0, null, at)], [t("vod_from_start"), () => vodPlay(x, [url], [x.name], 0, null, 0)]] : [[t("vod_watch"), () => vodPlay(x, [url], [x.name], 0, null, 0)]];
-      vodInfo(x, meta, plot, btns2);
+      if (DESK && DESK.dl) extra.push(["⬇  " + t("dl_download"), () => deskDownload(url, x.name)]);
+      vodInfo(xi, meta, plot, btns2.concat(extra));
       return;
     }
     if (!episodes.length) {
@@ -3623,7 +3732,55 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
       )]);
     });
-    vodInfo(x, meta, plot, btns);
+    if (DESK && DESK.dl) btns.push(["⬇  " + t("dl_episode"), () => pick(
+      t("dl_episode"),
+      episodes.map((e, j) => ({ label: titles[j] })),
+      (k) => {
+        deskDownload(urls[k], titles[k]);
+        Nav.setScope($("vodinfo"), infoBack);
+        Nav.focus($("vi-list").firstChild);
+      },
+      () => {
+        Nav.setScope($("vodinfo"), infoBack);
+        Nav.focus($("vi-list").firstChild);
+      }
+    )]);
+    vodInfo(xi, meta, plot, btns.concat(extra));
+  }
+  function vodTrailer(i) {
+    const raw = String(i.youtube_trailer || i.trailer || "").trim();
+    if (!raw) return "";
+    const m = /(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/.exec(raw);
+    return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(raw) ? raw : "";
+  }
+  async function deskDownload(url, title) {
+    try {
+      const r = await DESK.dl(url, title);
+      toast(r === "exists" ? t("dl_already") : r === "ok" ? t("dl_started", title) : t("dl_unavailable"));
+    } catch (e) {
+      toast(t("dl_unavailable"));
+    }
+  }
+  async function deskDownloads(back) {
+    let list = [];
+    try {
+      list = await DESK.dls();
+    } catch (e) {
+    }
+    if (!list.length) return doc(t("dl_title"), t("dl_empty"), back);
+    pick(t("dl_title"), list.map((d) => ({ label: d.title + "   —   " + (d.state === "done" ? t("dl_done") : d.state === "failed" ? t("dl_failed") : (d.total ? Math.floor(d.got * 100 / d.total) : 0) + "%") })), (i) => {
+      const d = list[i];
+      const acts = [];
+      if (d.state === "done") acts.push([t("vod_watch"), () => vodPlay({ id: "dl", name: d.title }, [d.url], [d.title], 0, null, 0)]);
+      acts.push([t("dl_delete"), async () => {
+        try {
+          await DESK.dlDel(d.id);
+        } catch (e) {
+        }
+        deskDownloads(back);
+      }]);
+      pick(d.title, acts.map((a) => ({ label: a[0] })), (k) => acts[k][1](), () => deskDownloads(back));
+    }, back);
   }
   function vodPlay(item, urls, titles, idx, epIds, at) {
     $("vodinfo").classList.add("hidden");
@@ -3846,9 +4003,125 @@ const DvbSub = /* @__PURE__ */ (() => {
     clearTimeout(splitCheck);
     splitRun++;
     split = -1;
+    quadList = [];
     Player.splitStop();
     playerScope();
     play(cur);
+  }
+  let quadList = [], quadSel = 0;
+  function canQuad() {
+    return !!DESK && canSplit() && shown.length >= 3;
+  }
+  function quadCh(k) {
+    const q = quadList[k];
+    return q && q.list[q.j];
+  }
+  function quadStart() {
+    const n = Math.min(4, shown.length);
+    quadList = [];
+    for (let k = 0; k < n; k++) quadList.push({ list: shown, j: (cur + k) % shown.length });
+    splitList = shown;
+    split = quadList[1].j;
+    splitMode = "web2";
+    cancelPending();
+    Radio.hide();
+    $("bar").classList.add("hidden");
+    Player.quad(quadList.map((q, k) => k === 0 ? streamUrl(shown[cur]) : q.list[q.j].url));
+    quadSel = 0;
+    ["video", "video2", "video3", "video4"].forEach((id, k) => {
+      const el = $(id);
+      if (!el) return;
+      el.onclick = (ev) => {
+        if (!quadList.length) return;
+        ev.stopPropagation();
+        quadSelect(k);
+      };
+      el.ondblclick = (ev) => {
+        if (!quadList.length) return;
+        ev.stopPropagation();
+        quadSel = k;
+        quadFull();
+      };
+    });
+    Nav.setScope($("scr-player"), splitEnd, quadKeys);
+    toast(quadList.map((q, k) => dispName(quadCh(k))).join("  |  "));
+    splitRecheck();
+  }
+  function quadSelect(k) {
+    if (!quadList.length) return;
+    quadSel = (k + quadList.length) % quadList.length;
+    Player.quadAudio(quadSel);
+    toast(dispName(quadCh(quadSel)));
+  }
+  function quadFull() {
+    const q = quadList[quadSel], c = quadCh(quadSel);
+    clearTimeout(splitCheck);
+    splitRun++;
+    split = -1;
+    quadList = [];
+    Player.splitStop();
+    playerScope();
+    let i = shown.indexOf(c);
+    if (i < 0 && q) {
+      setShown(q.list);
+      i = shown.indexOf(c);
+    }
+    play(i < 0 ? cur : i);
+  }
+  function quadKeys(e) {
+    const k = e.keyCode;
+    if (k === 37 || k === 39) {
+      quadSelect(quadSel + (k === 39 ? 1 : -1));
+      return true;
+    }
+    if (k === 38 || k === 427 || k === 40 || k === 428) {
+      const up = k === 38 || k === 427;
+      const q = quadList[quadSel];
+      const busy = quadList.map((x, m) => m === quadSel ? null : quadCh(m));
+      let j = q.j, guard = q.list.length;
+      do {
+        j = (j + (up ? 1 : -1) + q.list.length) % q.list.length;
+      } while (guard-- > 0 && (busy.includes(q.list[j]) || needsPin(q.list[j])) && q.list.length > 1);
+      if (needsPin(q.list[j]) || busy.includes(q.list[j])) return true;
+      q.j = j;
+      if (quadSel === 0) {
+        cur = j;
+        playingCh = shown[cur];
+        try {
+          Store.saveLast({ pl: pl.id, group, name: shown[cur].name, url: shown[cur].url });
+        } catch (x) {
+        }
+        Player.splitReplace(0, streamUrl(shown[cur]));
+      } else {
+        if (quadSel === 1) split = j;
+        Player.splitReplace(quadSel, q.list[j].url);
+      }
+      toast(dispName(q.list[j]));
+      splitRecheck();
+      return true;
+    }
+    if (k === 13) {
+      quadFull();
+      return true;
+    }
+    return ![27, 8, 10009, 461].includes(k);
+  }
+  if (DESK && DESK.onPip) {
+    DESK.onPip((on) => document.documentElement.classList.toggle("pip", on));
+    document.addEventListener("click", (ev) => {
+      if (document.documentElement.classList.contains("pip")) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        DESK.pip();
+      }
+    }, true);
+    document.addEventListener("keydown", (ev) => {
+      if (document.documentElement.classList.contains("pip")) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        DESK.pip();
+      }
+    }, true);
   }
   Player.on("splitError", (e) => {
     if (split < 0) return;
@@ -6358,6 +6631,117 @@ const DvbSub = /* @__PURE__ */ (() => {
         back();
       }
     }, back));
+  }
+  function allProfiles() {
+    const m = Store.mainProfile() || {};
+    return [{ id: "", name: m.name || "", kids: false, pin: m.pin || null }].concat(Store.profiles().filter((x) => x && x.id));
+  }
+  function activeProfile() {
+    const id = Store.profileId();
+    return allProfiles().find((x) => x.id === id) || allProfiles()[0];
+  }
+  function profileName(p) {
+    return p.name || (p.id ? "" : t("profile_main")) || t("profile_main");
+  }
+  function profileLabel(p) {
+    return profileName(p) + (p.kids ? " · " + t("profile_kids") : "") + (p.pin ? " 🔒" : "");
+  }
+  function saveProfile(p) {
+    if (!p.id) {
+      Store.saveMainProfile({ name: p.name || "", pin: p.pin || null });
+      return;
+    }
+    Store.saveProfiles(Store.profiles().map((x) => x.id === p.id ? p : x));
+  }
+  function askProfilePin(p, then, back) {
+    inputDialog(t("profile_enter_pin", profileName(p)), "", "pin", (v, err) => {
+      if (Date.now() < pinLockUntil) {
+        err(t("pin_wait", Math.ceil((pinLockUntil - Date.now()) / 1e3)));
+        return false;
+      }
+      if (v !== p.pin) {
+        if (++pinFails >= 5) {
+          pinFails = 0;
+          pinLockUntil = Date.now() + 6e4;
+          err(t("pin_wait", 60));
+        } else err(t("pin_wrong"));
+        return false;
+      }
+      pinFails = 0;
+      setTimeout(then, 0);
+    }, back, 4);
+  }
+  function switchProfile(p, back) {
+    if (p.id === activeProfile().id) return back();
+    const go = () => {
+      Store.saveProfileId(p.id);
+      toast(t("profile_switched", profileName(p)));
+      setTimeout(() => location.reload(), 600);
+    };
+    if (p.pin) return askProfilePin(p, go, back);
+    if (activeProfile().kids && !p.kids && Store.pin()) return checkPin(go, back);
+    go();
+  }
+  function chooseProfile(back) {
+    const list = allProfiles(), cur2 = activeProfile();
+    const items = list.map((p) => ({ label: profileLabel(p), on: p.id === cur2.id }));
+    items.push({ label: "+ " + t("profile_add") }, { label: t("profile_edit") });
+    pick(t("st_profile"), items, (i) => {
+      if (i < list.length) return switchProfile(list[i], back);
+      if (cur2.kids) {
+        toast(t("profile_kids_blocked"));
+        return back();
+      }
+      if (i === list.length) return addProfile(back);
+      pick(t("profile_edit"), list.map((p) => ({ label: profileLabel(p) })), (j) => editProfile(list[j].id, back), back);
+    }, back);
+  }
+  function addProfile(back) {
+    inputDialog(t("profile_name"), "", false, (v) => {
+      if (!v) return false;
+      const id = Math.random().toString(16).slice(2, 10);
+      Store.saveProfiles(Store.profiles().concat([{ id, name: v.slice(0, 40), kids: false, pin: null }]));
+      setTimeout(() => editProfile(id, back), 0);
+    }, back);
+  }
+  function editProfile(id, back) {
+    const p = allProfiles().find((x) => x.id === id);
+    if (!p) return back();
+    const again = () => editProfile(id, back);
+    const items = [[t("profile_name") + ": " + profileName(p), () => inputDialog(t("profile_name"), profileName(p), false, (v) => {
+      if (!v) return false;
+      p.name = v.slice(0, 40);
+      saveProfile(p);
+      setTimeout(again, 0);
+    }, again)]];
+    if (id) items.push([t("profile_kids_mode") + ": " + t(p.kids ? "on" : "off"), () => {
+      p.kids = !p.kids;
+      saveProfile(p);
+      again();
+    }]);
+    if (p.pin) items.push([t("profile_remove_pin"), () => askProfilePin(p, () => {
+      p.pin = null;
+      saveProfile(p);
+      again();
+    }, again)]);
+    else items.push([t("profile_set_pin"), () => newPin((v) => {
+      p.pin = v;
+      saveProfile(p);
+      again();
+    }, again)]);
+    if (id && id !== activeProfile().id) items.push([t("profile_delete"), () => ask(t("profile_delete_confirm", profileName(p)), t("profile_delete"), () => {
+      const del = () => {
+        Store.saveProfiles(Store.profiles().filter((x) => x.id !== id));
+        try {
+          ["fav@" + id, "last@" + id].forEach((k) => localStorage.removeItem("lupo." + k));
+        } catch (e) {
+        }
+        back();
+      };
+      if (p.pin) askProfilePin(p, del, again);
+      else del();
+    }, again)]);
+    pick(profileLabel(p), items.map((x) => ({ label: x[0] })), (i) => items[i][1](), back);
   }
   function chooseParental(back) {
     const toggle = () => {
