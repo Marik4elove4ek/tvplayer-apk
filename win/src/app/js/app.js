@@ -751,7 +751,7 @@ const DvbSub = (() => {
   const LANGS = [['en', 'English'], ['ru', 'Русский'], ['he', 'עברית'], ['fr', 'Français'], ['ar', 'العربية'],
     ['it', 'Italiano'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文'],
     ['uk', 'Українська'], ['bg', 'Български'], ['cs', 'Čeština'], ['pl', 'Polski'], ['kk', 'Қазақша'], ['uz', 'Oʻzbekcha']];
-  const VERSION = '1.29';
+  const VERSION = '1.34';
   // Программа для компьютера: у неё один общий номер версии и одно обновление (установщик Windows), см. lupo-win/preload.js
   const DESK = window.lupoDesktop || null;
   // ---------- 13.12: картинка в картинке (компьютер): маленькое окно поверх всех окон ----------
@@ -2464,6 +2464,11 @@ const DvbSub = (() => {
       // переименование — их нельзя оставлять на экране без пульта
       if (!$('side').classList.contains('hidden') && !moving && !splitPending && Nav.scope() === $('side')) closeSide();
       if (!$('sched').classList.contains('hidden') && Nav.scope() === $('sched')) { ghostOut('sched'); $('sched').classList.add('hidden'); $('sched').classList.remove('center'); playerScope(); }
+      // 13.12 (Марк): меню на видео (удерживать OK: размер экрана, звук, субтитры, таймер…) тоже уходит через минуту
+      if (!$('pick').classList.contains('hidden') && Nav.scope() === $('pick') && $('guide').classList.contains('hidden')) {
+        ghostOut('pick'); $('pick').classList.add('hidden'); $('pick').classList.remove('center');
+        if (quadList.length) quadBack(); else if (split >= 0) Nav.setScope($('scr-player'), splitEnd, splitKeys); else playerScope();
+      }
     }, typeof ms === 'number' ? ms : 60000);
   }
   document.addEventListener('keydown', () => armPanelIdle(), true);
@@ -2553,7 +2558,8 @@ const DvbSub = (() => {
       ...(canSplit() ? [{ label: t('split_watch'), act: () => (canQuad() ? splitHowMany() : splitPick()) }] : []),
       ...(DESK && DESK.pip ? [{ label: t('pip_title'), act: () => { playerScope(); DESK.pip(); } }] : []),
       { label: t('size_title'), act: () => sizeMenu(playerScope) },
-      { label: t('schedule_title'), act: () => c && openSchedule(c, playerScope) },
+      // 13.12 (Марк): на телевизоре (Samsung/LG) в этом меню программы передач нет — она открывается OK
+      ...(DESK ? [{ label: t('schedule_title'), act: () => c && openSchedule(c, playerScope) }] : []),
       { label: t('audio_track'), act: openAudioMenu },
       { label: t('choose_subtitles'), act: openSubsMenu },
       { label: t('sleep_title') + ': ' + (sleepLeft() ? t('sleep_left', sleepLeft()) : t('off')), act: () => sleepMenu(playerScope) },
@@ -3332,9 +3338,44 @@ const DvbSub = (() => {
   let arch = null, archT0 = 0, pendingSeek = 0, seekTimer = null;
   function streamUrl(c) {
     archT0 = Date.now();
+    // 14.12: канал с Одноклассников / VK — играет свежий адрес эфира, и видео просим как тот же «браузер», что получил адрес
+    if (!arch && OkLive.isMark(c.url)) { Player.setUa(OkLive.UA); return OkLive.fresh(c.url) || c.url; }
     Player.setUa(c.ua);
     return arch ? (Catchup.url(c, arch.p, arch.from) || c.url) : c.url;
   }
+  // ---------- 14.12: каналы Одноклассников и VK (как в Android, OkLive.kt) ----------
+  // В плейлисте стоит постоянная метка ok://<номер видео> или vk://<владелец>_<номер>; живой адрес эфира привязан к зрителю
+  // и живёт около суток, поэтому перед показом его берём заново (не реже раза в 6 часов). Без посредника и чужого трафика
+  const OkLive = (() => {
+    const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+    const KEEP = 6 * 3600 * 1000, cache = new Map(), failed = new Map();
+    const isMark = u => /^(ok|vk):\/\//i.test(u || '');
+    const fresh = u => { const h = cache.get(u); return h && Date.now() - h.t < KEEP ? h.u : null; };
+    const unesc = x => x.split('\\/').join('/').split('\\u0026').join('&');
+    async function post(url, body) {
+      const r = await fetch(url, { method: 'POST', credentials: 'omit', cache: 'no-store',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' }, body });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }
+    async function resolve(mark) {
+      let m, x = null;
+      if ((m = /^ok:\/\/(\d+)$/i.exec(mark))) {
+        const t = await post('https://ok.ru/dk?cmd=videoPlayerMetadata&mid=' + m[1], '');
+        x = /"hlsMasterPlaylistUrl"\s*:\s*"([^"]+)"/.exec(t);
+      } else if ((m = /^vk:\/\/(-?\d+_\d+)$/i.exec(mark))) {
+        const t = await post('https://vkvideo.ru/al_video.php?act=show', 'act=show&al=1&video=' + m[1] + '&autoplay=0');
+        x = /"hls_live"\s*:\s*"([^"]+)"/.exec(t) || /"hls"\s*:\s*"([^"]+)"/.exec(t);
+      }
+      const u = x ? unesc(x[1]) : null;
+      if (u) { cache.set(mark, { u, t: Date.now() }); failed.delete(mark); } else failed.set(mark, Date.now());
+      return u;
+    }
+    // Свежий адрес нужен, и недавно (20 с) не было неудачи — иначе канал идёт обычным путём и показывает свою ошибку
+    const needs = u => isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 20000;
+    return { UA, isMark, fresh, needs, resolve };
+  })();
+  let okToken = 0;
   // Прошедшая передача: из архива, если он есть у канала
   function playArchive(i, p) {
     const c = shown[i];
@@ -3968,6 +4009,19 @@ const DvbSub = (() => {
     if (at) arch = { p: arch.p, from: at };
     else { arch = null; clearTimeout(seekTimer); pendingSeek = 0; }
     $('pl-spinner').classList.remove('hidden');
+    if (!arch && OkLive.needs(c.url)) {
+      // Сначала свежий адрес эфира (доли секунды), потом канал запускается как обычно
+      const tok = ++okToken;
+      Player.stop();
+      OkLive.resolve(c.url).catch(() => null).then(u => {
+        if (tok !== okToken || playingCh !== c || screen !== 'player') return;
+        if (!u) Store.addLog(new Date().toLocaleString(LANG) + ' — ' + c.name + '\nOK/VK: live address not received');
+        play(cur, a);
+      });
+      showBar();
+      return;
+    }
+    okToken++;
     const url = streamUrl(c);
     startChannel(c, url);
     armRetry(c, url);

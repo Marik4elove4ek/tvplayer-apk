@@ -385,10 +385,10 @@ const Player = (() => {
       // Запас перед началом и после «подгрузки»: у Samsung по умолчанию после подгрузки всего ~4 с —
       // это один кусочек эфира, и поток снова встаёт. После подгрузки набираем вдвое больше
       // Эфир (не фильм/сериал): кусочки по 6 с, а запас перед началом всего 4 с — плеер стартует вплотную к «живому» краю,
-      // первый же неровный кусок его останавливает (у Android запас 8–10 с). Для эфира берём не меньше 12 с перед началом и 16 с после подгрузки
+      // первый же неровный кусок его останавливает (у Android запас 8–10 с). Для эфира берём не меньше 8 с перед началом и 12 с после подгрузки (Марк 13.12: 12 с слишком долго, каналы стартовали за 8–10 с)
       const live = !/\/(movie|series)\//i.test(url);
-      try { av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', live ? Math.max(12, BUF[buffer]) : BUF[buffer]); } catch (e) { }
-      try { av.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', live ? Math.max(16, BUF[buffer] * 2) : Math.max(8, BUF[buffer] * 2)); } catch (e) { }
+      try { av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', live ? Math.max(8, BUF[buffer]) : BUF[buffer]); } catch (e) { }
+      try { av.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', live ? Math.max(12, BUF[buffer] * 2) : Math.max(8, BUF[buffer] * 2)); } catch (e) { }
       av.setListener({
         onbufferingstart() { if (my === token) { avBuf = true; emit('buffering', true); } },
         onbufferingcomplete() { if (my === token) { avBuf = false; emit('buffering', false); if (playing && !sized) { sized = true; applySize(); if (!videoHidden) avRect(); } } },

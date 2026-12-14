@@ -97,11 +97,18 @@ const M3U = (() => {
   // Каналы сайта Ritsa: телевизор не умеет передавать сайту Referer, поэтому смотрим их
   // через посредника (воркер Cloudflare), который добавляет нужные заголовки сам
   const PROXY = 'https://lupo-ritsa.kobozevmark.workers.dev';
+  const PROXY2 = 'https://lupo-proxy.vercel.app';
   // Через посредника идут только каналы этих сайтов (им нужен Referer, который телевизор передать не умеет).
   // Каналы с Referer других сайтов — из любых плейлистов пользователя — через посредника НЕ идут: в их адресах
   // бывают логин и пароль подписки, и им нечего делать на чужом сервере (проверка безопасности 23.11)
   const PROXY_REFS = ['ritsatv.ru', 'gtrkvainah.ru'];
   function fixUrl(u, line) {
+    // oklive2 / vlive2 (Ritsa TV, Mafi2a TV, Europa Plus TV…): Ritsa режет адреса Cloudflare, поэтому их ведёт отдельный
+    // посредник на Vercel (не Cloudflare): он ставит Referer сам и отдаёт список с полными адресами кусков (okcdn)
+    if (/^https:\/\/ritsatv\.ru\/(oklive2|vlive2)\/[\w-]+\/\d+$/.test(u)) return PROXY2 + u.slice('https://ritsatv.ru'.length);
+    // Официальный эфир Europa Plus TV (europaplustv.com): сайт отдаёт поток только с Referer сайта — телевизор его не передаёт,
+    // поэтому список (но не куски видео) берётся через посредника на Vercel
+    if (/^https:\/\/[\w-]+\.cdnvideo\.ru\/europaplus\//.test(u)) return PROXY2 + '/api/ritsa?u=' + encodeURIComponent(u);
     if (u.indexOf('https://ritsatv.ru') === 0) return PROXY + u.slice('https://ritsatv.ru'.length);
     const m = /\|.*?Referer=([^&|]+)/i.exec(line || '');
     if (!m) return u;

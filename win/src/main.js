@@ -73,6 +73,18 @@ function create() {
     },
   });
   Menu.setApplicationMenu(null);
+  // 14.12: каналы Одноклассников и VK — адрес эфира и само видео сервер отдаёт только тому же «браузеру», поэтому запросы
+  // к ним идут с одним User-Agent и Referer сайта (как в Android 2.93)
+  const OK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+  win.webContents.session.webRequest.onBeforeSendHeaders(
+    { urls: ['*://ok.ru/*', '*://*.ok.ru/*', '*://*.okcdn.ru/*', '*://vkvideo.ru/*', '*://*.vkvideo.ru/*', '*://*.vkuser.net/*', '*://*.vk.com/*'] },
+    (d, cb) => {
+      const h = d.requestHeaders, vk = /vkvideo\.ru|vkuser|vk\.com|\/\/vk[\w-]*\.okcdn\.ru/.test(d.url);
+      h['User-Agent'] = OK_UA;
+      if (/(^|\.)(ok\.ru|vkvideo\.ru)\//.test(d.url.replace(/^https?:\/\//, ''))) { h.Referer = vk ? 'https://vkvideo.ru/' : 'https://ok.ru/'; h.Origin = vk ? 'https://vkvideo.ru' : 'https://ok.ru'; }
+      else { h.Referer = vk ? 'https://vkvideo.ru/' : 'https://ok.ru/'; h.Origin = vk ? 'https://vkvideo.ru' : 'https://ok.ru'; }
+      cb({ requestHeaders: h });
+    });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // Терпеливый HLS для каналов с медленным стартом (вставляется в страницу до загрузки плеера)
   // ac3.js — звук Dolby (AC-3), идёт перед основной вставкой: та подключает его к плееру HLS
