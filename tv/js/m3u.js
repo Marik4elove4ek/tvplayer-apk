@@ -118,6 +118,7 @@ const M3U = /* @__PURE__ */ (() => {
   const PROXY_REFS = ["ritsatv.ru", "gtrkvainah.ru"];
   function fixUrl(u, line) {
     if (/^https:\/\/ritsatv\.ru\/(oklive2|vlive2)\/[\w-]+\/\d+$/.test(u)) return PROXY2 + u.slice("https://ritsatv.ru".length);
+    if (/^https:\/\/[\w-]+\.cdnvideo\.ru\/europaplus\//.test(u)) return PROXY2 + "/api/ritsa?u=" + encodeURIComponent(u);
     if (u.indexOf("https://ritsatv.ru") === 0) return PROXY + u.slice("https://ritsatv.ru".length);
     const m = /\|.*?Referer=([^&|]+)/i.exec(line || "");
     if (!m) return u;
