@@ -628,7 +628,7 @@ async function chanApi(q, env) {
     if (Array.isArray(ord.folder_order)) clean.folder_order = ord.folder_order.filter(f => typeof f === 'string').map(f => f.slice(0, 80)).slice(0, 300);
     // Каналы, добавленные Марком на странице
     clean.added = (Array.isArray(ord.added) ? ord.added : []).slice(0, 6000).filter(x => x && /^[a-z0-9]{1,24}$/.test(String(x.id || '')) &&
-      /^https?:\/\/[^\s|"]+(\|[^\r\n"]*)?$/.test(String(x.u || '')) && String(x.n || '').trim() && String(x.f || '').trim()).map(x => {
+      /^(https?|ok|vk):\/\/[^\s|"]+(\|[^\r\n"]*)?$/.test(String(x.u || '')) && String(x.n || '').trim() && String(x.f || '').trim()).map(x => {
       const o = { id: String(x.id), n: String(x.n).replace(/[\r\n"]/g, ' ').trim().slice(0, 120), u: String(x.u).slice(0, 1000), f: String(x.f).replace(/[\r\n"]/g, ' ').trim().slice(0, 80) };
       if (typeof x.l === 'string' && /^https:\/\/[^\s"]+$/.test(x.l)) o.l = x.l.slice(0, 400);
       return o;
