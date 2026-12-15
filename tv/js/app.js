@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.37';
+  const VERSION = '1.38';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -1592,6 +1592,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   async function probeChannel(url) {
     url = String(url || "").split("|")[0];
+    if (OkLive.viaProxy(url)) url = OkLive.proxyUrl(url);
     if (!/^https?:\/\//i.test(url)) return "bad";
     const t0 = Date.now();
     const hls = /\.m3u8?(\?|$)/i.test(url) || /m3u/i.test(url);
