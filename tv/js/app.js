@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.39';
+  const VERSION = '1.40';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -3325,7 +3325,8 @@ const DvbSub = /* @__PURE__ */ (() => {
         playerScope();
         DESK.pip();
       } }] : [],
-      { label: t("size_title"), act: () => sizeMenu(playerScope) },
+      // 15.12 (Марк): в пункте только значение, без слов «Размер экрана»
+      { label: sizeLabel(sizeNow()), act: () => sizeMenu(playerScope) },
       // 13.12 (Марк): на телевизоре (Samsung/LG) в этом меню программы передач нет — она открывается OK
       ...DESK ? [{ label: t("schedule_title"), act: () => c && openSchedule(c, playerScope) }] : [],
       { label: t("audio_track"), act: openAudioMenu },
@@ -3915,7 +3916,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   });
   function vodMenu() {
     const items = [
-      { label: t("size_title"), act: () => sizeMenu(vodScope) },
+      { label: sizeLabel(sizeNow()), act: () => sizeMenu(vodScope) },
       { label: t("audio_track"), act: openAudioMenu },
       { label: t("choose_subtitles"), act: openSubsMenu }
     ];
@@ -4288,7 +4289,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       return splitByModel;
     }
   }
-  const SIZES = ["fit", "stretch", "zoom", "cinema", "16:9", "4:3", "16:10", "21:9"];
+  const SIZES = ["fit", "1:1", "5:4", "4:3", "3:2", "16:10", "16:9", "2:1", "21:9", "32:9", "3:4", "2:3", "9:16"];
+  const SIZES_OLD = ["stretch", "zoom", "cinema"];
+  function sizeLabel(k) {
+    return k.indexOf(":") > 0 ? k : t("size_" + k);
+  }
   function sizeAll() {
     try {
       return localStorage.getItem("size") || "16:9";
@@ -4305,7 +4310,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   function sizeFor(c) {
     const m = c && !vod ? sizeMap()[favKey(c)] : null;
-    return SIZES.includes(m) ? m : sizeAll();
+    return SIZES.includes(m) || SIZES_OLD.includes(m) ? m : sizeAll();
   }
   function sizeNow() {
     return sizeFor(playingCh);
@@ -4329,7 +4334,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   Player.setSize(sizeAll());
   function sizeMenu(back) {
-    pick(t("size_title"), SIZES.map((k) => ({ label: k.indexOf(":") > 0 ? k : t("size_" + k), on: k === sizeNow() })), (i) => {
+    pick(t("size_title"), SIZES.map((k) => ({ label: sizeLabel(k), on: k === sizeNow() })), (i) => {
       sizeSave(SIZES[i]);
       Player.setSize(SIZES[i]);
       back();
@@ -4485,6 +4490,16 @@ const DvbSub = /* @__PURE__ */ (() => {
     toast(t("archive_now", p.t));
     return true;
   }
+  function liveRewind() {
+    const c = shown[cur];
+    if (!c || split >= 0 || !Catchup.has(c)) return false;
+    const at = Date.now() - 3e4;
+    const p = Epg.list(c).find((x) => x.s <= at && at < x.e);
+    if (!p || !Catchup.available(c, p)) return false;
+    play(cur, { p, from: at });
+    toast("⏪  " + t("seek_seconds", "−30"));
+    return true;
+  }
   function archPos() {
     return arch ? arch.from + (Player.pos() || Date.now() - archT0) : Date.now();
   }
@@ -4498,6 +4513,11 @@ const DvbSub = /* @__PURE__ */ (() => {
         return;
       }
       const p = arch.p;
+      if (pendingSeek > 0 && p.e > Date.now() && archPos() + pendingSeek * 1e3 >= Date.now() - 6e4) {
+        pendingSeek = 0;
+        archResume(0);
+        return;
+      }
       const target = Math.min(Date.now() - 6e4, Math.max(p.s, Math.min(Math.max(p.s, p.e - 6e4), archPos() + pendingSeek * 1e3)));
       pendingSeek = 0;
       play(cur, { p, from: target });
@@ -6438,6 +6458,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         return;
       }
     }
+    if (k === 37 && !vod && !arch && !$("bar").classList.contains("hidden") && liveRewind()) return;
     if (k === 13) {
       if ($("bar").classList.contains("hidden")) showBar();
       else {

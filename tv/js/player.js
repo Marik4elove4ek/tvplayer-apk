@@ -35,13 +35,19 @@ const Player = (() => {
       } else avRect();
     }
   }
+  function ratioK(v) {
+    const p = String(v).split(":");
+    if (p.length !== 2) return 0;
+    const a = parseFloat(p[0]), b = parseFloat(p[1]);
+    return a > 0 && b > 0 ? a / b : 0;
+  }
   function boxOf(r) {
     const b = r || { x: 0, y: 0, w: 1920, h: 1080 };
     if (size === "cinema") {
       const w = Math.round(b.w * 4 / 3), h2 = Math.round(b.h * 4 / 3);
       return { x: b.x - Math.round((w - b.w) / 2), y: b.y - Math.round((h2 - b.h) / 2), w, h: h2 };
     }
-    const k = { "16:9": 16 / 9, "4:3": 4 / 3, "16:10": 16 / 10, "21:9": 21 / 9 }[size] || 0;
+    const k = ratioK(size);
     if (!k) return b;
     if (b.w / b.h > k) {
       const w = Math.round(b.h * k);
@@ -69,7 +75,7 @@ const Player = (() => {
   function placeVideo() {
     if (splitOn) return;
     const s = video.style, b = boxOf(rect);
-    if (rect || ["16:9", "4:3", "16:10", "21:9", "cinema"].includes(size)) {
+    if (rect || ratioK(size) > 0 || size === "cinema") {
       s.position = "absolute";
       s.left = b.x + "px";
       s.top = b.y + "px";
@@ -898,7 +904,7 @@ const Player = (() => {
     const m = { fit: "PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO", stretch: "PLAYER_DISPLAY_MODE_FULL_SCREEN", zoom: "PLAYER_DISPLAY_MODE_CROPPED_FULL", "16:9": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "4:3": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "16:10": "PLAYER_DISPLAY_MODE_FULL_SCREEN", "21:9": "PLAYER_DISPLAY_MODE_FULL_SCREEN", cinema: "PLAYER_DISPLAY_MODE_FULL_SCREEN" };
     if (av) {
       try {
-        av.setDisplayMethod(m[size]);
+        av.setDisplayMethod(ratioK(size) > 0 ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : m[size]);
       } catch (e) {
         try {
           av.setDisplayMethod("PLAYER_DISPLAY_MODE_LETTER_BOX");
@@ -910,7 +916,7 @@ const Player = (() => {
     placeVideo();
   }
   function setSize(v) {
-    size = ["fit", "stretch", "zoom", "cinema", "16:9", "4:3", "16:10", "21:9"].includes(v) ? v : "fit";
+    size = ["fit", "stretch", "zoom", "cinema"].includes(v) || ratioK(v) > 0 ? v : "fit";
     applySize();
     if (av && playing && !videoHidden) avRect();
   }
