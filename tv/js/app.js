@@ -5,18 +5,18 @@ var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __spreadValues = (a2, b) => {
+var __spreadValues = (a, b) => {
   for (var prop in b || (b = {}))
     if (__hasOwnProp.call(b, prop))
-      __defNormalProp(a2, prop, b[prop]);
+      __defNormalProp(a, prop, b[prop]);
   if (__getOwnPropSymbols)
     for (var prop of __getOwnPropSymbols(b)) {
       if (__propIsEnum.call(b, prop))
-        __defNormalProp(a2, prop, b[prop]);
+        __defNormalProp(a, prop, b[prop]);
     }
-  return a2;
+  return a;
 };
-var __spreadProps = (a2, b) => __defProps(a2, __getOwnPropDescs(b));
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const DvbSub = /* @__PURE__ */ (() => {
   function pmt(u) {
     let pmtPid = -1;
@@ -336,8 +336,8 @@ const DvbSub = /* @__PURE__ */ (() => {
                 col = colour(u[k + 2], u[k + 3], u[k + 4], u[k + 5]);
                 k += 6;
               } else {
-                const a2 = u[k + 2], b = u[k + 3];
-                col = colour(a2 & 252, ((a2 & 3) << 2 | b >> 6) << 4, (b >> 2 & 15) << 4, (b & 3) << 6);
+                const a = u[k + 2], b = u[k + 3];
+                col = colour(a & 252, ((a & 3) << 2 | b >> 6) << 4, (b >> 2 & 15) << 4, (b & 3) << 6);
                 k += 4;
               }
               if (f & 128 && n < 4) c[2][n] = col;
@@ -379,8 +379,8 @@ const DvbSub = /* @__PURE__ */ (() => {
   const LANG = Store.lang() || ({ iw: "he" }[sys] || (STRINGS[sys] ? sys : "en"));
   function t(key, ...args) {
     let s = STRINGS[LANG] && STRINGS[LANG][key] || STRINGS.en[key] || key;
-    args.forEach((a2) => {
-      s = s.replace("{}", a2);
+    args.forEach((a) => {
+      s = s.replace("{}", a);
     });
     return s;
   }
@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.34';
+  const VERSION = '1.35';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -1623,7 +1623,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (!(sr.st >= 200 && sr.st < 400)) return sr.to ? "warn" : "bad";
     const slow = (Date.now() - ts) / 1e3 / segDur;
     if (slow > 0.8) return "warn";
-    const win = durs.reduce((a2, b) => a2 + b, 0);
+    const win = durs.reduce((a, b) => a + b, 0);
     if (txt.indexOf("#EXT-X-ENDLIST") < 0 && win < 20) return "warn";
     if (Date.now() - t0 > 6e3) return "warn";
     return "ok";
@@ -2668,8 +2668,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       let ip = host.replace(/:\d+$/, "");
       if (!/^[\d.]+$/.test(ip)) {
         const dns = JSON.parse((await tget("https://dns.google/resolve?name=" + encodeURIComponent(ip) + "&type=A", 5e3)).text);
-        const a2 = (dns.Answer || []).find((x) => x.type === 1);
-        ip = a2 ? a2.data : "";
+        const a = (dns.Answer || []).find((x) => x.type === 1);
+        ip = a ? a.data : "";
       }
       if (ip) {
         const o = JSON.parse((await tget("https://ipwho.is/" + ip + "?fields=success,country_code,city,connection", 5e3)).text);
@@ -2701,7 +2701,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       }
       times.push(performance.now() - s0);
     }
-    times.sort((a2, b) => a2 - b);
+    times.sort((a, b) => a - b);
     let bytes = 0, ms = 0, atLeast = false;
     const t0 = performance.now();
     try {
@@ -2809,7 +2809,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           await xhr("https://speed.cloudflare.com/__down?bytes=0");
           pings.push(performance.now() - t02);
         }
-        const jit = pings.slice(1).reduce((a2, p, i) => a2 + Math.abs(p - pings[i]), 0) / (pings.length - 1);
+        const jit = pings.slice(1).reduce((a, p, i) => a + Math.abs(p - pings[i]), 0) / (pings.length - 1);
         const pingMs = Math.round(Math.min(...pings)), jitMs = Math.round(jit);
         $("sp-ping").textContent = pingMs + " ms";
         $("sp-jit").textContent = jitMs + " ms";
@@ -2819,7 +2819,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         const t0 = performance.now();
         let total = 0, mb = 0;
         const STREAMS = 4, inFlight = new Array(STREAMS).fill(0);
-        const rate = () => (total + inFlight.reduce((a2, b) => a2 + b, 0)) * 8 / ((performance.now() - t0) / 1e3) / 1e6;
+        const rate = () => (total + inFlight.reduce((a, b) => a + b, 0)) * 8 / ((performance.now() - t0) / 1e3) / 1e6;
         await Promise.all(inFlight.map((_, w) => (async () => {
           for (let part = 0; part < 20 && performance.now() - t0 < 1e4; part++) {
             try {
@@ -3166,8 +3166,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       playerScope();
     }, (ev) => {
       if (ev.keyCode !== 13 || ev.repeat) return false;
-      const a2 = document.activeElement;
-      if (a2 && $("sched").contains(a2) && a2.classList.contains("focusable")) return false;
+      const a = document.activeElement;
+      if (a && $("sched").contains(a) && a.classList.contains("focusable")) return false;
       ghostOut("sched");
       $("sched").classList.add("hidden");
       $("sched").classList.remove("center");
@@ -3665,8 +3665,8 @@ const DvbSub = /* @__PURE__ */ (() => {
         const eps = root.episodes;
         let seasons2 = [];
         if (eps && !Array.isArray(eps) && typeof eps === "object") seasons2 = Object.keys(eps).map((k) => [k, eps[k]]);
-        else if (Array.isArray(eps)) seasons2 = eps.map((a2, i2) => [a2 && a2[0] && a2[0].season || String(i2 + 1), a2]);
-        seasons2.sort((a2, b) => (parseInt(a2[0], 10) || 1e9) - (parseInt(b[0], 10) || 1e9));
+        else if (Array.isArray(eps)) seasons2 = eps.map((a, i2) => [a && a[0] && a[0].season || String(i2 + 1), a]);
+        seasons2.sort((a, b) => (parseInt(a[0], 10) || 1e9) - (parseInt(b[0], 10) || 1e9));
         seasons2.forEach(([season, arr]) => {
           const list = (arr || []).filter(Boolean).map((e, i2) => ({
             id: String(e.id || ""),
@@ -3676,7 +3676,7 @@ const DvbSub = /* @__PURE__ */ (() => {
             ext: e.container_extension || "",
             plot: String(e.info && e.info.plot || "").trim()
           }));
-          list.sort((a2, b) => (parseInt(a2.number, 10) || 1e9) - (parseInt(b.number, 10) || 1e9));
+          list.sort((a, b) => (parseInt(a.number, 10) || 1e9) - (parseInt(b.number, 10) || 1e9));
           episodes.push(...list.filter((e) => e.id));
         });
       } else {
@@ -3814,7 +3814,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
         deskDownloads(back);
       }]);
-      pick(d.title, acts.map((a2) => ({ label: a2[0] })), (k) => acts[k][1](), () => deskDownloads(back));
+      pick(d.title, acts.map((a) => ({ label: a[0] })), (k) => acts[k][1](), () => deskDownloads(back));
     }, back);
   }
   function vodPlay(item, urls, titles, idx, epIds, at) {
@@ -4347,7 +4347,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   let cur = -1, prev = -1, barTimer = null, retryTimer = null;
   let prevCh = null, playingInfo = null;
-  const sameCh = (a2, b) => !!a2 && !!b && (a2 === b || a2.name === b.name && a2.url === b.url);
+  const sameCh = (a, b) => !!a && !!b && (a === b || a.name === b.name && a.url === b.url);
   function notePlay(c) {
     if (playingInfo && !sameCh(playingInfo.c, c)) prevCh = playingInfo;
     playingInfo = { c, g: group, pid: pl ? pl.id : null };
@@ -5124,7 +5124,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         if (tt < -3600) tt += 95443.7;
         x.T = tt;
       });
-      const ready = dvb.q.filter((x) => x.T !== void 0 && x.T <= now).sort((a2, b) => a2.T - b.T);
+      const ready = dvb.q.filter((x) => x.T !== void 0 && x.T <= now).sort((a, b) => a.T - b.T);
       if (ready.length) dvb.q = dvb.q.filter((x) => ready.indexOf(x) < 0);
       ready.forEach((x) => {
         if (x.f.rects.length && now - x.T < 6) dvb.wait.push(x.f);
@@ -5229,7 +5229,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       OkLive.resolve(c.url).catch(() => null).then((u) => {
         if (tok !== okToken || playingCh !== c || screen !== "player") return;
         if (!u) Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\nOK/VK: live address not received");
-        play(cur, a);
+        play(cur);
       });
       showBar();
       return;
@@ -5434,7 +5434,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   function needsPin(c) {
     return !!c && (isLocked(c) && !unlocked.has(favKey(c)) || isGroupLocked(c.group, c._pl) && !unlockedGroups.has(groupKey(c.group, c._pl)));
   }
-  function play(i, a2) {
+  function play(i, a) {
     if (!shown.length) return;
     const want = shown[(i + shown.length) % shown.length];
     if (want && !isGroupLocked(want.group, want._pl)) relockFolders();
@@ -5443,14 +5443,14 @@ const DvbSub = /* @__PURE__ */ (() => {
       return checkPin(() => {
         unlocked.add(favKey(want));
         unlockedGroups.add(groupKey(want.group, want._pl));
-        play(i, a2);
+        play(i, a);
       }, back);
     }
     crashHold = false;
     closeSide();
-    arch = a2 ? { p: a2.p, from: a2.from || a2.p.s } : null;
+    arch = a ? { p: a.p, from: a.from || a.p.s } : null;
     const next = (i + shown.length) % shown.length;
-    if (!a2 || !a2.from) {
+    if (!a || !a.from) {
       clearTimeout(seekTimer);
       pendingSeek = 0;
     }
@@ -5471,6 +5471,12 @@ const DvbSub = /* @__PURE__ */ (() => {
     closeGuide();
     playerScope();
     $("pl-spinner").classList.remove("hidden");
+    if (!arch && OkLive.needs(c.url)) {
+      Radio.hide();
+      Store.saveLast({ pl: pl.id, group, name: c.name, url: c.url });
+      archResume(0);
+      return;
+    }
     const url = streamUrl(c);
     startChannel(c, url);
     if (Radio.looks(c)) Radio.show(c, dispName(c));
@@ -5500,7 +5506,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   const rates = /* @__PURE__ */ new Map();
   function snapKbps(k) {
     const std = [24, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
-    const n = std.reduce((a2, b) => Math.abs(b - k) < Math.abs(a2 - k) ? b : a2);
+    const n = std.reduce((a, b) => Math.abs(b - k) < Math.abs(a - k) ? b : a);
     return Math.abs(n - k) <= n * 0.1 ? n : k;
   }
   async function segRate(text, base) {
@@ -5581,7 +5587,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       });
       if (!vars.length) return null;
       const ph = Player.info().h;
-      const v = ph && vars.find((x) => x.h === ph) || vars.slice().sort((a2, b) => b.bw - a2.bw)[0];
+      const v = ph && vars.find((x) => x.h === ph) || vars.slice().sort((a, b) => b.bw - a.bw)[0];
       const radio = vars.every((x) => !x.h && x.bw && x.bw < 5e5);
       const declared = v.bw && !radio ? { kbps: Math.round(v.bw / 1e3), h: v.h } : null;
       try {
@@ -6210,7 +6216,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     const mine = !vod && shown[cur] ? chAudio()[favKey(shown[cur])] : null;
     if (mine) {
       let j = mine.i < list.length && (list[mine.i].lang || "") === mine.l ? mine.i : -1;
-      if (j < 0 && mine.l && langName(mine.l)) j = list.findIndex((a2) => code(a2.lang) === code(mine.l));
+      if (j < 0 && mine.l && langName(mine.l)) j = list.findIndex((a) => code(a.lang) === code(mine.l));
       if (j < 0 && mine.i < list.length && mine.n === list.length) j = mine.i;
       if (j >= 0) {
         if (!list[j].on) setAudioTrack(j, true);
@@ -6219,7 +6225,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     const want = Store.audio();
     if (!want) return;
-    const i = list.findIndex((a2) => code(a2.lang) === code(want));
+    const i = list.findIndex((a) => code(a.lang) === code(want));
     if (i >= 0 && !list[i].on) setAudioTrack(i, true);
   }
   function chAudio() {
@@ -6258,7 +6264,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       playerScope();
       return;
     }
-    pick(t("audio_track"), list.map((a2, i) => ({ label: trackLabel(a2, i), on: a2.on })), (i) => {
+    pick(t("audio_track"), list.map((a, i) => ({ label: trackLabel(a, i), on: a.on })), (i) => {
       if (!vod && shown[cur]) saveChAudio(shown[cur], i);
       setAudioTrack(i);
       playerScope();
@@ -6648,7 +6654,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           });
         });
       }
-      hits.sort((a2, b) => (a2.p.s <= Date.now() ? 0 : 1) - (b.p.s <= Date.now() ? 0 : 1) || a2.p.s - b.p.s);
+      hits.sort((a, b) => (a.p.s <= Date.now() ? 0 : 1) - (b.p.s <= Date.now() ? 0 : 1) || a.p.s - b.p.s);
       const top = hits.slice(0, 60);
       if (!top.length) {
         toast(t("find_prog_none"));
@@ -7079,8 +7085,8 @@ const DvbSub = /* @__PURE__ */ (() => {
     }, 1300);
   }
   const UPDATE_URL = "https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/tv/";
-  function newerVer(a2, b) {
-    const x = String(a2 || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number);
+  function newerVer(a, b) {
+    const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number);
     for (let i = 0; i < Math.max(x.length, y.length); i++) {
       const d = (x[i] || 0) - (y[i] || 0);
       if (d) return d > 0;
@@ -7108,19 +7114,19 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   const UPD_PUBKEY = "2fad02aeff31c7a2452af0657b2b0c44aa5f71a672be7560a54ffdb166475204";
   const updUtf8 = (str) => {
-    const b = unescape(encodeURIComponent(str)), a2 = new Uint8Array(b.length);
-    for (let i = 0; i < b.length; i++) a2[i] = b.charCodeAt(i);
-    return a2;
+    const b = unescape(encodeURIComponent(str)), a = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
   };
   const updUnhex = (h) => {
     if (typeof h !== "string" || h.length % 2 || /[^0-9a-f]/i.test(h)) throw new Error("bad hex");
-    const a2 = new Uint8Array(h.length / 2);
-    for (let i = 0; i < a2.length; i++) a2[i] = parseInt(h.substr(i * 2, 2), 16);
-    return a2;
+    const a = new Uint8Array(h.length / 2);
+    for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16);
+    return a;
   };
-  const updHex = (a2) => {
+  const updHex = (a) => {
     let r = "";
-    for (let i = 0; i < a2.length; i++) r += (a2[i] < 16 ? "0" : "") + a2[i].toString(16);
+    for (let i = 0; i < a.length; i++) r += (a[i] < 16 ? "0" : "") + a[i].toString(16);
     return r;
   };
   function updNacl() {
