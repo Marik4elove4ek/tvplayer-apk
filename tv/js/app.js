@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.36';
+  const VERSION = '1.37';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4397,6 +4397,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   let arch = null, archT0 = 0, pendingSeek = 0, seekTimer = null;
   function streamUrl(c) {
     archT0 = Date.now();
+    if (!arch && OkLive.viaProxy(c.url)) return OkLive.proxyUrl(c.url);
     if (!arch && OkLive.isMark(c.url)) {
       Player.setUa(OkLive.UA);
       return OkLive.fresh(c.url) || c.url;
@@ -4466,8 +4467,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       } else failed.set(mark, Date.now());
       return u;
     }
-    const needs = (u) => isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 2e4;
-    return { UA, isMark, fresh, needs, resolve, err: () => lastErr };
+    const PROXY = "https://lupo-okproxy.kobozevmark.workers.dev/p?m=";
+    const viaProxy = (u) => !DESK && isMark(u);
+    const proxyUrl = (u) => PROXY + encodeURIComponent(String(u).split("|")[0]) + "&x=.m3u8";
+    const needs = (u) => !viaProxy(u) && isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 2e4;
+    return { UA, isMark, fresh, needs, resolve, viaProxy, proxyUrl, err: () => lastErr };
   })();
   let okToken = 0;
   function playArchive(i, p) {
