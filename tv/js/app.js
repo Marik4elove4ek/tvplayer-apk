@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.35';
+  const VERSION = '1.36';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4413,19 +4413,44 @@ const DvbSub = /* @__PURE__ */ (() => {
       return h && Date.now() - h.t < KEEP ? h.u : null;
     };
     const unesc = (x) => x.split("\\/").join("/").split("\\u0026").join("&");
-    async function post(url, body) {
-      const r = await fetch(url, {
-        method: "POST",
-        credentials: "omit",
-        cache: "no-store",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
-        body
+    let lastErr = "";
+    function postXhr(url, body) {
+      return new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open("POST", url, true);
+        x.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        x.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+        x.timeout = 15e3;
+        x.onload = () => x.status >= 200 && x.status < 300 ? res(x.responseText) : rej(new Error("XHR HTTP " + x.status));
+        x.onerror = () => rej(new Error("XHR network error"));
+        x.ontimeout = () => rej(new Error("XHR timeout"));
+        x.send(body);
       });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.text();
+    }
+    async function post(url, body) {
+      try {
+        const r = await fetch(url, {
+          method: "POST",
+          credentials: "omit",
+          cache: "no-store",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" },
+          body
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.text();
+      } catch (e) {
+        lastErr = "fetch: " + (e && e.message || e);
+        try {
+          return await postXhr(url, body);
+        } catch (e2) {
+          lastErr += "; " + (e2 && e2.message || e2);
+          throw e2;
+        }
+      }
     }
     async function resolve(mark) {
       let m, x = null;
+      lastErr = "";
       if (m = /^ok:\/\/(\d+)$/i.exec(mark)) {
         const t2 = await post("https://ok.ru/dk?cmd=videoPlayerMetadata&mid=" + m[1], "");
         x = /"hlsMasterPlaylistUrl"\s*:\s*"([^"]+)"/.exec(t2);
@@ -4434,6 +4459,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         x = /"hls_live"\s*:\s*"([^"]+)"/.exec(t2) || /"hls"\s*:\s*"([^"]+)"/.exec(t2);
       }
       const u = x ? unesc(x[1]) : null;
+      if (!x && !lastErr) lastErr = "no address in reply";
       if (u) {
         cache.set(mark, { u, t: Date.now() });
         failed.delete(mark);
@@ -4441,7 +4467,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       return u;
     }
     const needs = (u) => isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 2e4;
-    return { UA, isMark, fresh, needs, resolve };
+    return { UA, isMark, fresh, needs, resolve, err: () => lastErr };
   })();
   let okToken = 0;
   function playArchive(i, p) {
@@ -5228,7 +5254,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       Player.stop();
       OkLive.resolve(c.url).catch(() => null).then((u) => {
         if (tok !== okToken || playingCh !== c || screen !== "player") return;
-        if (!u) Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\nOK/VK: live address not received");
+        if (!u) Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\nOK/VK: live address not received (" + OkLive.err() + ")");
         play(cur);
       });
       showBar();
