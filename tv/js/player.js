@@ -482,7 +482,7 @@ const Player = (() => {
       } catch (e) {
       }
     }
-    if (stuck >= 40) {
+    if (stuck >= 20) {
       stuck = 0;
       webWeak = false;
       emit("ended");

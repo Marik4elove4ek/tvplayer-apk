@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.38';
+  const VERSION = '1.39';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -5271,7 +5271,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     armRetry(c, url);
     if (!$("bar").classList.contains("hidden")) fillBar();
   }
-  const STALL_MS = 4e4;
+  const STALL_MS = 2e4;
   let weakTm = 0;
   function weakShow(on) {
     clearTimeout(weakTm);
@@ -5296,7 +5296,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     clearTimeout(stallTimer);
     weakShow(on && !vod);
     if (on && !vod && !Player.usingWeb()) stallTimer = setTimeout(() => {
-      if (screen === "player" && cur >= 0 && !arch) reconnect("buffering 40 s");
+      if (screen === "player" && cur >= 0 && !arch) reconnect("buffering 20 s");
     }, STALL_MS);
   });
   Player.on("playing", () => {
