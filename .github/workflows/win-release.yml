@@ -1,0 +1,17 @@
+name: win-release
+on:
+  push:
+    branches: [win-upload-1.45]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Создать релиз win-1.45
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha512sum upload/Lupo-Player-Setup.exe
+          gh release create win-1.45 upload/Lupo-Player-Setup.exe --title "Windows 1.45" --notes "Lupo Player для Windows 1.45" --target "$GITHUB_SHA"
