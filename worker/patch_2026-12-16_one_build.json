@@ -1,0 +1,22 @@
+{
+ "worker": "lupo-ritsa",
+ "about": "Несколько сохранений подряд — одна пересборка плейлиста (Марк «да» 16.12). НЕ ВЫЛОЖЕНО: нужен вход в Cloudflare.",
+ "replace": [
+  [
+   "    const d = await ghApi(env, 'POST', '/actions/workflows/playlists.yml/dispatches', { ref: 'main' });\n    PL_CACHE.t = 0;\n    const newVer = put.j && put.j.content ? put.j.content.sha : '';\n",
+   "    const newVer = put.j && put.j.content ? put.j.content.sha : '';\n    // 16.12: страница сама попросит сборку (chan_build) через 2 минуты после последнего сохранения — одна на несколько сохранений\n    if (q.later) return Response.json({ ok: true, ver: newVer, later: true });\n    const d = await ghApi(env, 'POST', '/actions/workflows/playlists.yml/dispatches', { ref: 'main' });\n    PL_CACHE.t = 0;\n"
+  ],
+  [
+   "  if (q.act === 'chan_status') return",
+   "  if (q.act === 'chan_build') {\n    const b = await ghApi(env, 'POST', '/actions/workflows/playlists.yml/dispatches', { ref: 'main' });\n    PL_CACHE.t = 0;\n    return Response.json(b.status === 204 ? { ok: true } : { error: 'Сборка не запустилась (код ' + b.status + '). Она пройдёт ночью сама.' });\n  }\n  if (q.act === 'chan_status') return"
+  ],
+  [
+   "api({ act: 'chan_save', order: order, base: VER })",
+   "api({ act: 'chan_save', order: order, base: VER, later: 1 })"
+  ],
+  [
+   "  $('status').innerHTML = j.warn ? '<span class=\"warn\">' + esc(j.warn) + '</span>' : '<span class=\"warn\">Сохранено. Плейлист обновляется — обычно 3–4 минуты…</span>';\n  startPoll(Date.now());\n}\n",
+   "  if (j.later) { buildLater(); return; }\n  $('status').innerHTML = j.warn ? '<span class=\"warn\">' + esc(j.warn) + '</span>' : '<span class=\"warn\">Сохранено. Плейлист обновляется — обычно 3–4 минуты…</span>';\n  startPoll(Date.now());\n}\n// Несколько сохранений подряд — одна сборка: ждём 2 минуты после последнего; закрыли страницу раньше — запускаем сразу\nvar buildT = null;\nfunction buildLater() {\n  clearTimeout(buildT); buildT = setTimeout(buildNow, 120000);\n  $('status').innerHTML = '<span class=\"warn\">Сохранено. Плейлист начнёт обновляться через 2 минуты. Если сохраните ещё что-то, всё войдёт в одно обновление.</span>';\n}\nasync function buildNow() {\n  clearTimeout(buildT); buildT = null;\n  var j; try { j = await api({ act: 'chan_build' }); } catch (e) { j = { error: 'Нет связи. Плейлист обновится ночью сам.' }; }\n  if (j.error) { $('status').innerHTML = '<span class=\"warn\">' + esc(j.error) + '</span>'; return; }\n  $('status').innerHTML = '<span class=\"warn\">Плейлист обновляется…</span>'; wasRunning = true;\n  setTimeout(startPoll, 5000);\n}\nwindow.addEventListener('pagehide', function () {\n  if (!buildT) return; clearTimeout(buildT); buildT = null;\n  fetch('/admin/api', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: 'chan_build', pass: P }) });\n});\n"
+  ]
+ ]
+}
