@@ -1,37 +1,20 @@
 name: WinIcon
-# Временная сборка: тот же установщик 1.45, но со значком Lupo у файла установки.
+# Временная: заменить файл установки в выпуске win-1.45 на сборку со значком Lupo (запуск 49840210444).
 on:
   push:
     branches: [win-icon-1.45]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  build:
+  replace:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Сборка
+      - uses: actions/download-artifact@v4
+        with: { name: setup, run-id: 49840210444, github-token: '${{ github.token }}' }
+      - name: Заменить файл
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full >/dev/null
-          pip install pefile -q
-          mkdir old && cd old
-          gh release download win-1.45 -R Marik4elove4ek/tvplayer-apk -p Lupo-Player-Setup.exe
-          sha512sum Lupo-Player-Setup.exe
-          mkdir x && 7z x -y -ox Lupo-Player-Setup.exe >/dev/null
-          ls x
-          cd ..
-          mkdir -p w/dist && cp -r old/x w/dist/win-unpacked
-          rm -rf w/dist/win-unpacked/'$PLUGINSDIR' w/dist/win-unpacked/'[NSIS].nsi' w/dist/win-unpacked/'Uninstall Lupo Player.exe' w/dist/win-unpacked/Uninstall.exe
-          cp winicon/setup.nsi winicon/icon.ico w/
-          test -f "w/dist/win-unpacked/Lupo Player.exe"
-          cd w && makensis -V2 setup.nsi && ls -la dist
-          python3 - <<'P'
-          import pefile
-          for f in ['dist/Lupo-Player-Setup.exe']:
-              pe=pefile.PE(f)
-              print(f,[e.name if e.name else e.id for e in pe.DIRECTORY_ENTRY_RESOURCE.entries])
-          P
-          sha512sum dist/Lupo-Player-Setup.exe
-      - uses: actions/upload-artifact@v4
-        with: { name: setup, path: w/dist/Lupo-Player-Setup.exe }
+          echo "a309ba7cb68615213494285b52061f75903ee4563fcb3dcf287e49863fd6f60eb363b7e1318eaf6a2533065b681d795308af0b1da6957d8bcfe1e61edba16f63  Lupo-Player-Setup.exe" | sha512sum -c
+          gh release upload win-1.45 Lupo-Player-Setup.exe --clobber -R Marik4elove4ek/tvplayer-apk
+          gh release view win-1.45 -R Marik4elove4ek/tvplayer-apk
