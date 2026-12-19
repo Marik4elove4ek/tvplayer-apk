@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.42';
+  const VERSION = '1.43';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4491,6 +4491,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     const needs = (u) => !viaProxy(u) && isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 2e4;
     function embedQuery(url) {
       const u = String(url || "").split("|")[0].trim();
+      const mx = /^https?:\/\/lupoplayer\.com\/yt\?m=([a-z0-9-]{2,30})$/i.exec(u);
+      if (mx) return "m=" + mx[1].toLowerCase();
+      const pl2 = /^https?:\/\/(?:www\.|m\.)?youtube\.com\/playlist\?(?:.*&)?list=([A-Za-z0-9_-]{10,64})/i.exec(u);
+      if (pl2) return "l=" + pl2[1];
       const w = ytId(u);
       if (w) return w.indexOf("channel/") === 0 ? "c=" + w.slice(8) : /^[A-Za-z0-9_-]{11}$/.test(w) ? "v=" + w : null;
       let m;
@@ -4504,7 +4508,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   const Yt = /* @__PURE__ */ (() => {
     let fr = null, on = false;
     function show2(what) {
-      if (!/^(v|c|tw|dm)=[A-Za-z0-9_-]+$/.test(what)) return;
+      if (!/^(v|c|l|m|tw|dm)=[A-Za-z0-9_-]+$/.test(what)) return;
       if (!fr) {
         fr = document.createElement("iframe");
         fr.id = "yt-frame";
