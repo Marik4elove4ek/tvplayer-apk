@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.45';
+  const VERSION = '1.46';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4493,6 +4493,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       const u = String(url || "").split("|")[0].trim();
       const mx = /^https?:\/\/lupoplayer\.com\/yt\?m=([a-z0-9-]{2,30})$/i.exec(u);
       if (mx) return "m=" + mx[1].toLowerCase();
+      const sr = /^https?:\/\/lupoplayer\.com\/yt\?s=([a-z0-9-]{2,30})$/i.exec(u);
+      if (sr) return "s=" + sr[1].toLowerCase();
       const pl2 = /^https?:\/\/(?:www\.|m\.)?youtube\.com\/playlist\?(?:.*&)?list=([A-Za-z0-9_-]{10,64})/i.exec(u);
       if (pl2) return "l=" + pl2[1];
       const w = ytId(u);
@@ -4505,10 +4507,11 @@ const DvbSub = /* @__PURE__ */ (() => {
     return { UA, ytId, embedQuery, isMark, fresh, needs, resolve, viaProxy, proxyUrl, err: () => lastErr };
   })();
   let okToken = 0;
+  let ytList = false, ytListT = null;
   const Yt = /* @__PURE__ */ (() => {
     let fr = null, on = false;
     function show2(what) {
-      if (!/^(v|c|l|m|tw|dm)=[A-Za-z0-9_-]+$/.test(what)) return;
+      if (!/^(v|c|l|m|s|tw|dm)=[A-Za-z0-9_-]+$/.test(what)) return;
       if (!fr) {
         fr = document.createElement("iframe");
         fr.id = "yt-frame";
@@ -4523,6 +4526,8 @@ const DvbSub = /* @__PURE__ */ (() => {
       on = true;
     }
     function hide() {
+      ytList = false;
+      clearTimeout(ytListT);
       if (!on || !fr) return;
       on = false;
       fr.src = "about:blank";
@@ -6444,6 +6449,34 @@ const DvbSub = /* @__PURE__ */ (() => {
   function playerKeys(e) {
     if (!$("side").classList.contains("hidden")) return false;
     const k = e.keyCode;
+    if (ytList && Yt.on()) {
+      clearTimeout(ytListT);
+      ytListT = setTimeout(() => {
+        ytList = false;
+        Yt.cmd("close", 0);
+      }, 3e4);
+      if (k === 38 || k === 427 || k === 33) {
+        Yt.cmd("up", 1);
+        return true;
+      }
+      if (k === 40 || k === 428 || k === 34) {
+        Yt.cmd("down", 1);
+        return true;
+      }
+      if (k === 37 || k === 39) {
+        Yt.cmd(k === 37 ? "left" : "right", 0);
+        return true;
+      }
+      if (k === 13) {
+        ytList = false;
+        clearTimeout(ytListT);
+        Yt.cmd("ok", 0);
+        return true;
+      }
+      ytList = false;
+      clearTimeout(ytListT);
+      Yt.cmd("close", 0);
+    }
     if (!vod && digitKey(e)) return true;
     if (k === 13 || k === 37 || k === 39) {
       if (!hold) hold = { k, fired: false, timer: setTimeout(() => {
@@ -6502,6 +6535,16 @@ const DvbSub = /* @__PURE__ */ (() => {
       case 40:
       case 428:
       case 34:
+        if (k === 40 && Yt.on() && !arch && Date.now() - ytBarAt < 5e3 && /^s=/.test(OkLive.embedQuery((shown[cur] || {}).url) || "")) {
+          ytList = true;
+          clearTimeout(ytListT);
+          ytListT = setTimeout(() => {
+            ytList = false;
+            Yt.cmd("close", 0);
+          }, 3e4);
+          Yt.cmd("list", 0);
+          return true;
+        }
         play(cur - 1);
         return true;
     }
@@ -6549,8 +6592,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     if (k === 37 && !vod && !arch && !$("bar").classList.contains("hidden") && liveRewind()) return;
     if (k === 13) {
-      if (Yt.on()) showBar();
-      else if ($("bar").classList.contains("hidden")) showBar();
+      if (Yt.on()) {
+        if (Date.now() - ytBarAt < 5e3) Yt.cmd("pause", 0);
+        showBar();
+      } else if ($("bar").classList.contains("hidden")) showBar();
       else {
         $("bar").classList.add("hidden");
         openInfo(shown[cur]);
@@ -6576,6 +6621,12 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (hold) {
       clearTimeout(hold.timer);
       hold = null;
+    }
+    if (ytList && Yt.on()) {
+      ytList = false;
+      clearTimeout(ytListT);
+      Yt.cmd("close", 0);
+      return;
     }
     $("bar").classList.add("hidden");
     openGuide(pl);
