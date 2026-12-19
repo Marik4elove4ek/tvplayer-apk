@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.44';
+  const VERSION = '1.45';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -5607,9 +5607,16 @@ const DvbSub = /* @__PURE__ */ (() => {
     Store.saveLast({ pl: pl.id, group, name: c.name, url: c.url });
     showBar();
   }
+  let ytBarAt = 0;
   function showBar() {
     const c = shown[cur];
     if (!c) return;
+    if (!arch && OkLive.embedQuery(c.url)) {
+      $("bar").classList.add("hidden");
+      ytBarAt = Date.now();
+      Yt.cmd("bar", 0);
+      return;
+    }
     $("bar-name").textContent = dispName(c);
     $("bar-group").textContent = "";
     $("bar-num").textContent = cur + 1;
@@ -6480,6 +6487,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       showBar();
       return true;
     }
+    if (Yt.on() && (k === 415 || k === 19 || k === 10252)) {
+      Yt.cmd("pause", 0);
+      showBar();
+      return true;
+    }
     switch (k) {
       case 38:
       case 427:
@@ -6529,14 +6541,16 @@ const DvbSub = /* @__PURE__ */ (() => {
         return;
       }
     }
-    if ((k === 37 || k === 39) && Yt.on() && !$("bar").classList.contains("hidden")) {
+    if ((k === 37 || k === 39) && Yt.on() && Date.now() - ytBarAt < 5e3) {
+      ytBarAt = Date.now();
       Yt.cmd("seek", k === 37 ? -30 : 30);
       toast((k === 37 ? "⏪  " : "⏩  ") + t("seek_seconds", k === 37 ? "−30" : "+30"));
       return;
     }
     if (k === 37 && !vod && !arch && !$("bar").classList.contains("hidden") && liveRewind()) return;
     if (k === 13) {
-      if ($("bar").classList.contains("hidden")) showBar();
+      if (Yt.on()) showBar();
+      else if ($("bar").classList.contains("hidden")) showBar();
       else {
         $("bar").classList.add("hidden");
         openInfo(shown[cur]);
