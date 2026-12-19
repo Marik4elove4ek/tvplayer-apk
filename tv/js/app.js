@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.43';
+  const VERSION = '1.44';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4528,7 +4528,13 @@ const DvbSub = /* @__PURE__ */ (() => {
       fr.src = "about:blank";
       fr.style.display = "none";
     }
-    return { show: show2, hide, on: () => on };
+    function cmd(c, arg) {
+      try {
+        if (on && fr && fr.contentWindow) fr.contentWindow.postMessage({ lupo: c, arg }, "https://lupoplayer.com");
+      } catch (e) {
+      }
+    }
+    return { show: show2, hide, cmd, on: () => on };
   })();
   {
     const ps = Player.stop;
@@ -6523,6 +6529,11 @@ const DvbSub = /* @__PURE__ */ (() => {
         return;
       }
     }
+    if ((k === 37 || k === 39) && Yt.on() && !$("bar").classList.contains("hidden")) {
+      Yt.cmd("seek", k === 37 ? -30 : 30);
+      toast((k === 37 ? "⏪  " : "⏩  ") + t("seek_seconds", k === 37 ? "−30" : "+30"));
+      return;
+    }
     if (k === 37 && !vod && !arch && !$("bar").classList.contains("hidden") && liveRewind()) return;
     if (k === 13) {
       if ($("bar").classList.contains("hidden")) showBar();
@@ -6541,7 +6552,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       return;
     }
     if (k === 13) playerMenu();
-    else if (k === 37) openAudioMenu();
+    else if ((k === 37 || k === 39) && Yt.on()) {
+      Yt.cmd(k === 37 ? "prev" : "next", 0);
+      toast(k === 37 ? "⏮" : "⏭");
+    } else if (k === 37) openAudioMenu();
     else if (k === 39) openSubsMenu();
   }
   function backFromPlayer() {
