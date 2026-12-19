@@ -166,6 +166,9 @@ for k in ORDER:
     v=L[k]
     for kk,val in zip(AY.KEYS,AY.A[k]): v[kk]=val
     if k in AY.ST: v['ST']=AY.ST[k]
+# 19.12 (Марк): кнопка «Скачать для Linux» (ведёт на /linux — всегда последняя версия)
+DLL={'en':'Download for Linux','ru':'Скачать для Linux','uk':'Завантажити для Linux','bg':'Изтегляне за Linux','cs':'Stáhnout pro Linux','pl':'Pobierz na Linuksa','kk':'Linux үшін жүктеу','uz':'Linux uchun yuklab olish','fr':'Télécharger pour Linux','it':'Scarica per Linux','ja':'Linux版をダウンロード','ko':'Linux용 다운로드','zh':'下载 Linux 版','ar':'تنزيل لنظام لينكس','he':'הורדה ללינוקס'}
+for k in ORDER: L[k]['dll']=DLL[k]
 ALT=json.load(open('alts.json',encoding='utf-8'))
 for k in ORDER:
     L[k]['alt1'],L[k]['alt2'],L[k]['alt3']=ALT[k]
