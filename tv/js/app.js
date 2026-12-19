@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.40';
+  const VERSION = '1.41';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -4405,7 +4405,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     archT0 = Date.now();
     if (!arch && OkLive.viaProxy(c.url)) return OkLive.proxyUrl(c.url);
     if (!arch && OkLive.isMark(c.url)) {
-      Player.setUa(OkLive.UA);
+      Player.setUa(OkLive.isYt(c.url) ? OkLive.YT_UA : OkLive.UA);
       return OkLive.fresh(c.url) || c.url;
     }
     Player.setUa(c.ua);
@@ -4414,10 +4414,23 @@ const DvbSub = /* @__PURE__ */ (() => {
   const OkLive = (() => {
     const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     const KEEP = 6 * 3600 * 1e3, cache = /* @__PURE__ */ new Map(), failed = /* @__PURE__ */ new Map();
-    const isMark = (u) => /^(ok|vk):\/\//i.test(u || "");
+    const YT_UA = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
+    function ytId(u) {
+      u = String(u || "").split("|")[0].trim();
+      let m;
+      if (m = /^yt:\/\/\/?(.+?)\/?$/i.exec(u)) return m[1];
+      if (!(m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)\/(.*)$/i.exec(u))) return null;
+      const rest = m[1];
+      if (m = /(?:^|[?&])v=([A-Za-z0-9_-]{11})/.exec(rest)) return m[1];
+      if (m = /^(?:embed\/|live\/|shorts\/)?([A-Za-z0-9_-]{11})(?:[?\/#].*)?$/.exec(rest)) return m[1];
+      if (m = /^(@[^\/?#]+|channel\/UC[A-Za-z0-9_-]+)(?:\/live)?\/?(?:[?#].*)?$/.exec(rest)) return m[1];
+      return null;
+    }
+    const isYt = (u) => ytId(u) != null;
+    const isMark = (u) => /^(ok|vk):\/\//i.test(u || "") || isYt(u);
     const fresh = (u) => {
       const h = cache.get(u);
-      return h && Date.now() - h.t < KEEP ? h.u : null;
+      return h && Date.now() - h.t < (isYt(u) ? 3 * 3600 * 1e3 : KEEP) ? h.u : null;
     };
     const unesc = (x) => x.split("\\/").join("/").split("\\u0026").join("&");
     let lastErr = "";
@@ -4455,9 +4468,71 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
       }
     }
+    function xhr2(method, url, body, type) {
+      return new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open(method, url, true);
+        if (type) x.setRequestHeader("Content-Type", type);
+        x.timeout = 15e3;
+        x.onload = () => x.status >= 200 && x.status < 300 ? res(x.responseText) : rej(new Error("XHR HTTP " + x.status));
+        x.onerror = () => rej(new Error("XHR network error"));
+        x.ontimeout = () => rej(new Error("XHR timeout"));
+        x.send(body || null);
+      });
+    }
+    async function resolveYt(what) {
+      let id = what;
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id)) {
+        const page = await xhr2("GET", "https://www.youtube.com/" + what + "/live");
+        const m = /<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/.exec(page) || /"videoId":"([A-Za-z0-9_-]{11})"/.exec(page);
+        if (!m) {
+          lastErr = "channel has no live video";
+          return null;
+        }
+        id = m[1];
+      }
+      try {
+        const body = JSON.stringify({ videoId: id, contentCheckOk: true, racyCheckOk: true, context: { client: {
+          clientName: "IOS",
+          clientVersion: "20.10.4",
+          deviceMake: "Apple",
+          deviceModel: "iPhone16,2",
+          osName: "iPhone",
+          osVersion: "18.3.2.22D82",
+          hl: "en"
+        } } });
+        const t2 = await xhr2("POST", "https://www.youtube.com/youtubei/v1/player?prettyPrint=false", body, "application/json");
+        const u = ((JSON.parse(t2) || {}).streamingData || {}).hlsManifestUrl;
+        if (u && /^https?:/.test(u)) return u;
+      } catch (e) {
+        lastErr = "player: " + (e && e.message || e);
+      }
+      try {
+        const page = await xhr2("GET", "https://www.youtube.com/watch?v=" + id);
+        const m = /"hlsManifestUrl":"([^"]+)"/.exec(page);
+        if (m) return unesc(m[1]);
+        lastErr += (lastErr ? "; " : "") + "no live address (not a live video?)";
+      } catch (e) {
+        lastErr += (lastErr ? "; " : "") + "page: " + (e && e.message || e);
+      }
+      return null;
+    }
     async function resolve(mark) {
       let m, x = null;
       lastErr = "";
+      if (isYt(mark)) {
+        let u2 = null;
+        try {
+          u2 = await resolveYt(ytId(mark));
+        } catch (e) {
+          lastErr = String(e && e.message || e);
+        }
+        if (u2) {
+          cache.set(mark, { u: u2, t: Date.now() });
+          failed.delete(mark);
+        } else failed.set(mark, Date.now());
+        return u2;
+      }
       if (m = /^ok:\/\/(\d+)$/i.exec(mark)) {
         const t2 = await post("https://ok.ru/dk?cmd=videoPlayerMetadata&mid=" + m[1], "");
         x = /"hlsMasterPlaylistUrl"\s*:\s*"([^"]+)"/.exec(t2);
@@ -4474,10 +4549,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       return u;
     }
     const PROXY = "https://lupo-okproxy.kobozevmark.workers.dev/p?m=";
-    const viaProxy = (u) => !DESK && isMark(u);
+    const viaProxy = (u) => !DESK && isMark(u) && !isYt(u);
     const proxyUrl = (u) => PROXY + encodeURIComponent(String(u).split("|")[0]) + "&x=.m3u8";
     const needs = (u) => !viaProxy(u) && isMark(u) && !fresh(u) && Date.now() - (failed.get(u) || 0) > 2e4;
-    return { UA, isMark, fresh, needs, resolve, viaProxy, proxyUrl, err: () => lastErr };
+    return { UA, YT_UA, isYt, isMark, fresh, needs, resolve, viaProxy, proxyUrl, err: () => lastErr };
   })();
   let okToken = 0;
   function playArchive(i, p) {
@@ -5279,7 +5354,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       Player.stop();
       OkLive.resolve(c.url).catch(() => null).then((u) => {
         if (tok !== okToken || playingCh !== c || screen !== "player") return;
-        if (!u) Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\nOK/VK: live address not received (" + OkLive.err() + ")");
+        if (!u) Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — " + c.name + "\n" + (OkLive.isYt(c.url) ? "YouTube" : "OK/VK") + ": live address not received (" + OkLive.err() + ")");
         play(cur);
       });
       showBar();
