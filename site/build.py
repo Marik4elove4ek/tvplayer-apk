@@ -172,13 +172,33 @@ for k in ORDER: L[k]['dll']=DLL[k]
 ALT=json.load(open('alts.json',encoding='utf-8'))
 for k in ORDER:
     L[k]['alt1'],L[k]['alt2'],L[k]['alt3']=ALT[k]
+# 20.12 (Марк): отзывы о программе (показываются после одобрения в админке)
+RVK=['rv_t','rv_add','rv_name','rv_stars','rv_text','rv_send','rv_cancel','rv_ok','rv_err','rv_of']
+RVT={
+'en':['Reviews','Leave a review','Your name','Rating','Your review','Send','Cancel','Thank you! Your review will appear on the site after it is checked.','Could not send. Please try again later.','{n} of 5'],
+'ru':['Отзывы','Оставить отзыв','Ваше имя','Оценка','Ваш отзыв','Отправить','Отмена','Спасибо! Отзыв появится на сайте после проверки.','Не удалось отправить. Попробуйте позже.','{n} из 5'],
+'uk':['Відгуки','Залишити відгук','Ваше ім’я','Оцінка','Ваш відгук','Надіслати','Скасувати','Дякуємо! Відгук з’явиться на сайті після перевірки.','Не вдалося надіслати. Спробуйте пізніше.','{n} з 5'],
+'bg':['Отзиви','Оставете отзив','Вашето име','Оценка','Вашият отзив','Изпрати','Отказ','Благодарим! Отзивът ще се появи на сайта след проверка.','Изпращането не бе успешно. Опитайте по-късно.','{n} от 5'],
+'cs':['Recenze','Napsat recenzi','Vaše jméno','Hodnocení','Vaše recenze','Odeslat','Zrušit','Děkujeme! Recenze se na webu objeví po kontrole.','Odeslání se nezdařilo. Zkuste to později.','{n} z 5'],
+'pl':['Opinie','Dodaj opinię','Twoje imię','Ocena','Twoja opinia','Wyślij','Anuluj','Dziękujemy! Opinia pojawi się na stronie po sprawdzeniu.','Nie udało się wysłać. Spróbuj później.','{n} z 5'],
+'kk':['Пікірлер','Пікір қалдыру','Атыңыз','Баға','Пікіріңіз','Жіберу','Болдырмау','Рақмет! Пікіріңіз тексерілгеннен кейін сайтта шығады.','Жіберу мүмкін болмады. Кейінірек қайталап көріңіз.','5-тен {n}'],
+'uz':['Fikrlar','Fikr qoldirish','Ismingiz','Baho','Fikringiz','Yuborish','Bekor qilish','Rahmat! Fikringiz tekshiruvdan so‘ng saytda paydo bo‘ladi.','Yuborib bo‘lmadi. Keyinroq qayta urinib ko‘ring.','5 dan {n}'],
+'fr':['Avis','Laisser un avis','Votre nom','Note','Votre avis','Envoyer','Annuler','Merci ! Votre avis apparaîtra sur le site après vérification.','Envoi impossible. Veuillez réessayer plus tard.','{n} sur 5'],
+'it':['Recensioni','Lascia una recensione','Il tuo nome','Voto','La tua recensione','Invia','Annulla','Grazie! La recensione apparirà sul sito dopo la verifica.','Invio non riuscito. Riprova più tardi.','{n} su 5'],
+'ja':['レビュー','レビューを書く','お名前','評価','レビュー','送信','キャンセル','ありがとうございます！レビューは確認後にサイトに掲載されます。','送信できませんでした。しばらくしてからもう一度お試しください。','5段階中{n}'],
+'ko':['리뷰','리뷰 남기기','이름','평점','리뷰 내용','보내기','취소','감사합니다! 리뷰는 확인 후 사이트에 표시됩니다.','보내지 못했습니다. 잠시 후 다시 시도해 주세요.','5점 중 {n}점'],
+'zh':['用户评价','写评价','您的名字','评分','您的评价','发送','取消','谢谢！评价经审核后会显示在网站上。','发送失败，请稍后再试。','{n}/5 分'],
+'ar':['آراء المستخدمين','اكتب رأيك','اسمك','التقييم','رأيك','إرسال','إلغاء','شكرًا لك! سيظهر رأيك على الموقع بعد مراجعته.','تعذّر الإرسال. يُرجى المحاولة لاحقًا.','{n} من 5'],
+'he':['חוות דעת','כתבו חוות דעת','השם שלכם','דירוג','חוות הדעת שלכם','שליחה','ביטול','תודה! חוות הדעת תופיע באתר אחרי בדיקה.','השליחה נכשלה. נסו שוב מאוחר יותר.','{n} מתוך 5'],
+}
+for k in ORDER: L[k].update(dict(zip(RVK,RVT[k])))
 TPL=open('template.html',encoding='utf-8').read().replace('__ORDER__',json.dumps(ORDER)).replace('__FLAGS__',json.dumps(FLAGS))
 html=TPL.replace('__T__',json.dumps(L,ensure_ascii=False,separators=(',',':')))
 open('index.html','w',encoding='utf-8').write(html)
 st=re.search(r'<style>(.*?)</style>',html,re.S).group(1)
 sc=re.search(r'<script>(.*?)</script>',html,re.S).group(1)
 H=lambda s:"'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'"
-csp="default-src 'none'; img-src 'self'; style-src "+H(st)+"; script-src "+H(sc)+"; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+csp="default-src 'none'; img-src 'self'; style-src "+H(st)+"; script-src "+H(sc)+"; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 hx=hashlib.sha256(html.encode()).hexdigest()
 json.dump({'csp':csp,'sha':hx},open('meta.json','w'))
 print(len(html),hx);print(csp)

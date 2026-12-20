@@ -114,6 +114,35 @@ html.a-hc #ap button[aria-pressed=true]{background:#ffea00;color:#000;border-col
 html.a-hc a.btn{background:#ffea00;color:#000;box-shadow:none}
 html.a-hc a.btn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* 20.12 (Марк): отзывы — карточки плывут по кругу, отзыв появляется после одобрения в админке */
+.brv{background:#0d1a33;padding:70px 0}
+.rvs{overflow:hidden;margin:6px 0 30px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rvt{display:flex;gap:18px;width:max-content;direction:ltr;animation:rvm var(--rvd,40s) linear infinite}
+.rvs:hover .rvt,.rvs:focus-within .rvt{animation-play-state:paused}
+@keyframes rvm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rvc{width:300px;flex:none;background:rgba(255,255,255,.05);border:1px solid rgba(34,230,255,.25);border-radius:16px;padding:18px 20px}
+.rvc b{display:block;font-size:18px;margin-bottom:4px}
+.rvc .st{color:var(--gold);font-size:20px;letter-spacing:2px;direction:ltr;unicode-bidi:isolate}
+.rvc p{color:var(--dim);font-size:16px;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.rvbtn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;background:var(--dawn);color:var(--ink);font:inherit;font-weight:900;font-size:21px;box-shadow:inset 0 2px 0 #ffb27e,0 5px 0 #a93a00}
+.rvbtn.alt{background:transparent;color:var(--text);box-shadow:none;border:1px solid var(--stroke);font-size:18px;font-weight:700;min-height:52px}
+.rvbtn:disabled{opacity:.5;cursor:default}
+#rvd{max-width:560px;margin-top:22px;background:#140c45;border:1px solid var(--stroke);border-radius:18px;padding:22px}
+#rvd h3{font-size:24px;margin-bottom:14px}
+#rvd label{display:block;margin-bottom:14px;font-weight:700}
+#rvd input,#rvd textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:10px;padding:10px 12px}
+#rvd textarea{resize:vertical;min-height:110px}
+#rvd input:focus-visible,#rvd textarea:focus-visible,.rvst button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.rvst{margin-bottom:14px}.rvst span{display:block;font-weight:700;margin-bottom:4px}
+.rvst button{background:none;border:0;cursor:pointer;font-size:36px;line-height:1;color:rgba(255,255,255,.3);padding:2px 4px}
+.rvst button.on{color:var(--gold)}
+.rvb{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+#rvm{margin-top:12px;font-weight:700}
+html.a-hc .rvc{background:#000;border:2px solid #fff}html.a-hc .rvbtn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
+@media(prefers-reduced-motion:reduce){.rvt{animation:none}.rvs{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
+html.a-rf .rvt{animation:none}html.a-rf .rvs{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -163,6 +192,20 @@ html.a-hc a.btn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
   <details><summary data-k="q2"></summary><p data-k="a2"></p></details>
   <details><summary data-k="q3"></summary><p data-k="a3"></p></details>
   <details><summary data-k="q4"></summary><p data-k="a4"></p></details>
+</div></section>
+<section class="band brv" id="reviews" aria-labelledby="rv-h"><div class="wrap">
+  <h2 id="rv-h" data-k="rv_t"></h2>
+  <div class="rvs" id="rvs" hidden><div class="rvt" id="rvt"></div></div>
+  <button type="button" class="rvbtn" id="rva" aria-expanded="false" aria-controls="rvd" data-k="rv_add"></button>
+  <div id="rvd" role="dialog" aria-labelledby="rvh" hidden>
+    <h3 id="rvh" data-k="rv_add"></h3>
+    <label><span data-k="rv_name"></span><input id="rvn" maxlength="40" autocomplete="name"></label>
+    <div class="rvst"><span id="rvsl" data-k="rv_stars"></span><div role="radiogroup" aria-labelledby="rvsl" id="rvsg"><button type="button" role="radio" data-s="1">★</button><button type="button" role="radio" data-s="2">★</button><button type="button" role="radio" data-s="3">★</button><button type="button" role="radio" data-s="4">★</button><button type="button" role="radio" data-s="5">★</button></div></div>
+    <label><span data-k="rv_text"></span><textarea id="rvx" maxlength="600" rows="4"></textarea></label>
+    <input id="rvw" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="rvb"><button type="button" class="rvbtn" id="rvgo" data-k="rv_send"></button><button type="button" class="rvbtn alt" id="rvc" data-k="rv_cancel"></button></div>
+    <p id="rvm" role="status" aria-live="polite"></p>
+  </div>
 </div></section>
 <div class="band b8"><div class="wrap"><div class="sun" aria-hidden="true"></div><a class="btn" href="/app" data-k="dl"></a></div></div>
 <div class="b9"><div class="wrap">
@@ -237,6 +280,7 @@ function set(l){
   document.documentElement.dir=t.d;
   document.title=t.title;
   cards(t);
+  rvL(t,l);
   document.getElementById('lf').alt='';
   var ims=document.querySelectorAll('.shots img');ims[0].alt=t.alt1;ims[1].alt=t.alt2;ims[2].alt=t.alt3;
   stm(t,l);
@@ -272,6 +316,28 @@ if(!T[l]){
   if(l==='nb'||l==='nn')l='en';
   if(!T[l])l='en';
 }
+// 20.12 (Марк): отзывы — показываем только одобренные (с /api/reviews), новый отзыв уходит на проверку
+var RV={l:'en',s:0,list:[]},rvs=document.getElementById('rvs'),rvt=document.getElementById('rvt'),rva=document.getElementById('rva'),rvd=document.getElementById('rvd'),rvm=document.getElementById('rvm'),rvgo=document.getElementById('rvgo');
+function rvCard(r){var c=document.createElement('div');c.className='rvc';c.dir='auto';var b=document.createElement('b');b.textContent=r.name;var st=document.createElement('div');st.className='st';var n=Math.max(1,Math.min(5,r.stars|0));st.textContent='★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);st.setAttribute('aria-label',(T[RV.l].rv_of||T.en.rv_of).replace('{n}',n));var p=document.createElement('p');p.textContent=r.text;c.appendChild(b);c.appendChild(st);c.appendChild(p);return c;}
+function rvDraw(){while(rvt.firstChild)rvt.removeChild(rvt.firstChild);var L=RV.list;if(!L.length){rvs.hidden=true;return;}
+  var k=Math.max(1,Math.ceil(8/L.length));for(var rep=0;rep<2;rep++)for(var j=0;j<k;j++)L.forEach(function(r,i){var c=rvCard(r);if(rep)c.setAttribute('aria-hidden','true');rvt.appendChild(c);});
+  rvt.style.setProperty('--rvd',(L.length*k*7)+'s');rvs.hidden=false;}
+function rvL(t,l){RV.l=l;[].forEach.call(document.querySelectorAll('#rvsg button'),function(b){b.setAttribute('aria-label',(t.rv_of||T.en.rv_of).replace('{n}',b.getAttribute('data-s')));});rvDraw();}
+function rvStars(n){RV.s=n;[].forEach.call(document.querySelectorAll('#rvsg button'),function(b){var v=+b.getAttribute('data-s');b.classList.toggle('on',v<=n);b.setAttribute('aria-checked',v===n?'true':'false');b.tabIndex=(v===(n||1))?0:-1;});}
+document.getElementById('rvsg').onclick=function(e){var b=e.target.closest('button');if(b)rvStars(+b.getAttribute('data-s'));};
+document.getElementById('rvsg').onkeydown=function(e){var n=RV.s||1;if(e.key==='ArrowRight'||e.key==='ArrowUp')n=Math.min(5,n+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')n=Math.max(1,n-1);else return;e.preventDefault();rvStars(n);document.querySelector('#rvsg button[data-s="'+n+'"]').focus();};
+function rvOpen(o){rvd.hidden=!o;rva.setAttribute('aria-expanded',o?'true':'false');if(o){rvm.textContent='';rvgo.disabled=false;document.getElementById('rvn').focus();}}
+rva.onclick=function(){rvOpen(rvd.hidden);};
+document.getElementById('rvc').onclick=function(){rvOpen(false);rva.focus();};
+rvd.onkeydown=function(e){if(e.key==='Escape'){rvOpen(false);rva.focus();}};
+rvgo.onclick=function(){var t=T[RV.l],n=document.getElementById('rvn'),x=document.getElementById('rvx');
+  if(!n.value.trim()){n.focus();return;}if(!RV.s){document.querySelector('#rvsg button').focus();return;}if(x.value.trim().length<3){x.focus();return;}
+  rvgo.disabled=true;
+  fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value.trim(),stars:RV.s,text:x.value.trim(),lang:RV.l,web:document.getElementById('rvw').value})})
+  .then(function(r){if(!r.ok)throw 0;rvm.textContent=t.rv_ok;n.value='';x.value='';rvStars(0);})
+  .catch(function(){rvm.textContent=t.rv_err;rvgo.disabled=false;});};
+rvStars(0);
+fetch('/api/reviews').then(function(r){return r.ok?r.json():[];}).then(function(a){if(Array.isArray(a)){RV.list=a.filter(function(r){return r&&r.name&&r.text;}).slice(0,40);rvDraw();}}).catch(function(){});
 set(l);
 })();
 </script>
