@@ -933,7 +933,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.46';
+  const VERSION = '1.47';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -1140,6 +1140,7 @@ const DvbSub = /* @__PURE__ */ (() => {
         );
       }],
       ["features", t("features_title"), t("legal_open"), () => doc(t("features_title"), t("features_text"), again("features"))],
+      ["guide", t("guide_title"), t("legal_open"), () => doc(t("guide_title"), t("guide_text"), again("guide"))],
       ["privacy", t("legal_privacy"), t("legal_open"), () => doc(t("legal_privacy"), t("legal_privacy_text") + "\n\n" + t("legal_privacy_extra") + "\n\n" + t("legal_privacy_extra2") + "\n\n" + t("legal_privacy_tv"), again("privacy"))],
       ["terms", t("legal_terms"), t("legal_open"), () => doc(t("legal_terms"), t("legal_terms_text") + "\n\n" + t("legal_terms_extra") + "\n\n" + t("legal_terms_extra2"), again("terms"))],
       ["lic", t("legal_licenses"), t("legal_open"), () => doc(t("legal_licenses"), t("legal_licenses_text") + "\n\n• hls.js — Apache License 2.0.\n• mpegts.js — Apache License 2.0.\n• pako — MIT License.", again("lic"))],
@@ -7188,8 +7189,17 @@ const DvbSub = /* @__PURE__ */ (() => {
       return false;
     }
   }
+  function guideOnce() {
+    let seen = true;
+    try {
+      seen = localStorage.getItem("lupo.guideSeen") === "1";
+      localStorage.setItem("lupo.guideSeen", "1");
+    } catch (e) {
+    }
+    return !seen;
+  }
   function requireLegal(then) {
-    if (legalAccepted()) return then();
+    if (legalAccepted()) return guideOnce() ? doc(t("guide_title"), t("guide_text"), then, [[t("ok"), then]]) : then();
     $("pin-cover").classList.remove("hidden");
     let checked = false;
     const render = (focusId) => {
@@ -7239,8 +7249,9 @@ const DvbSub = /* @__PURE__ */ (() => {
           localStorage.setItem("lupo.featSeen", "1");
         } catch (e) {
         }
-        if (seen) then();
-        else doc(t("features_title"), t("features_text"), then, [[t("ok"), then]]);
+        const guide = () => guideOnce() ? doc(t("guide_title"), t("guide_text"), then, [[t("ok"), then]]) : then();
+        if (seen) guide();
+        else doc(t("features_title"), t("features_text"), guide, [[t("ok"), guide]]);
       });
       ok.disabled = !checked;
       check.onclick = () => {
