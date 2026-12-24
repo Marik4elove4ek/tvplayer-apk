@@ -914,6 +914,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       tx.scrollTop += (e.keyCode === 40 ? 1 : -1) * tx.clientHeight * 0.8;
       return true;
     } : null);
+    if (box.lastChild) sayWith(box.lastChild, [title, text]);
     Nav.focus(box.lastChild || $("doc-text"));
   }
   const LANGS = [
@@ -933,7 +934,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.47';
+  const VERSION = '1.48';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -1217,7 +1218,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       return false;
     }
   }
-  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen|noWeb|noTrack)$/;
+  const DEVICE_KEYS = /^lupo\.(webEngine|noVariant|noSplit|webReset|tight|playlists|avOpen|noWeb|noTrack|legal|legalAt|pinFails|pinLock|devid)$/;
   function backupKeys() {
     const o = autoKeys();
     Object.keys(o).forEach((k) => {
@@ -1982,7 +1983,20 @@ const DvbSub = /* @__PURE__ */ (() => {
     if (Store.view() === "tiles") {
       Nav.setScope($("g-tiles"), guideBack, tileKeys);
       if (!$("g-tiles").contains(document.activeElement)) Nav.focus(tileEl(gi));
-    } else Nav.setScope($("guide"), guideBack, guideKeys);
+    } else {
+      Nav.setScope($("guide"), guideBack, guideKeys);
+      saidGuide = "";
+      sayGuide();
+    }
+  }
+  let saidGuide = "";
+  function sayGuide() {
+    const c = shown[gi], p = focusedProg();
+    if (!c) return;
+    const parts = [dispName(c), p ? p.t : t("no_epg"), p && hm(p.s) + " – " + hm(p.e)], key = parts.join("|");
+    if (key === saidGuide) return;
+    saidGuide = key;
+    say(parts);
   }
   function guideBack() {
     openDrawer();
@@ -2046,6 +2060,30 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
         lineEl.appendChild(cell);
       }
+      if (progs.length) {
+        const gaps = [];
+        let pos = winStart;
+        progs.forEach((p) => {
+          if (p.s - pos > 6e4) gaps.push([pos, p.s]);
+          pos = Math.max(pos, p.e);
+        });
+        if (winEnd - pos > 6e4) gaps.push([pos, winEnd]);
+        gaps.forEach(([s, e]) => {
+          const cell = document.createElement("div");
+          cell.className = "g-p";
+          cell.style.left = (s - winStart) / 6e4 * px + "px";
+          cell.style.width = Math.max(4, (e - s) / 6e4 * px) + "px";
+          cell.innerHTML = "<b></b>";
+          cell.firstChild.textContent = t("no_epg");
+          cell.dataset.r = r;
+          cell.dataset.s = s;
+          if (r === gi && s <= gt && e > gt) {
+            cell.classList.add("focus");
+            focused = { c, p: null };
+          }
+          lineEl.appendChild(cell);
+        });
+      }
       progs.forEach((p) => {
         const cell = document.createElement("div");
         cell.className = "g-p" + (p.s <= Date.now() && p.e > Date.now() ? " live" : "");
@@ -2082,6 +2120,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       rows.appendChild(row);
     }
     fillInfo(focused && focused.c, focused && focused.p);
+    if (Nav.scope() === $("guide")) sayGuide();
   }
   window.addEventListener("click", (ev) => {
     const el = ev.target && ev.target.closest ? ev.target.closest("#g-rows [data-r]") : null;
@@ -2107,6 +2146,18 @@ const DvbSub = /* @__PURE__ */ (() => {
     const c = shown[gi];
     return c ? Epg.list(c).find((p) => p.s <= gt && p.e > gt) : null;
   }
+  function focusedCell() {
+    const p = focusedProg();
+    if (p || !shown[gi]) return p;
+    const list = Epg.list(shown[gi]);
+    if (!list.length) return null;
+    let s = -Infinity, e = Infinity;
+    list.forEach((x) => {
+      if (x.e <= gt) s = Math.max(s, x.e);
+      if (x.s > gt) e = Math.min(e, x.s);
+    });
+    return { s, e };
+  }
   function guideKeys(e) {
     const k = e.keyCode;
     if (digitKey(e)) return true;
@@ -2125,20 +2176,20 @@ const DvbSub = /* @__PURE__ */ (() => {
       return true;
     }
     if (k === 39) {
-      const p = focusedProg();
-      if (!p) return true;
+      const p = focusedCell();
+      if (!p || !isFinite(p.e)) return true;
       gt = p.e + 1;
       while (gt >= winStart + (WIN_MIN - 30) * 6e4) winStart += HALF;
       renderGuide();
       return true;
     }
     if (k === 37) {
-      const p = focusedProg();
+      const p = focusedCell();
       const floor = Catchup.has(shown[gi]) ? floorHalf(Date.now() - Catchup.days(shown[gi]) * 864e5) : floorHalf(Date.now()) - HALF;
       if (!p || p.s <= winStart) {
         if (winStart > floor) {
           winStart -= HALF;
-          gt = Math.max(winStart, (p ? p.s : gt) - 1);
+          gt = Math.max(winStart, (p && isFinite(p.s) ? p.s : gt) - 1);
           renderGuide();
         } else openDrawer();
         return true;
@@ -2505,6 +2556,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       toast(t("refresh_failed", errorText(e)));
     }
     if (!pl || pl.id !== p0.id) return;
+    if ($("guide").classList.contains("hidden") || Nav.scope() !== $("guide") && Nav.scope() !== $("g-tiles")) return;
     renderGuide();
     guideScope();
   }
@@ -3014,6 +3066,18 @@ const DvbSub = /* @__PURE__ */ (() => {
     }, back, 4);
   }
   let pinFails = 0, pinLockUntil = 0;
+  try {
+    pinFails = Math.max(0, +localStorage.getItem("lupo.pinFails") || 0);
+    pinLockUntil = Math.min(Date.now() + 6e4, +localStorage.getItem("lupo.pinLock") || 0);
+  } catch (e) {
+  }
+  const pinSave = () => {
+    try {
+      localStorage.setItem("lupo.pinFails", String(pinFails));
+      localStorage.setItem("lupo.pinLock", String(pinLockUntil));
+    } catch (e) {
+    }
+  };
   function checkPin(then, back) {
     if (!Store.pin()) return then();
     inputDialog(t("pin_enter"), "", "pin", (v, err) => {
@@ -3027,9 +3091,11 @@ const DvbSub = /* @__PURE__ */ (() => {
           pinLockUntil = Date.now() + 6e4;
           err(t("pin_wait", 60));
         } else err(t("pin_wrong"));
+        pinSave();
         return false;
       }
       pinFails = 0;
+      pinSave();
       setTimeout(then, 0);
     }, back, Store.pin().length);
   }
@@ -3179,7 +3245,11 @@ const DvbSub = /* @__PURE__ */ (() => {
     });
     if (n) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    } else Nav.focus(box.querySelector(".focusable"));
+      say([dispName(c), n.cur.t, hm(n.cur.s) + " – " + hm(n.cur.e), n.cur.d || t("info_no_desc")], 150);
+    } else {
+      Nav.focus(box.querySelector(".focusable"));
+      say([dispName(c), t("no_epg_channel")], 150);
+    }
   }
   let panelIdle = null;
   function armPanelIdle(ms) {
@@ -3649,6 +3719,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       box.appendChild(el);
     });
     $("vodinfo").classList.remove("hidden");
+    sayWith(box.firstChild, [x.name, meta, plot]);
     const focusEl = document.activeElement;
     Nav.setScope($("vodinfo"), () => {
       back();
@@ -3874,6 +3945,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     $("bar").classList.remove("hidden");
     clearTimeout(barTimer);
     barTimer = setTimeout(() => $("bar").classList.add("hidden"), Store.barSec() * 1e3);
+    say([vod.titles[vod.idx], timeText(p) + (d > 0 ? " / " + timeText(d) : "")], 700);
   }
   setInterval(() => {
     if (vod && !$("bar").classList.contains("hidden")) vodBar(true);
@@ -4146,9 +4218,16 @@ const DvbSub = /* @__PURE__ */ (() => {
     return q && q.list[q.j];
   }
   function quadStart() {
-    const n = Math.min(4, shown.length);
-    quadList = [];
-    for (let k = 0; k < n; k++) quadList.push({ list: shown, j: (cur + k) % shown.length });
+    const js = [cur];
+    for (let k = 1; k < shown.length && js.length < 4; k++) {
+      const j = (cur + k) % shown.length;
+      if (!needsPin(shown[j])) js.push(j);
+    }
+    if (js.length < 2) {
+      playerScope();
+      return;
+    }
+    quadList = js.map((j) => ({ list: shown, j }));
     splitList = shown;
     split = quadList[1].j;
     splitMode = "web2";
@@ -5546,6 +5625,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       }
     }, 4e3);
   });
+  Player.on("captions", () => autoSubs());
   Player.on("tracks", () => {
     if (manualAudio && manualAudio.c === shown[cur] && Player.usingWeb()) {
       const list = Player.audioTracks();
@@ -5637,6 +5717,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     bubbles();
     clearTimeout(barTimer);
     barTimer = setTimeout(() => $("bar").classList.add("hidden"), Store.barSec() * 1e3);
+    const n = Epg.now(c), nx = n && Epg.list(c).find((p) => p.s >= n.cur.e);
+    if (arch) say([dispName(c), $("bar-prog").textContent]);
+    else say([dispName(c), n ? n.cur.t : t("no_epg"), n && $("bar-left").textContent, nx && hm(nx.s) + " " + nx.t]);
   }
   const rates = /* @__PURE__ */ new Map();
   function snapKbps(k) {
@@ -5892,6 +5975,10 @@ const DvbSub = /* @__PURE__ */ (() => {
         }
         if (future) remPaint(remToggle(c, p));
         desc.classList.toggle("hidden");
+        if (!DESK && !desc.classList.contains("hidden")) {
+          el.blur();
+          el.focus({ preventScroll: true });
+        }
       };
       box.appendChild(el);
       if (!focusEl && (live || p.s > Date.now())) focusEl = el;
@@ -6241,7 +6328,7 @@ const DvbSub = /* @__PURE__ */ (() => {
   function renderMove() {
     sideGroup = FAV;
     renderSide(false);
-    const i = Store.favorites().indexOf(moving);
+    const i = sideShown.findIndex((c) => favKey(c) === moving);
     const el = sideRow(i);
     if (el) {
       el.classList.add("moving");
@@ -6250,13 +6337,14 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   function moveKeys(e) {
     const f = Store.favorites();
-    const i = f.indexOf(moving);
+    const ids = sideShown.map(favKey);
+    const i = ids.indexOf(moving);
     const k = e.keyCode;
     let j = i;
     if (k === 38) j = Math.max(0, i - 1);
-    else if (k === 40) j = Math.min(f.length - 1, i + 1);
+    else if (k === 40) j = Math.min(ids.length - 1, i + 1);
     else if (k === 37) j = 0;
-    else if (k === 39) j = f.length - 1;
+    else if (k === 39) j = ids.length - 1;
     else if (k === 13 || [27, 8, 10009, 461].includes(k)) {
       moving = null;
       renderSide(false);
@@ -6264,8 +6352,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       Nav.focus(sideRow(i));
       return true;
     } else return true;
-    f.splice(i, 1);
-    f.splice(j, 0, moving);
+    if (i < 0 || j === i) return true;
+    const near = ids[j];
+    f.splice(f.indexOf(moving), 1);
+    f.splice(f.indexOf(near) + (j > i ? 1 : 0), 0, moving);
     Store.saveFavorites(f);
     renderMove();
     return true;
@@ -6383,8 +6473,10 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
   }
   function autoSubs() {
-    const want = Store.subs();
-    const i = want ? Player.subTracks().findIndex((s) => code(s.lang) === code(want)) : -1;
+    const tv = !Store.subs() && Player.capOn(), want = Store.subs() || (tv ? LANG : "");
+    const list = want ? Player.subTracks() : [];
+    let i = want ? list.findIndex((s) => code(s.lang) === code(want)) : -1;
+    if (tv && i < 0 && list.length) i = 0;
     Player.setSub(i);
   }
   function openAudioMenu() {
@@ -6632,6 +6724,37 @@ const DvbSub = /* @__PURE__ */ (() => {
     $("bar").classList.add("hidden");
     openGuide(pl);
   }
+  let sayTimer = null;
+  function sayLang(x) {
+    return /[\u0590-\u05ff]/.test(x) ? "he" : /[\u0600-\u06ff]/.test(x) ? "ar" : /[\u0400-\u04ff]/.test(x) ? /[іїєґ]/i.test(x) ? "uk" : "ru" : LANG;
+  }
+  function say(parts, ms) {
+    if (DESK) return;
+    clearTimeout(sayTimer);
+    const text = parts.filter(Boolean).join(". ");
+    const sc = Nav.scope();
+    sayTimer = setTimeout(() => {
+      let el = document.getElementById("say");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "say";
+        el.tabIndex = -1;
+        el.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0.01;outline:none;pointer-events:none";
+        document.body.appendChild(el);
+      }
+      const a = document.activeElement;
+      if (Nav.scope() !== sc || a && a !== document.body && a !== el && a.offsetParent !== null) return;
+      el.blur();
+      el.lang = sayLang(text);
+      el.textContent = text;
+      el.focus({ preventScroll: true });
+    }, ms || 400);
+  }
+  function sayWith(el, parts) {
+    if (!el || DESK) return;
+    el.setAttribute("aria-label", parts.concat(el.textContent).filter(Boolean).join(". ").slice(0, 1500));
+    el.addEventListener("blur", () => el.removeAttribute("aria-label"), { once: true });
+  }
   let toastTimer = null;
   function toast(text) {
     const el = $("toast");
@@ -6743,18 +6866,19 @@ const DvbSub = /* @__PURE__ */ (() => {
     let l = Store.reminders();
     const had = l.some((r) => r.k === k);
     l = l.filter((r) => r.k !== k && r.s + 9e5 > Date.now());
-    if (!had) l.push({ k, pl: c._pl || "", n: c.name, s: p.s, t: p.t });
+    if (!had) l.push({ k, pl: c._pl || "", pid: c._pl || pl && pl.id || "", n: c.name, s: p.s, t: p.t });
     Store.saveReminders(l);
     toast(had ? t("remind_removed") : t("remind_set", p.t));
     return !had;
   }
   function remindersTick() {
     if (screen !== "player" || vod) return;
+    if (document.getElementById("remcard")) return;
     const l = Store.reminders();
     if (!l.length) return;
     const now = Date.now();
     const due = l.filter((r2) => r2.s <= now && r2.s + 9e5 >= now);
-    const keep = l.filter((r2) => r2.s > now);
+    const keep = l.filter((r2) => r2.s > now || due.indexOf(r2) > 0);
     if (!due.length && keep.length === l.length) return;
     Store.saveReminders(keep);
     const r = due[0];
@@ -6796,7 +6920,11 @@ const DvbSub = /* @__PURE__ */ (() => {
     const go = () => {
       close();
       back();
-      openByName(r.n, r.pl);
+      ["pick", "sched"].forEach((id) => $(id).classList.add("hidden"));
+      $("pick").classList.remove("center");
+      if (!$("side").classList.contains("hidden")) closeSide();
+      if ($("guide").classList.contains("hidden")) playerScope();
+      openByName(r.n, r.pl, r.pid);
     };
     watch.onclick = go;
     later.onclick = () => {
@@ -6819,7 +6947,16 @@ const DvbSub = /* @__PURE__ */ (() => {
     });
     Nav.focus(watch);
   }
-  function openByName(name, plId) {
+  function openByName(name, plId, pid) {
+    if (pid && pl && pl.id !== pid && !channels.some((c2) => c2.name === name && c2._pl === pid)) {
+      const other = Store.playlists().find((p) => p.id === pid && !p.off);
+      if (other) {
+        const c2 = ((Store.channels(pid) || {}).channels || []).find((x) => x.name === name);
+        Store.saveLast({ pl: pid, group: c2 ? c2.group : ALL, name, url: c2 ? c2.url : "" });
+        openGuide(other, null, true);
+        return;
+      }
+    }
     let i = channels.findIndex((c2) => c2.name === name && (c2._pl || "") === (plId || ""));
     if (i < 0) i = channels.findIndex((c2) => c2.name === name);
     if (i < 0) return;
@@ -7039,9 +7176,11 @@ const DvbSub = /* @__PURE__ */ (() => {
           pinLockUntil = Date.now() + 6e4;
           err(t("pin_wait", 60));
         } else err(t("pin_wrong"));
+        pinSave();
         return false;
       }
       pinFails = 0;
+      pinSave();
       setTimeout(then, 0);
     }, back, 4);
   }
@@ -7168,20 +7307,29 @@ const DvbSub = /* @__PURE__ */ (() => {
   }
   function askAppPin(then) {
     if (!Store.appPin()) return then();
-    let tries = 0;
     const ask2 = () => inputDialog(t("pin_enter"), "", "pin", (v, err) => {
+      if (Date.now() < pinLockUntil) {
+        err(t("pin_wait", Math.ceil((pinLockUntil - Date.now()) / 1e3)));
+        return false;
+      }
       if (v === Store.appPin()) {
+        pinFails = 0;
+        pinSave();
         setTimeout(then, 0);
         return;
       }
-      tries++;
-      err(t("pin_wrong"));
+      if (++pinFails >= 5) {
+        pinFails = 0;
+        pinLockUntil = Date.now() + 6e4;
+        err(t("pin_wait", 60));
+      } else err(t("pin_wrong"));
+      pinSave();
       return false;
     }, () => askExit(ask2), Store.appPin().length);
     $("pin-cover").classList.remove("hidden");
     ask2();
   }
-  const LEGAL_VERSION = 4;
+  const LEGAL_VERSION = 5;
   function legalAccepted() {
     try {
       return (+localStorage.getItem("lupo.legal") || 0) >= LEGAL_VERSION;
@@ -7300,10 +7448,20 @@ const DvbSub = /* @__PURE__ */ (() => {
     }
     return false;
   }
-  async function updText(url, ms) {
-    const r = await Promise.race([fetch(url, { cache: "no-store" }), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.text();
+  function updText(url, ms) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const get = async () => {
+      const r = await fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    };
+    return Promise.race([get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]).catch((e) => {
+      try {
+        if (ac) ac.abort();
+      } catch (x) {
+      }
+      throw e;
+    });
   }
   async function saveUpdate(v, files) {
     const d = await new Promise((res, rej) => {

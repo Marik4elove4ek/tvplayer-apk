@@ -72,7 +72,7 @@ const M3U = /* @__PURE__ */ (() => {
   function parse(text, noGroup, channelName) {
     const channels = [];
     const epg = [];
-    let name = null, logo = null, group = null, tvgId = null, cu = null;
+    let name = null, logo = null, group = null, tvgId = null, cu = null, ua = null;
     let defCu = null;
     for (let raw of text.split(/\r?\n/)) {
       const line = raw.trim().replace(/^﻿/, "");
@@ -99,16 +99,18 @@ const M3U = /* @__PURE__ */ (() => {
         if (!name) name = a["tvg-name"] || null;
       } else if (/^#EXTGRP:/i.test(line)) {
         group = line.substring(line.indexOf(":") + 1).trim();
+      } else if (/^#EXTVLCOPT:\s*http-user-agent=/i.test(line)) {
+        ua = line.slice(line.indexOf("=") + 1).trim() || null;
       } else if (line.startsWith("#")) {
       } else if (STREAM.test(line)) {
-        channels.push(__spreadValues(__spreadValues({
+        channels.push(__spreadValues(__spreadValues(__spreadValues({
           name: name || channelName(channels.length + 1),
           url: fixUrl(line.split("|")[0].trim(), line),
           logo,
           group: group || noGroup,
           epgId: tvgId
-        }, catchupFields(cu || defCu)), userAgentOf(line)));
-        name = logo = group = tvgId = cu = null;
+        }, catchupFields(cu || defCu)), ua ? { ua } : {}), userAgentOf(line)));
+        name = logo = group = tvgId = cu = ua = null;
       }
     }
     return { channels, epg };
@@ -212,7 +214,14 @@ const M3U = /* @__PURE__ */ (() => {
       });
     } catch (e) {
     }
-    const list = JSON.parse(await getText(api + "&action=get_live_streams"));
+    let list;
+    try {
+      list = JSON.parse(await getText(api + "&action=get_live_streams"));
+    } catch (e) {
+      if (e instanceof LupoError) throw e;
+      throw new LupoError("err_not_xtream");
+    }
+    if (!Array.isArray(list)) throw new LupoError("err_no_channels");
     const channels = list.filter((o) => o.stream_id != null).map((o) => __spreadValues({
       name: o.name || channelName(o.stream_id),
       url: "".concat(base, "/live/").concat(u, "/").concat(pw, "/").concat(o.stream_id, ".m3u8"),
@@ -248,7 +257,14 @@ const M3U = /* @__PURE__ */ (() => {
     });
     if (!best || n < Math.min(5, channels.length)) return null;
     const [origin, user, pass] = best.split("|");
-    return origin + "/xmltv.php?username=" + encodeURIComponent(decodeURIComponent(user)) + "&password=" + encodeURIComponent(decodeURIComponent(pass));
+    const enc = (v) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(v));
+      } catch (e) {
+        return encodeURIComponent(v);
+      }
+    };
+    return origin + "/xmltv.php?username=" + enc(user) + "&password=" + enc(pass);
   }
   async function load(p, noGroup, channelName) {
     const own = (p.epg || "").split(/[,\n ;]/).map((s) => s.trim()).filter((s) => /^http/i.test(s));

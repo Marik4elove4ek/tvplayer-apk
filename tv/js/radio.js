@@ -343,7 +343,9 @@ const Radio = (() => {
     }
     return t;
   }
+  const hasLogin = (u) => /:\/\/[^\/\s]*@/.test(u) || /\/(live|movie|series|timeshift)\/[^\/]+\/[^\/]+\//i.test(u) || /[?&](username|user|login|password|pass|pwd|token|key|auth)=/i.test(u) || /^https?:\/\/[^\/]+\/[^\/]+\/[^\/]+\/\d+(\.\w+)?([?|]|$)/.test(u);
   async function icySong(u) {
+    if (hasLogin(u)) return null;
     const r = await fetch(BRIDGE + "/icy?u=" + encodeURIComponent(u), { cache: "no-store" });
     if (!r.ok) return null;
     const raw = (await r.json()).title;

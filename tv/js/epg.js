@@ -27,14 +27,56 @@ const Epg = (() => {
     return ms;
   }
   function unxml(s) {
-    return (s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&");
+    return (s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(x[0-9a-f]{1,6}|\d{1,7});/gi, (m, n) => {
+      try {
+        return String.fromCodePoint(/^x/i.test(n) ? parseInt(n.slice(1), 16) : +n);
+      } catch (e) {
+        return m;
+      }
+    }).replace(/&amp;/g, "&");
   }
   async function textChunks(url, onText) {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const gz = /\.gz(\?|$)/i.test(url) || /gzip/i.test(r.headers.get("content-type") || "");
-    if (r.body && (!gz || typeof DecompressionStream !== "undefined")) {
-      let stream = r.body;
+    let gz = /\.gz(\?|$)/i.test(url) || /gzip/i.test(r.headers.get("content-type") || "");
+    let src = r.body, whole = null;
+    if (src && typeof ReadableStream !== "undefined") {
+      const rd = src.getReader(), first = await rd.read();
+      const b = first.value || new Uint8Array(0);
+      if (b.length > 1) gz = b[0] === 31 && b[1] === 139;
+      if (gz && typeof DecompressionStream === "undefined") {
+        const parts = [b];
+        let len = b.length;
+        for (let x = first; !x.done; ) {
+          x = await rd.read();
+          if (x.value) {
+            parts.push(x.value);
+            len += x.value.length;
+          }
+        }
+        whole = new Uint8Array(len);
+        let at = 0;
+        parts.forEach((q) => {
+          whole.set(q, at);
+          at += q.length;
+        });
+      } else src = new ReadableStream({
+        start(c) {
+          if (first.done) c.close();
+          else c.enqueue(b);
+        },
+        async pull(c) {
+          const x = await rd.read();
+          if (x.done) c.close();
+          else c.enqueue(x.value);
+        },
+        cancel(e) {
+          return rd.cancel(e);
+        }
+      });
+    }
+    if (src && !whole && (!gz || typeof DecompressionStream !== "undefined")) {
+      let stream = src;
       if (gz) stream = stream.pipeThrough(new DecompressionStream("gzip"));
       const reader = stream.getReader();
       const dec2 = new TextDecoder("utf-8");
@@ -52,7 +94,7 @@ const Epg = (() => {
       onText(dec2.decode());
       return;
     }
-    const buf = new Uint8Array(await r.arrayBuffer());
+    const buf = whole || new Uint8Array(await r.arrayBuffer());
     const dec = new TextDecoder("utf-8");
     const pause = () => new Promise((r2) => setTimeout(r2, 0));
     const STEP = 32768;
@@ -75,9 +117,10 @@ const Epg = (() => {
   function wanted(channels) {
     const ids = /* @__PURE__ */ new Map(), names = /* @__PURE__ */ new Map();
     channels.forEach((c) => {
-      const k = keyOf(c);
+      const k = keyOf(c), n = norm(c.name);
       if (c.epgId) ids.set(c.epgId, k), ids.set(c.epgId.toLowerCase(), k);
-      names.set(norm(c.name), k);
+      if (!names.has(n)) names.set(n, [k]);
+      else if (!names.get(n).includes(k)) names.get(n).push(k);
     });
     return { ids, names };
   }
@@ -135,7 +178,7 @@ const Epg = (() => {
               if (ids.has(id.toLowerCase())) keys.add(ids.get(id.toLowerCase()));
               block.replace(/<display-name[^>]*>([\s\S]*?)<\/display-name>/g, (_, n) => {
                 const k = names.get(norm(unxml(n)));
-                if (k) keys.add(k);
+                if (k) k.forEach((x) => keys.add(x));
                 return "";
               });
               if (keys.size) {

@@ -1,32 +1,24 @@
 Unicode true
-!include "MUI2.nsh"
+; Номер версии: makensis -DVER=1.52.0 setup.nsi
+!ifndef VER
+  !error "VER is not set: makensis -DVER=<version> setup.nsi"
+!endif
+!include "LogicLib.nsh"
 !include "FileFunc.nsh"
 Name "Lupo Player"
-OutFile "Lupo-Player-Setup.exe"
+OutFile "dist/Lupo-Player-Setup.exe"
+Icon "icon.ico"
+UninstallIcon "icon.ico"
 InstallDir "$LOCALAPPDATA\Programs\Lupo Player"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-Icon "icon.ico"
-UninstallIcon "icon.ico"
-BrandingText "Lupo Player"
-!define MUI_ICON "icon.ico"
-!define MUI_UNICON "icon.ico"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Lupo Player.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Run Lupo Player"
-!insertmacro MUI_PAGE_INSTFILES
-!insertmacro MUI_PAGE_FINISH
-!insertmacro MUI_UNPAGE_CONFIRM
-!insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "English"
-!insertmacro MUI_LANGUAGE "Russian"
-!insertmacro MUI_LANGUAGE "Hebrew"
-
-; 13.12 (Марк): после обновления Лупо иногда стоял на чёрном экране — файлы менялись, пока старая программа
-; ещё не закрылась. Тихое обновление ждёт, пока все окна и процессы Лупо закроются (до 15 секунд), и только потом ставит
+SilentInstall silent
+; 24.12: сначала ждём, пока Lupo закроется сам (до 15 секунд), и только потом закрываем принудительно.
+; Полный путь к системным программам: подложенный рядом с установщиком файл с тем же именем не запустится
 Function WaitLupo
   StrCpy $R2 0
   wl_loop:
-    nsExec::ExecToStack 'cmd /c tasklist /FI "IMAGENAME eq Lupo Player.exe" /NH | find /I "Lupo Player.exe"'
+    nsExec::ExecToStack '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq Lupo Player.exe" /NH | "$SYSDIR\find.exe" /I "Lupo Player.exe""'
     Pop $R3
     Pop $R4
     StrCmp $R3 "0" 0 wl_gone
@@ -35,42 +27,37 @@ Function WaitLupo
     Sleep 500
     Goto wl_loop
   wl_kill:
-    nsExec::Exec 'taskkill /F /IM "Lupo Player.exe"'
-    Sleep 1500
   wl_gone:
+    ; Уже закрылся — команда ничего не делает; проверка выше не сработала — закрываем, как раньше
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM "Lupo Player.exe"'
+    Sleep 1500
 FunctionEnd
-Function .onInit
-  IfSilent 0 +3
+Section
   Sleep 1000
   Call WaitLupo
-FunctionEnd
-Function .onInstSuccess
-  IfSilent 0 done
-  ${GetParameters} $R0
-  ClearErrors
-  ${GetOptions} $R0 "/norun" $R1
-  IfErrors 0 done
-  Exec '"$INSTDIR\Lupo Player.exe"'
-  done:
-FunctionEnd
-
-Section "Install"
   SetOutPath "$INSTDIR"
-  RMDir /r "$INSTDIR\locales"
-  File /r "dist\Lupo Player\*.*"
-  WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\Lupo Player.lnk" "$INSTDIR\Lupo Player.exe"
-  CreateDirectory "$SMPROGRAMS\Lupo Player"
-  CreateShortcut "$SMPROGRAMS\Lupo Player\Lupo Player.lnk" "$INSTDIR\Lupo Player.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LupoPlayer" "DisplayName" "Lupo Player"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LupoPlayer" "DisplayIcon" "$INSTDIR\Lupo Player.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LupoPlayer" "DisplayVersion" "${VER}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LupoPlayer" "UninstallString" "$INSTDIR\Uninstall.exe"
+  File /r "dist/win-unpacked/*.*"
+  File "icon.ico"
+  WriteUninstaller "$INSTDIR\Uninstall Lupo Player.exe"
+  CreateShortCut "$DESKTOP\Lupo Player.lnk" "$INSTDIR\Lupo Player.exe" "" "$INSTDIR\icon.ico"
+  CreateDirectory "$SMPROGRAMS"
+  CreateShortCut "$SMPROGRAMS\Lupo Player.lnk" "$INSTDIR\Lupo Player.exe" "" "$INSTDIR\icon.ico"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop" "DisplayName" "Lupo Player"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop" "DisplayVersion" "${VER}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop" "UninstallString" '"$INSTDIR\Uninstall Lupo Player.exe"'
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop" "DisplayIcon" "$INSTDIR\icon.ico"
+  ${GetParameters} $0
+  ${GetOptions} $0 "/norun" $1
+  ${If} ${Errors}
+    Exec '"$INSTDIR\Lupo Player.exe"'
+  ${EndIf}
 SectionEnd
-
 Section "Uninstall"
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM "Lupo Player.exe"'
+  Sleep 1000
   Delete "$DESKTOP\Lupo Player.lnk"
-  RMDir /r "$SMPROGRAMS\Lupo Player"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LupoPlayer"
+  Delete "$SMPROGRAMS\Lupo Player.lnk"
   RMDir /r "$INSTDIR"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop"
 SectionEnd

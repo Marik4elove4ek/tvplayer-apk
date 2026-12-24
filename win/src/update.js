@@ -9,7 +9,11 @@ const fs = require('fs');
 const path = require('path');
 
 const VER_RE = /^\d{1,3}(\.\d{1,3}){1,2}$/;
-const URL_RE = /^https:\/\/github\.com\/Marik4elove4ek\/tvplayer-apk\/releases\/download\/[A-Za-z0-9._\/-]+\.exe$/;
+// 19.12: та же программа для Linux — обновление там одним файлом .AppImage (в Windows — установщик .exe, как раньше)
+const EXT = process.platform === 'linux' ? '.AppImage' : '.exe';
+const URL_RE = process.platform === 'linux'
+  ? /^https:\/\/github\.com\/Marik4elove4ek\/tvplayer-apk\/releases\/download\/[A-Za-z0-9._\/-]+\.AppImage$/
+  : /^https:\/\/github\.com\/Marik4elove4ek\/tvplayer-apk\/releases\/download\/[A-Za-z0-9._\/-]+\.exe$/;
 const MAX_BYTES = 400 * 1024 * 1024;
 
 function newer(a, b) {
@@ -56,15 +60,16 @@ function verifySig(manifest, sigHex, pubHex) {
 }
 
 // Проверить и, если есть новее, скачать в папку dir. Возвращает версию, если скачано, иначе null
-async function checkAndDownload({ feed, pubHex, current, dir, urlRe = URL_RE, log = () => { } }) {
+async function checkAndDownload({ feed, pubHex, current, dir, urlRe = URL_RE, quiet = false, log = () => { } }) {
   const info = JSON.parse(await get(feed + '?t=' + Date.now(), { timeout: 10000 }));
   if (!info || typeof info.manifest !== 'string' || typeof info.sig !== 'string') throw new Error('not signed');
   if (!verifySig(info.manifest, info.sig, pubHex)) throw new Error('bad signature');
   const m = JSON.parse(info.manifest);
   if (!m || !VER_RE.test(String(m.v)) || !urlRe.test(String(m.url)) || !/^[0-9a-f]{128}$/.test(String(m.sha512))) throw new Error('bad manifest');
   if (!newer(m.v, current)) return null;
+  if (quiet && failedRecently({ dir, v: m.v })) return null;
   fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(dir, 'Setup.part'), fin = path.join(dir, 'Setup.exe'), meta = path.join(dir, 'pending.json');
+  const tmp = path.join(dir, 'Setup.part'), fin = path.join(dir, 'Setup' + EXT), meta = path.join(dir, 'pending.json');
   try { fs.unlinkSync(meta); } catch (e) { }
   const r = await get(m.url, { toFile: tmp, timeout: 60000 });
   if (r.sha512 !== m.sha512) { try { fs.unlinkSync(tmp); } catch (e) { } throw new Error('file does not match signature'); }
@@ -88,11 +93,31 @@ async function latest({ feed, pubHex, current, urlRe = URL_RE }) {
 function pending({ dir, current }) {
   try {
     const meta = JSON.parse(fs.readFileSync(path.join(dir, 'pending.json'), 'utf8'));
-    const f = path.join(dir, 'Setup.exe');
+    const f = path.join(dir, 'Setup' + EXT);
     if (!newer(meta.v, current)) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { } return null; }
     const h = crypto.createHash('sha512').update(fs.readFileSync(f)).digest('hex');
     return h === meta.sha512 ? f : null;
   } catch (e) { return null; }
 }
 
-module.exports = { checkAndDownload, latest, pending, verifySig, newer, URL_RE };
+// 24.12: счёт попыток установки скачанного обновления. true — можно пробовать; больше max раз — обновление убирается
+function takeAttempt({ dir, max }) {
+  const meta = path.join(dir, 'pending.json');
+  try {
+    const m = JSON.parse(fs.readFileSync(meta, 'utf8'));
+    const n = (+m.tries || 0) + 1;
+    if (n > max) {
+      fs.writeFileSync(path.join(dir, 'failed.json'), JSON.stringify({ v: m.v, at: Date.now() }));
+      fs.unlinkSync(meta);
+      return false;
+    }
+    fs.writeFileSync(meta, JSON.stringify({ ...m, tries: n }));
+    return true;
+  } catch (e) { return false; }
+}
+// Версия, которая не установилась: сутки сама не скачивается (кнопкой «Проверить обновление» — можно сразу)
+function failedRecently({ dir, v }) {
+  try { const f = JSON.parse(fs.readFileSync(path.join(dir, 'failed.json'), 'utf8')); return f.v === v && Date.now() - f.at < 24 * 3600000; } catch (e) { return false; }
+}
+
+module.exports = { checkAndDownload, latest, pending, takeAttempt, verifySig, newer, URL_RE };

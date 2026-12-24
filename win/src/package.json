@@ -1,14 +1,57 @@
 {
   "name": "lupo-player-desktop",
   "productName": "Lupo Player",
-  "version": "1.44.0",
-  "description": "Lupo Player для Windows",
+  "version": "1.52.0",
+  "description": "Lupo Player для Windows и Linux",
   "main": "main.js",
   "author": "Lupo Player",
   "license": "UNLICENSED",
-  "private": true,
   "devDependencies": {
-    "@electron/packager": "^20.3.1",
-    "electron": "33.2.1"
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.lupoplayer.desktop",
+    "productName": "Lupo Player",
+    "electronVersion": "33.2.1",
+    "asar": true,
+    "files": [
+      "**/*",
+      "!node_modules"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Lupo-Player-Setup.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/icon.png",
+      "category": "AudioVideo",
+      "artifactName": "Lupo-Player.AppImage",
+      "executableName": "lupo-player"
+    }
   }
 }

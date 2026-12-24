@@ -192,8 +192,16 @@ window.addEventListener('message', e => {
 });
 
 // Запись диагностики в «Журнал ошибок» (данные сервера передаются как текст, а не как код)
+// 24.12: логины, пароли и личные ссылки в журнал не попадают (то же правило, что в js/store.js, hideSecrets)
+const hideSecrets = s => String(s)
+  .replace(/(lupoplayer\.com\/p\/)[^\s?|"']+/gi, '$1***')
+  .replace(/(\/\/)[^\/\s:@]+:[^\/\s@]+@/g, '$1***:***@')
+  .replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
+  .replace(/([?&](?:username|user|login|password|pass|pwd|token|key|auth)=)[^&\s|]+/gi, '$1***')
+  .replace(/(https?:\/\/[^\/\s]+\/)([^\/\s.]{3,})\/([^\/\s.]{3,})\/(\d+(?:\.\w+)?)(?=$|[\s?|])/gm, '$1***/***/$4');
 ipcRenderer.on('lupo:log', (e, line) => {
   try {
+    line = hideSecrets(line);
     const l = JSON.parse(localStorage.getItem('lupo.log') || '[]');
     l.unshift(new Date().toLocaleString() + ' — ' + String(line).slice(0, 2000));
     localStorage.setItem('lupo.log', JSON.stringify(l.slice(0, 100)));

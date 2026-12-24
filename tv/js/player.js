@@ -114,6 +114,113 @@ const Player = (() => {
   function on(name, f) {
     (handlers[name] = handlers[name] || []).push(f);
   }
+  const tvi = (() => {
+    try {
+      return window.webapis && webapis.tvinfo && webapis.tvinfo.TvInfoMenuKey ? webapis.tvinfo : null;
+    } catch (e) {
+      return null;
+    }
+  })();
+  function capGet(key) {
+    try {
+      return tvi.getMenuValue(tvi.TvInfoMenuKey[key]);
+    } catch (e) {
+      return void 0;
+    }
+  }
+  function capIs(v, name) {
+    return v !== void 0 && v !== null && tvi.TvInfoMenuValue && v === tvi.TvInfoMenuValue[name];
+  }
+  function capPick(v, map, def) {
+    for (const n in map) if (capIs(v, n)) return map[n];
+    return def;
+  }
+  function capOn() {
+    return !!tvi && capIs(capGet("CAPTION_ONOFF_KEY"), "CAPTION_ON");
+  }
+  const CAP_RGB = {
+    CAPTION_COLOR_WHITE: "255,255,255",
+    CAPTION_COLOR_BLACK: "0,0,0",
+    CAPTION_COLOR_RED: "255,0,0",
+    CAPTION_COLOR_GREEN: "0,255,0",
+    CAPTION_COLOR_BLUE: "0,0,255",
+    CAPTION_COLOR_YELLOW: "255,255,0",
+    CAPTION_COLOR_MAGENTA: "255,0,255",
+    CAPTION_COLOR_CYAN: "0,255,255"
+  };
+  const CAP_OP = {
+    CAPTION_OPACITY_SOLID: 1,
+    CAPTION_OPACITY_FLASH: 1,
+    CAPTION_OPACITY_SLIGHTLY_TRANSLUCENT: 0.75,
+    CAPTION_OPACITY_TRANSLUCENT: 0.5,
+    CAPTION_OPACITY_HIGHLY_TRANSLUCENT: 0.25,
+    CAPTION_OPACITY_TRANSPARENT: 0
+  };
+  function capStyle() {
+    const s = subBox.style;
+    ["fontSize", "color", "background", "fontFamily", "fontVariant", "textShadow", "width", "margin", "padding"].forEach((k) => {
+      s[k] = "";
+    });
+    if (!capOn()) return;
+    const size2 = capPick(capGet("CAPTION_FONT_SIZE_KEY"), { CAPTION_SIZE_EXTRA_SMALL: 0.5, CAPTION_SIZE_SMALL: 0.75, CAPTION_SIZE_STANDARD: 1, CAPTION_SIZE_LARGE: 1.5, CAPTION_SIZE_EXTRA_LARGE: 2 }, 0);
+    if (size2) s.fontSize = Math.round(40 * size2) + "px";
+    const fg = capPick(capGet("CAPTION_FG_COLOR_KEY"), CAP_RGB, ""), fo = capPick(capGet("CAPTION_FG_OPACITY_KEY"), CAP_OP, 1);
+    if (fg || fo < 1) s.color = "rgba(" + (fg || "255,255,255") + "," + fo + ")";
+    const bo = capPick(capGet("CAPTION_BG_OPACITY_KEY"), CAP_OP, -1), bg = capPick(capGet("CAPTION_BG_COLOR_KEY"), CAP_RGB, "");
+    const wo = capPick(capGet("CAPTION_WINDOW_OPACITY_KEY"), CAP_OP, -1), wc = capPick(capGet("CAPTION_WINDOW_COLOR_KEY"), CAP_RGB, "");
+    if (bo > 0 || bo < 0 && bg) s.background = "rgba(" + (bg || "0,0,0") + "," + (bo < 0 ? 1 : bo) + ")";
+    else if (wo > 0) s.background = "rgba(" + (wc || "0,0,0") + "," + wo + ")";
+    if (s.background) {
+      s.width = "fit-content";
+      s.margin = "0 auto";
+      s.padding = "4px 18px";
+    }
+    const f = capPick(capGet("CAPTION_FONT_STYLE_KEY"), {
+      CAPTION_FONT_STYLE0: '"Courier New",Courier,monospace',
+      CAPTION_FONT_STYLE1: '"Times New Roman",Times,serif',
+      CAPTION_FONT_STYLE2: "Consolas,Menlo,monospace",
+      CAPTION_FONT_STYLE3: "Arial,Helvetica,sans-serif",
+      CAPTION_FONT_STYLE4: '"Comic Sans MS",fantasy',
+      CAPTION_FONT_STYLE5: '"Brush Script MT",cursive',
+      CAPTION_FONT_STYLE6: "caps"
+    }, "");
+    if (f === "caps") s.fontVariant = "small-caps";
+    else if (f) s.fontFamily = f;
+    const ec = "rgb(" + capPick(capGet("CAPTION_EDGE_COLOR_KEY"), CAP_RGB, "0,0,0") + ")";
+    const ed = capPick(capGet("CAPTION_EDGE_TYPE_KEY"), {
+      CAPTION_EDGE_NONE: "none",
+      CAPTION_EDGE_RAISED: "1px 1px 0 E,2px 2px 0 E",
+      CAPTION_EDGE_DEPRESSED: "-1px -1px 0 E,-2px -2px 0 E",
+      CAPTION_EDGE_UNIFORM: "-2px 0 0 E,2px 0 0 E,0 -2px 0 E,0 2px 0 E",
+      CAPTION_EDGE_DROP_SHADOWED: "3px 3px 4px E"
+    }, "");
+    if (ed) s.textShadow = ed.replace(/E/g, ec);
+  }
+  if (tvi) {
+    try {
+      tvi.showCaption(true);
+    } catch (e) {
+    }
+    capStyle();
+    ["ONOFF", "FONT_SIZE", "FONT_STYLE", "FG_COLOR", "FG_OPACITY", "BG_COLOR", "BG_OPACITY", "EDGE_TYPE", "EDGE_COLOR", "WINDOW_COLOR", "WINDOW_OPACITY"].forEach((k) => {
+      try {
+        tvi.addCaptionChangeListener(tvi.TvInfoMenuKey["CAPTION_" + k + "_KEY"], () => {
+          capStyle();
+          if (k === "ONOFF") emit("captions");
+        });
+      } catch (e) {
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        try {
+          tvi.showCaption(true);
+        } catch (e) {
+        }
+        capStyle();
+      }
+    });
+  }
   function showSub(text) {
     subBox.textContent = text || "";
     subBox.classList.toggle("hidden", !text);
@@ -379,6 +486,9 @@ const Player = (() => {
       });
       hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => emit("tracks"));
       hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => emit("tracks"));
+      if (video.textTracks) video.textTracks.onaddtrack = () => {
+        if (my === token && hls && !hls.subtitleTracks.length) emit("tracks");
+      };
       hls.loadSource(url);
       hls.attachMedia(video);
     } else if (isTs && window.mpegts && mpegts.isSupported()) {
@@ -764,7 +874,7 @@ const Player = (() => {
   }
   function subTracks() {
     if (av && !engineWeb) return avList("TEXT").map((x) => Object.assign(avInfo(x), { on: x.index === avSub }));
-    if (hls) return hls.subtitleTracks.map((s, i) => ({ lang: s.lang, name: s.name, on: i === hls.subtitleTrack }));
+    if (hls && hls.subtitleTracks.length) return hls.subtitleTracks.map((s, i) => ({ lang: s.lang, name: s.name, on: i === hls.subtitleTrack }));
     return textTracks().map((x) => ({ lang: x.language, name: x.label, on: x.mode === "showing" }));
   }
   function setSub(i) {
@@ -782,7 +892,7 @@ const Player = (() => {
       if (!x) showSub("");
       return;
     }
-    if (hls) {
+    if (hls && hls.subtitleTracks.length) {
       hls.subtitleTrack = i;
       hls.subtitleDisplay = i >= 0;
       return;
@@ -1272,5 +1382,5 @@ const Player = (() => {
     }
     return { ct, live };
   }
-  return { quad, quadAudio, quadCount, emitTracks: () => emit("tracks"), splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
+  return { quad, quadAudio, quadCount, emitTracks: () => emit("tracks"), splitAudio, splitReplace, splitAudioSide, liveInfo, died: () => died, setTag, hideVideo, mediaUrl, av: !!av, lg, everPlayed: () => everPlayed, splitState, usingWeb: () => engineWeb, pause, pos, duration, seekTo, setSize, isPaused: () => paused, split, splitStop, setLeveler, info, start, setUa, stop, on, audioTracks, setAudio, subTracks, setSub, capOn, setBuffer, setRect, isPlaying: () => playing, isOpening: () => opening, native: !!av || lg };
 })();

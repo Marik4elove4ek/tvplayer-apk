@@ -52,7 +52,7 @@ const Foreign = (() => {
       return;
     }
     const text = td.decode(bytes);
-    const tr = text.trimStart();
+    const tr = text.replace(/^\s+/, "");
     if (tr.startsWith("{") || tr.startsWith("[")) {
       try {
         scanJson(JSON.parse(tr), null, c);

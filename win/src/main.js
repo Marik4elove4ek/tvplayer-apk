@@ -7,7 +7,9 @@ const upd = require('./update');
 
 // Открытый ключ проверки подписи обновлений (тот же, что у версии для телевизоров)
 const PUBKEY = '2fad02aeff31c7a2452af0657b2b0c44aa5f71a672be7560a54ffdb166475204';
-const FEED = 'https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/win/version.json';
+const LINUX = process.platform === 'linux';
+// 19.12: у версии для Linux своё описание обновления (linux/version.json), подписанное тем же ключом
+const FEED = 'https://raw.githubusercontent.com/Marik4elove4ek/tvplayer-apk/main/' + (LINUX ? 'linux' : 'win') + '/version.json';
 const updDir = () => path.join(app.getPath('userData'), 'update');
 // Скачанное обновление ставится при запуске: установщик тихо заменяет программу и сам её открывает
 let installedOnQuit = false;
@@ -18,14 +20,32 @@ function applyPending(norun) {
   // 13.12 (Марк): установщик запускаем один раз. Раньше при «Установить сейчас» программа закрывалась, и при закрытии
   // запускался второй установщик — два сразу меняли файлы, и после обновления Лупо стоял на чёрном экране
   if (installedOnQuit) return false;
+  // 24.12: установка не удалась дважды (антивирус, занятый файл) — это обновление больше не пробуем и открываем Лупо
+  // как обычно. Раньше программа при каждом запуске запускала установщик и закрывалась
+  if (!upd.takeAttempt({ dir: updDir(), max: 2 })) return false;
   installedOnQuit = true;
+  if (LINUX) {
+    // Linux: программа — один файл .AppImage; новый файл встаёт на место старого, и Lupo открывается заново
+    const target = process.env.APPIMAGE;
+    if (!target) { installedOnQuit = false; return false; }
+    try {
+      fs.copyFileSync(f, target + '.new');
+      fs.chmodSync(target + '.new', 0o755);
+      fs.renameSync(target + '.new', target);
+      try { fs.rmSync(updDir(), { recursive: true, force: true }); } catch (e) { }
+      if (!norun) { spawn(target, [], { detached: true, stdio: 'ignore' }).unref(); app.quit(); }
+      return true;
+    } catch (e) { installedOnQuit = false; return false; }
+  }
   try { spawn(f, norun ? ['/S', '/norun'] : ['/S'], { detached: true, stdio: 'ignore' }).unref(); if (!norun) app.quit(); return true; } catch (e) { return false; }
 }
 // 12.12 (Марк): обновление — по кнопке «Проверить обновление» или при закрытии программы, без проверок каждый час.
 // При запуске новая версия только тихо скачивается; ставится, когда Lupo закрывают
-app.on('will-quit', () => { applyPending(true); });
+// 24.12: второй экземпляр (Лупо уже открыт, человек щёлкнул по значку ещё раз) ничего не ставит: установщик закрывал
+// работающую программу посреди просмотра
+app.on('will-quit', () => { if (gotLock) applyPending(true); });
 function checkUpdate() {
-  upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir() }).catch(() => { });
+  upd.checkAndDownload({ feed: FEED, pubHex: PUBKEY, current: app.getVersion(), dir: updDir(), quiet: true }).catch(() => { });
 }
 // Номер версии для экрана настроек: 1.19.0 → 1.19
 const shortVer = () => app.getVersion().replace(/\.0$/, '');
@@ -144,7 +164,7 @@ ipcMain.on('lupo:probe', async (e, o) => {
     const chrome = session.defaultSession.getUserAgent();
     const a = await probeOnce(o.url, chrome);
     const b = await probeOnce(o.url, 'Electron/33');
-    const line = 'no sound in 15 s\n' + o.url + '\nplayer: readyState ' + o.rs + ', network ' + o.ns + (o.err ? ', error ' + o.err : '') + '\nserver (Chrome): ' + a + '\nserver (Electron): ' + b;
+    const line = 'no sound in 15 s\n' + String(o.url) + '\nplayer: readyState ' + o.rs + ', network ' + o.ns + (o.err ? ', error ' + o.err : '') + '\nserver (Chrome): ' + a + '\nserver (Electron): ' + b;
     if (!e.sender.isDestroyed()) e.sender.send('lupo:log', line);
   } catch (x) { }
 });
@@ -163,7 +183,9 @@ function dlHook(ses) {
     const src = chain.find(u => dlWant.has(u));
     if (!src) return;   // чужая загрузка (не из «Скачать») — как обычно
     const title = dlWant.get(src); dlWant.delete(src);
-    const ext = (path.extname(new URL(src).pathname) || '.mp4').slice(0, 6);
+    // 24.12: расширение — только видео; чужое (например, .exe) заменяется на .mp4
+    const ext0 = path.extname(new URL(src).pathname).toLowerCase();
+    const ext = ['.mp4', '.mkv', '.avi', '.ts', '.m4v', '.mov', '.webm', '.mpg', '.mpeg', '.wmv', '.flv', '.3gp'].includes(ext0) ? ext0 : '.mp4';
     const safe = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').trim().slice(0, 80) || 'video';
     let f = path.join(dlDir(), safe + ext), n = 2;
     while (fs.existsSync(f)) f = path.join(dlDir(), safe + ' (' + (n++) + ')' + ext);
@@ -246,7 +268,9 @@ app.whenReady().then(() => {
   // Разрешения (звук, полный экран) — без вопросов
   // Серверы отказывают «чужим» программам: представляемся обычным браузером Chrome (как на телевизоре — обычным браузером)
   session.defaultSession.setUserAgent(app.userAgentFallback.replace(/\s*Electron\/\S+/g, '').replace(/\s*lupo[-\w]*\/\S+/gi, ''));
-  session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(true));
+  // 24.12: только то, что нужно просмотру; камера, микрофон, местоположение и прочее — нет, кто бы ни просил
+  const ALLOW = ['fullscreen', 'mediaKeySystem', 'screen-wake-lock', 'speaker-selection', 'clipboard-sanitized-write'];
+  session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(ALLOW.includes(p)));
   dlHook(session.defaultSession);
   create();
   setTimeout(checkUpdate, 20000);
