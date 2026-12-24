@@ -1,6 +1,6 @@
 # Lupo Player — Privacy Policy / Политика конфиденциальности
 
-Edition 4, 11 December 2026. Contact: support@lupoplayer.com
+Edition 5, 24 December 2026. Contact: support@lupoplayer.com
 
 Languages: [English](#en) · [Русский](#ru) · [עברית](#he) · [Français](#fr) · [العربية](#ar) · [Italiano](#it) · [日本語](#ja) · [한국어](#ko) · [中文](#zh) · [Українська](#uk) · [Български](#bg) · [Čeština](#cs) · [Polski](#pl) · [Қазақша](#kk) · [Oʻzbekcha](#uz)
 
@@ -10,7 +10,7 @@ Languages: [English](#en) · [Русский](#ru) · [עברית](#he) · [Fran
 <a id="en"></a>  
 ## English
 
-Privacy Policy — edition 4, 11 December 2026
+Privacy Policy — edition 5, 24 December 2026
 
 1. Who we are and what this covers  
 The operator of Lupo Player (the "App", the "Programme") is Lupo Player, a private individual in Israel ("we", "the operator"). Privacy contact: support@lupoplayer.com. This Policy covers the Android app, the Samsung and LG TV app, the lupoplayer.com website and the services behind them. It is part of the Terms of Use.
@@ -93,7 +93,7 @@ D10. Automated decisions: none. Profiling: none.
 
 D11. Complaints: write to support@lupoplayer.com first; you may also contact the data protection authority of your country (in Israel, the Privacy Protection Authority; in the EU, the supervisory authority).
 
-Samsung and LG TV version — specifics (edition 4, 11 December 2026)
+Samsung and LG TV version — specifics (edition 5, 24 December 2026)
 
 The following applies to the TV version and prevails over the text above where they differ.
 
@@ -109,12 +109,28 @@ T5. Third-party services. The speed test additionally contacts dns.google, and t
 
 T6. Personal link or code. If you use a personal link or a code on the TV, section 4(a) of the Privacy Policy applies.
 
+Supplement to the Policy — edition 5, 24 December 2026
+
+This supplement clarifies the sections above and prevails where they differ.
+
+W1. Computer. The Policy also covers the Windows and Linux versions of the App. They check GitHub for a new version, download it in the background and install it when the App is closed or next started, only if the operator’s signature is valid. GitHub sees your IP address. Playlists, logins and passwords are stored on the computer without additional encryption.
+
+W2. OK and VK channels. The App obtains the address of such a channel from ok.ru or vkvideo.ru; these sites see your IP address and the video number. On Samsung and LG TVs both the address and the video itself pass through the operator’s relay on the Cloudflare network; the relay does not store the video.
+
+W3. Second relay. In the TV and computer versions, some ritsatv.ru and Europa Plus TV channels open through the operator’s relay on the Vercel network. Vercel sees your IP address and the channel address.
+
+W4. YouTube, Twitch and Dailymotion. Such channels are shown by the site’s own player, opened on a lupoplayer.com page. The site sees your IP address and may use cookies under its own rules.
+
+W5. Website reviews. If you leave a review on lupoplayer.com, we store the name, text and rating you give and use your IP address to protect against spam. A review is published after it has been checked. To have it deleted, write to support@lupoplayer.com.
+
+W6. Scheduled recording (Android). The “Alarms & reminders” permission is needed only so that a recording starts on time.
+
 ---
 
 <a id="ru"></a>  
 ## Русский
 
-Политика конфиденциальности — редакция 4 от 11 декабря 2026 г.
+Политика конфиденциальности — редакция 5 от 24 декабря 2026 г.
 
 1. Кто мы и на что распространяется Политика  
 Оператор Lupo Player (далее — «Программа») — Lupo Player, частное лицо в Израиле (далее — «мы», «оператор»). Контакт по вопросам конфиденциальности: support@lupoplayer.com. Эта Политика распространяется на приложение для Android, приложение для телевизоров Samsung и LG, сайт lupoplayer.com и службы, которые за ними стоят. Она является частью Условий использования.
@@ -197,7 +213,7 @@ D10. Автоматические решения: нет. Профилирова
 
 D11. Жалобы: сначала напишите на support@lupoplayer.com; вы также можете обратиться в орган по защите данных своей страны (в Израиле — в Управление по защите частной жизни, в ЕС — в надзорный орган).
 
-Версия для телевизоров Samsung и LG — особенности (редакция 4 от 11 декабря 2026 г.)
+Версия для телевизоров Samsung и LG — особенности (редакция 5 от 24 декабря 2026 г.)
 
 Следующее относится к версии для телевизоров и имеет преимущество над текстом выше там, где они расходятся.
 
@@ -213,12 +229,28 @@ T5. Сторонние службы. Тест скорости дополнит�
 
 T6. Личная ссылка или код. Если вы пользуетесь на телевизоре личной ссылкой или кодом, действует раздел 4, пункт а Политики конфиденциальности.
 
+Дополнение к Политике — редакция 5 от 24 декабря 2026 г.
+
+Дополнение уточняет разделы выше и имеет преимущество там, где они расходятся.
+
+W1. Компьютер. Политика действует и для версий Программы для Windows и Linux. Они проверяют наличие новой версии на GitHub, скачивают её в фоне и устанавливают при закрытии или следующем запуске Программы, только если подпись оператора верна. GitHub видит ваш IP-адрес. Плейлисты, логины и пароли хранятся на компьютере без дополнительного шифрования.
+
+W2. Каналы «Одноклассников» и VK. Адрес такого канала Программа получает у ok.ru или vkvideo.ru; эти сайты видят ваш IP-адрес и номер видео. На телевизорах Samsung и LG через сервер-посредник оператора в сети Cloudflare проходят и адрес, и само видео; посредник его не сохраняет.
+
+W3. Второй посредник. В версиях для телевизоров и компьютера часть каналов ritsatv.ru и Europa Plus TV открывается через посредника оператора в сети Vercel. Vercel видит ваш IP-адрес и адрес канала.
+
+W4. YouTube, Twitch и Dailymotion. Такие каналы показывает плеер самого сайта, открытый на странице lupoplayer.com. Сайт видит ваш IP-адрес и может использовать файлы cookie по своим правилам.
+
+W5. Отзывы на сайте. Если вы оставляете отзыв на lupoplayer.com, мы храним имя, текст и оценку, которые вы указали, а IP-адрес используем для защиты от спама. Отзыв публикуется после проверки. Чтобы удалить его, напишите на support@lupoplayer.com.
+
+W6. Запись по расписанию (Android). Разрешение «Будильники и напоминания» нужно только для того, чтобы запись включилась вовремя.
+
 ---
 
 <a id="he"></a>  
 ## עברית
 
-מדיניות פרטיות — נוסח 4, 11 בדצמבר 2026
+מדיניות פרטיות — נוסח 5, 24 בדצמבר 2026
 
 1. מי אנחנו ומה המדיניות הזו מכסה  
 מפעיל Lupo Player (להלן: «האפליקציה», «התוכנה») הוא Lupo Player, אדם פרטי בישראל (להלן: «אנחנו», «המפעיל»). יצירת קשר בנושאי פרטיות: support@lupoplayer.com. מדיניות זו חלה על אפליקציית Android, על אפליקציית הטלוויזיות של Samsung ו-LG, על אתר lupoplayer.com ועל השירותים העומדים מאחוריהם. היא חלק מתנאי השימוש.
@@ -301,7 +333,7 @@ D10. החלטות אוטומטיות: אין. יצירת פרופילים: אי�
 
 D11. תלונות: כתבו תחילה ל-support@lupoplayer.com; אתם רשאים לפנות גם לרשות להגנת מידע במדינתכם (בישראל — הרשות להגנת הפרטיות; באיחוד האירופי — רשות הפיקוח).
 
-גרסת הטלוויזיות של Samsung ו-LG — מאפיינים מיוחדים (נוסח 4, 11 בדצמבר 2026)
+גרסת הטלוויזיות של Samsung ו-LG — מאפיינים מיוחדים (נוסח 5, 24 בדצמבר 2026)
 
 האמור להלן חל על גרסת הטלוויזיה וגובר על הטקסט שלמעלה במקום שבו הם נבדלים.
 
@@ -317,12 +349,28 @@ T5. שירותי צד שלישי. בדיקת המהירות פונה בנוסף 
 
 T6. קישור אישי או קוד. אם אתם משתמשים בקישור אישי או בקוד בטלוויזיה, חל סעיף 4(א) של מדיניות הפרטיות.
 
+תוספת למדיניות — נוסח 5, 24 בדצמבר 2026
+
+התוספת מבהירה את הסעיפים שלמעלה וגוברת עליהם במקום שיש הבדל.
+
+W1. מחשב. המדיניות חלה גם על גרסאות האפליקציה ל-Windows ול-Linux. הן בודקות ב-GitHub אם יש גרסה חדשה, מורידות אותה ברקע ומתקינות אותה כשסוגרים את האפליקציה או בהפעלה הבאה, רק אם חתימת המפעיל תקינה. GitHub רואה את כתובת ה-IP שלכם. רשימות ההשמעה, שמות המשתמש והסיסמאות נשמרים במחשב ללא הצפנה נוספת.
+
+W2. ערוצי OK ו-VK. האפליקציה מקבלת את כתובת הערוץ מ-ok.ru או מ-vkvideo.ru; האתרים האלה רואים את כתובת ה-IP שלכם ואת מספר הסרטון. בטלוויזיות Samsung ו-LG גם הכתובת וגם הווידאו עצמו עוברים דרך שרת התיווך של המפעיל ברשת Cloudflare; השרת אינו שומר את הווידאו.
+
+W3. שרת תיווך שני. בגרסאות לטלוויזיה ולמחשב, חלק מערוצי ritsatv.ru ו-Europa Plus TV נפתחים דרך שרת תיווך של המפעיל ברשת Vercel. Vercel רואה את כתובת ה-IP שלכם ואת כתובת הערוץ.
+
+W4. YouTube, Twitch ו-Dailymotion. ערוצים כאלה מוצגים בנגן של האתר עצמו, שנפתח בדף של lupoplayer.com. האתר רואה את כתובת ה-IP שלכם ועשוי להשתמש בעוגיות לפי הכללים שלו.
+
+W5. ביקורות באתר. אם אתם משאירים ביקורת ב-lupoplayer.com, אנחנו שומרים את השם, הטקסט והדירוג שמסרתם, ומשתמשים בכתובת ה-IP כדי להגן מפני ספאם. הביקורת מתפרסמת לאחר בדיקה. כדי למחוק אותה כתבו אל support@lupoplayer.com.
+
+W6. הקלטה מתוזמנת (Android). ההרשאה ״שעונים מעוררים ותזכורות״ נחוצה רק כדי שההקלטה תתחיל בזמן.
+
 ---
 
 <a id="fr"></a>  
 ## Français
 
-Politique de confidentialité — édition 4, 11 décembre 2026
+Politique de confidentialité — édition 5, 24 décembre 2026
 
 1. Qui nous sommes et ce que couvre cette Politique  
 L’exploitant de Lupo Player (l’« Application », le « Programme ») est Lupo Player, une personne physique en Israël (« nous », l’« exploitant »). Contact pour la confidentialité : support@lupoplayer.com. La présente Politique couvre l’application Android, l’application pour téléviseurs Samsung et LG, le site lupoplayer.com et les services qui les accompagnent. Elle fait partie des Conditions d’utilisation.
@@ -405,7 +453,7 @@ D10. Décisions automatisées : aucune. Profilage : aucun.
 
 D11. Réclamations : écrivez d’abord à support@lupoplayer.com ; vous pouvez également vous adresser à l’autorité de protection des données de votre pays (en Israël, l’Autorité de protection de la vie privée ; dans l’UE, l’autorité de contrôle).
 
-Version pour téléviseurs Samsung et LG — particularités (édition 4, 11 décembre 2026)
+Version pour téléviseurs Samsung et LG — particularités (édition 5, 24 décembre 2026)
 
 Ce qui suit s’applique à la version TV et prévaut sur le texte ci-dessus en cas de divergence.
 
@@ -421,12 +469,28 @@ T5. Services tiers. Le test de vitesse contacte en outre dns.google, et l’écr
 
 T6. Lien personnel ou code. Si vous utilisez un lien personnel ou un code sur le téléviseur, la section 4 a) de la Politique de confidentialité s’applique.
 
+Complément à la Politique — édition 5, 24 décembre 2026
+
+Ce complément précise les sections ci-dessus et prévaut en cas de divergence.
+
+W1. Ordinateur. La Politique s’applique aussi aux versions Windows et Linux de l’Application. Elles vérifient sur GitHub s’il existe une nouvelle version, la téléchargent en arrière-plan et l’installent à la fermeture ou au démarrage suivant de l’Application, uniquement si la signature de l’opérateur est valide. GitHub voit votre adresse IP. Les listes, identifiants et mots de passe sont stockés sur l’ordinateur sans chiffrement supplémentaire.
+
+W2. Chaînes OK et VK. L’Application obtient l’adresse d’une telle chaîne auprès de ok.ru ou vkvideo.ru ; ces sites voient votre adresse IP et le numéro de la vidéo. Sur les téléviseurs Samsung et LG, l’adresse et la vidéo elle-même passent par le relais de l’opérateur sur le réseau Cloudflare ; le relais ne conserve pas la vidéo.
+
+W3. Second relais. Dans les versions TV et ordinateur, certaines chaînes de ritsatv.ru et Europa Plus TV s’ouvrent par un relais de l’opérateur sur le réseau Vercel. Vercel voit votre adresse IP et l’adresse de la chaîne.
+
+W4. YouTube, Twitch et Dailymotion. Ces chaînes sont affichées par le lecteur du site lui-même, ouvert sur une page de lupoplayer.com. Le site voit votre adresse IP et peut utiliser des cookies selon ses propres règles.
+
+W5. Avis sur le site. Si vous laissez un avis sur lupoplayer.com, nous conservons le nom, le texte et la note que vous indiquez et utilisons votre adresse IP pour lutter contre le spam. L’avis est publié après vérification. Pour le faire supprimer, écrivez à support@lupoplayer.com.
+
+W6. Enregistrement programmé (Android). L’autorisation « Alarmes et rappels » sert uniquement à démarrer l’enregistrement à l’heure.
+
 ---
 
 <a id="ar"></a>  
 ## العربية
 
-سياسة الخصوصية — النسخة 4، 11 ديسمبر 2026
+سياسة الخصوصية — النسخة 5، 24 ديسمبر 2026
 
 1. من نحن وما نطاق هذه السياسة  
 مشغّل Lupo Player («التطبيق»، «البرنامج») هو Lupo Player، شخص طبيعي في إسرائيل («نحن»، «المشغّل»). جهة الاتصال بشأن الخصوصية: support@lupoplayer.com. تشمل هذه السياسة تطبيق أندرويد، وتطبيق تلفزيونات Samsung وLG، وموقع lupoplayer.com، والخدمات القائمة خلفها. وهي جزء من شروط الاستخدام.
@@ -509,7 +573,7 @@ D10. القرارات الآلية: لا توجد. إنشاء ملفات الت�
 
 D11. الشكاوى: راسلنا أولًا على support@lupoplayer.com؛ ويمكنك أيضًا التواصل مع سلطة حماية البيانات في بلدك (في إسرائيل: سلطة حماية الخصوصية؛ وفي الاتحاد الأوروبي: السلطة الرقابية).
 
-نسخة تلفزيونات Samsung وLG — خصوصيات (النسخة 4، 11 ديسمبر 2026)
+نسخة تلفزيونات Samsung وLG — خصوصيات (النسخة 5، 24 ديسمبر 2026)
 
 ينطبق ما يلي على نسخة التلفزيون ويسود على النص أعلاه عند الاختلاف.
 
@@ -525,12 +589,28 @@ T5. خدمات الأطراف الثالثة. يتصل اختبار السرعة
 
 T6. الرابط الشخصي أو الرمز. إذا كنت تستخدم رابطًا شخصيًا أو رمزًا على التلفزيون، فينطبق القسم 4(أ) من سياسة الخصوصية.
 
+ملحق للسياسة — النسخة 5، 24 ديسمبر 2026
+
+يوضح هذا الملحق الأقسام أعلاه، وتكون له الأولوية عند الاختلاف.
+
+W1. الكمبيوتر. تسري السياسة أيضًا على نسختي التطبيق لنظامي Windows وLinux. تتحققان من وجود نسخة جديدة على GitHub وتنزّلانها في الخلفية وتثبّتانها عند إغلاق التطبيق أو عند تشغيله التالي، فقط إذا كان توقيع المشغّل صحيحًا. يرى GitHub عنوان IP الخاص بك. تُحفظ قوائم التشغيل وأسماء الدخول وكلمات المرور على الكمبيوتر دون تشفير إضافي.
+
+W2. قنوات OK وVK. يحصل التطبيق على عنوان القناة من ok.ru أو vkvideo.ru؛ ويرى هذان الموقعان عنوان IP الخاص بك ورقم الفيديو. في تلفزيونات Samsung وLG يمر العنوان والفيديو نفسه عبر خادم وسيط تابع للمشغّل على شبكة Cloudflare، ولا يحفظ الخادم الفيديو.
+
+W3. خادم وسيط ثانٍ. في نسختي التلفزيون والكمبيوتر تُفتح بعض قنوات ritsatv.ru وEuropa Plus TV عبر خادم وسيط تابع للمشغّل على شبكة Vercel. ترى Vercel عنوان IP الخاص بك وعنوان القناة.
+
+W4. YouTube وTwitch وDailymotion. يعرض هذه القنوات مشغّل الموقع نفسه داخل صفحة على lupoplayer.com. يرى الموقع عنوان IP الخاص بك وقد يستخدم ملفات تعريف الارتباط وفق قواعده.
+
+W5. التقييمات على الموقع. إذا تركت تقييمًا على lupoplayer.com نحفظ الاسم والنص والدرجة التي أدخلتها، ونستخدم عنوان IP للحماية من الرسائل المزعجة. يُنشر التقييم بعد مراجعته. لحذفه اكتب إلى support@lupoplayer.com.
+
+W6. التسجيل المجدول (Android). إذن «المنبّهات والتذكيرات» مطلوب فقط كي يبدأ التسجيل في موعده.
+
 ---
 
 <a id="it"></a>  
 ## Italiano
 
-Informativa sulla privacy — versione 4, 11 dicembre 2026
+Informativa sulla privacy — versione 5, 24 dicembre 2026
 
 1. Chi siamo e che cosa riguarda questa Informativa  
 Il gestore di Lupo Player (l'«App», il «Programma») è Lupo Player, un privato in Israele («noi», il «gestore»). Contatto per la privacy: support@lupoplayer.com. La presente Informativa riguarda l'app per Android, l'app per TV Samsung e LG, il sito lupoplayer.com e i servizi che vi stanno dietro. Fa parte delle Condizioni d'uso.
@@ -613,7 +693,7 @@ D10. Decisioni automatizzate: nessuna. Profilazione: nessuna.
 
 D11. Reclami: scrivi prima a support@lupoplayer.com; puoi anche rivolgerti all'autorità per la protezione dei dati del tuo paese (in Israele, l'Autorità per la protezione della privacy; nell'UE, l'autorità di controllo).
 
-Versione per TV Samsung e LG — particolarità (versione 4, 11 dicembre 2026)
+Versione per TV Samsung e LG — particolarità (versione 5, 24 dicembre 2026)
 
 Quanto segue vale per la versione TV e prevale sul testo sopra in caso di differenze.
 
@@ -629,12 +709,28 @@ T5. Servizi di terzi. Il test di velocità contatta inoltre dns.google, e la sch
 
 T6. Link personale o codice. Se usi un link personale o un codice sul televisore, si applica la sezione 4(a) dell'Informativa sulla privacy.
 
+Integrazione all’Informativa — versione 5, 24 dicembre 2026
+
+Questa integrazione precisa le sezioni precedenti e prevale in caso di differenze.
+
+W1. Computer. L’Informativa vale anche per le versioni Windows e Linux dell’App. Esse controllano su GitHub se esiste una nuova versione, la scaricano in background e la installano alla chiusura o al successivo avvio dell’App, solo se la firma del gestore è valida. GitHub vede il tuo indirizzo IP. Playlist, nomi utente e password sono conservati sul computer senza crittografia aggiuntiva.
+
+W2. Canali OK e VK. L’App ottiene l’indirizzo di questi canali da ok.ru o vkvideo.ru; questi siti vedono il tuo indirizzo IP e il numero del video. Sui televisori Samsung e LG sia l’indirizzo sia il video stesso passano dall’intermediario del gestore sulla rete Cloudflare; l’intermediario non conserva il video.
+
+W3. Secondo intermediario. Nelle versioni per TV e computer alcuni canali di ritsatv.ru ed Europa Plus TV si aprono tramite un intermediario del gestore sulla rete Vercel. Vercel vede il tuo indirizzo IP e l’indirizzo del canale.
+
+W4. YouTube, Twitch e Dailymotion. Questi canali sono mostrati dal lettore del sito stesso, aperto in una pagina di lupoplayer.com. Il sito vede il tuo indirizzo IP e può usare i cookie secondo le proprie regole.
+
+W5. Recensioni sul sito. Se lasci una recensione su lupoplayer.com, conserviamo il nome, il testo e il voto che indichi e usiamo il tuo indirizzo IP per proteggerci dallo spam. La recensione viene pubblicata dopo un controllo. Per eliminarla scrivi a support@lupoplayer.com.
+
+W6. Registrazione programmata (Android). L’autorizzazione «Sveglie e promemoria» serve solo a far partire la registrazione in orario.
+
 ---
 
 <a id="ja"></a>  
 ## 日本語
 
-プライバシーポリシー — 第4版、2026年12月11日
+プライバシーポリシー — 第5版、2026年12月24日
 
 1. 運営者と適用範囲  
 Lupo Player（以下「本アプリ」「本プログラム」）の運営者は、イスラエルの個人である Lupo Player（以下「当社」「運営者」）です。プライバシーに関する連絡先: support@lupoplayer.com。本ポリシーは、Android アプリ、Samsung および LG の TV アプリ、ウェブサイト lupoplayer.com、およびそれらを支えるサービスに適用されます。本ポリシーは利用規約の一部です。
@@ -717,7 +813,7 @@ D10. 自動化された決定: ありません。プロファイリング: あ�
 
 D11. 苦情: まず support@lupoplayer.com にご連絡ください。お住まいの国のデータ保護当局（イスラエルではプライバシー保護局、EU では監督機関）に連絡することもできます。
 
-Samsung および LG の TV 版 — 個別事項（第4版、2026年12月11日）
+Samsung および LG の TV 版 — 個別事項（第5版、2026年12月24日）
 
 以下は TV 版に適用され、上記の本文と異なる場合は以下が優先します。
 
@@ -733,12 +829,28 @@ T5. 第三者のサービス。速度テストは追加で dns.google に接続�
 
 T6. 個人用リンクまたはコード。TV で個人用リンクまたはコードを使用する場合、プライバシーポリシーの第4条(a)が適用されます。
 
+ポリシーの補足 — 第5版、2026年12月24日
+
+この補足は上記の各項を明確にするもので、相違がある場合は本補足が優先します。
+
+W1. パソコン。本ポリシーは Windows 版および Linux 版にも適用されます。これらは GitHub で新しいバージョンを確認し、バックグラウンドでダウンロードし、運営者の署名が正しい場合に限り、本アプリの終了時または次回起動時にインストールします。GitHub は利用者の IP アドレスを確認できます。プレイリスト、ログイン名、パスワードは追加の暗号化なしでパソコンに保存されます。
+
+W2. OK および VK のチャンネル。本アプリはチャンネルのアドレスを ok.ru または vkvideo.ru から取得し、これらのサイトは利用者の IP アドレスと動画番号を確認できます。Samsung および LG の TV では、アドレスと映像の両方が Cloudflare ネットワーク上の運営者の中継サーバーを通過します。中継サーバーは映像を保存しません。
+
+W3. もう一つの中継サーバー。TV 版とパソコン版では、ritsatv.ru と Europa Plus TV の一部のチャンネルが、Vercel ネットワーク上の運営者の中継サーバーを通じて開きます。Vercel は利用者の IP アドレスとチャンネルのアドレスを確認できます。
+
+W4. YouTube、Twitch、Dailymotion。これらのチャンネルは、lupoplayer.com のページ上で開くサイト自身のプレーヤーで表示されます。サイトは利用者の IP アドレスを確認でき、独自の規則に従って Cookie を使用することがあります。
+
+W5. サイトのレビュー。lupoplayer.com にレビューを投稿すると、入力された名前、本文、評価を保存し、IP アドレスをスパム対策に使用します。レビューは確認後に公開されます。削除を希望する場合は support@lupoplayer.com までご連絡ください。
+
+W6. 予約録画（Android）。「アラームとリマインダー」の権限は、録画を時間どおりに開始するためだけに必要です。
+
 ---
 
 <a id="ko"></a>  
 ## 한국어
 
-개인정보 처리방침 — 제4판, 2026년 12월 11일
+개인정보 처리방침 — 제5판, 2026년 12월 24일
 
 1. 운영자 및 적용 범위  
 Lupo Player(이하 “앱” 또는 “프로그램”)의 운영자는 이스라엘에 거주하는 개인 Lupo Player(이하 “저희” 또는 “운영자”)입니다. 개인정보 문의처: support@lupoplayer.com. 본 방침은 Android 앱, Samsung 및 LG TV 앱, lupoplayer.com 웹사이트와 그 뒤의 서비스에 적용됩니다. 본 방침은 이용약관의 일부입니다.
@@ -821,7 +933,7 @@ D10. 자동화된 결정: 없음. 프로파일링: 없음.
 
 D11. 민원: 먼저 support@lupoplayer.com으로 연락해 주세요. 사용자 국가의 개인정보 보호 기관(이스라엘에서는 개인정보 보호청, EU에서는 감독 기관)에 문의할 수도 있습니다.
 
-Samsung 및 LG TV 버전 — 특이 사항 (제4판, 2026년 12월 11일)
+Samsung 및 LG TV 버전 — 특이 사항 (제5판, 2026년 12월 24일)
 
 아래 내용은 TV 버전에 적용되며, 위 본문과 다를 경우 아래 내용이 우선합니다.
 
@@ -837,12 +949,28 @@ T5. 제3자 서비스. 속도 테스트는 추가로 dns.google에 접속하며,
 
 T6. 개인 링크 또는 코드. TV에서 개인 링크나 코드를 사용하는 경우 개인정보 처리방침 제4조 (a)가 적용됩니다.
 
+처리방침 보충 — 제5판, 2026년 12월 24일
+
+이 보충은 위의 조항을 명확히 하며, 서로 다른 경우 보충이 우선합니다.
+
+W1. 컴퓨터. 이 처리방침은 앱의 Windows 및 Linux 버전에도 적용됩니다. 이 버전들은 GitHub에서 새 버전을 확인하고 백그라운드에서 내려받으며, 운영자의 서명이 올바른 경우에만 앱을 닫을 때 또는 다음에 시작할 때 설치합니다. GitHub는 사용자의 IP 주소를 볼 수 있습니다. 재생목록, 로그인 이름, 비밀번호는 추가 암호화 없이 컴퓨터에 저장됩니다.
+
+W2. OK 및 VK 채널. 앱은 이러한 채널의 주소를 ok.ru 또는 vkvideo.ru에서 받으며, 해당 사이트는 사용자의 IP 주소와 영상 번호를 볼 수 있습니다. Samsung 및 LG TV에서는 주소와 영상 자체가 모두 Cloudflare 네트워크에 있는 운영자의 중계 서버를 거칩니다. 중계 서버는 영상을 저장하지 않습니다.
+
+W3. 두 번째 중계 서버. TV 및 컴퓨터 버전에서는 ritsatv.ru와 Europa Plus TV의 일부 채널이 Vercel 네트워크에 있는 운영자의 중계 서버를 통해 열립니다. Vercel은 사용자의 IP 주소와 채널 주소를 볼 수 있습니다.
+
+W4. YouTube, Twitch, Dailymotion. 이러한 채널은 lupoplayer.com 페이지에서 열리는 해당 사이트의 자체 플레이어로 표시됩니다. 사이트는 사용자의 IP 주소를 볼 수 있으며 자체 규칙에 따라 쿠키를 사용할 수 있습니다.
+
+W5. 웹사이트 후기. lupoplayer.com에 후기를 남기면 입력한 이름, 내용, 평점을 저장하고 IP 주소는 스팸 방지에 사용합니다. 후기는 확인 후 게시됩니다. 삭제하려면 support@lupoplayer.com으로 연락해 주세요.
+
+W6. 예약 녹화(Android). ‘알람 및 리마인더’ 권한은 녹화를 제시간에 시작하는 데에만 필요합니다.
+
 ---
 
 <a id="zh"></a>  
 ## 中文
 
-隐私政策——第 4 版，2026 年 12 月 11 日
+隐私政策——第 5 版，2026 年 12 月 24 日
 
 1. 我们是谁以及本政策的适用范围  
 Lupo Player（以下称“应用”“本程序”）的运营者是 Lupo Player，一名以色列的自然人（以下称“我们”“运营者”）。隐私事务联系方式：support@lupoplayer.com。本政策适用于 Android 应用、Samsung 和 LG 电视应用、lupoplayer.com 网站以及其背后的服务。本政策是《使用条款》的组成部分。
@@ -925,7 +1053,7 @@ D10. 自动化决策：无。用户画像：无。
 
 D11. 投诉：请先写信至 support@lupoplayer.com；您也可以联系您所在国家的数据保护机构（在以色列为隐私保护局；在欧盟为监管机构）。
 
-Samsung 和 LG 电视版本——特别说明（第 4 版，2026 年 12 月 11 日）
+Samsung 和 LG 电视版本——特别说明（第 5 版，2026 年 12 月 24 日）
 
 以下内容适用于电视版本，与上文不一致之处以本部分为准。
 
@@ -941,12 +1069,28 @@ T5. 第三方服务。速度测试还会额外连接 dns.google，广播界面�
 
 T6. 个人链接或代码。如果您在电视上使用个人链接或代码，则适用《隐私政策》第 4 条 (a) 项。
 
+政策补充说明——第 5 版，2026 年 12 月 24 日
+
+本补充说明用于明确上述各节；如有不一致，以本补充说明为准。
+
+W1. 电脑。本政策同样适用于本应用的 Windows 和 Linux 版本。它们会在 GitHub 上检查新版本，在后台下载，并仅在运营者签名有效时，于关闭本应用或下次启动时安装。GitHub 可以看到您的 IP 地址。播放列表、登录名和密码保存在电脑上，没有额外加密。
+
+W2. OK 和 VK 频道。本应用从 ok.ru 或 vkvideo.ru 获取此类频道的地址；这些网站可以看到您的 IP 地址和视频编号。在 Samsung 和 LG 电视上，地址和视频本身都会经过运营者在 Cloudflare 网络上的中转服务器；该服务器不保存视频。
+
+W3. 第二个中转服务器。在电视和电脑版本中，部分 ritsatv.ru 和 Europa Plus TV 频道通过运营者在 Vercel 网络上的中转服务器打开。Vercel 可以看到您的 IP 地址和频道地址。
+
+W4. YouTube、Twitch 和 Dailymotion。此类频道由网站自己的播放器显示，该播放器在 lupoplayer.com 的页面中打开。网站可以看到您的 IP 地址，并可能按其自身规则使用 Cookie。
+
+W5. 网站评价。如果您在 lupoplayer.com 上留下评价，我们会保存您填写的名称、内容和评分，并使用您的 IP 地址防范垃圾信息。评价经审核后发布。如需删除，请写信至 support@lupoplayer.com。
+
+W6. 预约录制（Android）。“闹钟和提醒”权限仅用于让录制准时开始。
+
 ---
 
 <a id="uk"></a>  
 ## Українська
 
-Політика конфіденційності — редакція 4 від 11 грудня 2026 року
+Політика конфіденційності — редакція 5 від 24 грудня 2026 року
 
 1. Хто ми та що охоплює ця Політика  
 Оператор Lupo Player («Програма») — Lupo Player, приватна особа в Ізраїлі («ми», «оператор»). Контакт з питань конфіденційності: support@lupoplayer.com. Ця Політика охоплює програму для Android, програму для телевізорів Samsung і LG, сайт lupoplayer.com і сервіси, що за ними стоять. Вона є частиною Умов використання.
@@ -1029,7 +1173,7 @@ D10. Автоматизовані рішення: немає. Профілюва
 
 D11. Скарги: спершу напишіть на support@lupoplayer.com; ви також можете звернутися до органу із захисту даних вашої країни (в Ізраїлі — Орган із захисту приватності; в ЄС — наглядовий орган).
 
-Версія для телевізорів Samsung і LG — особливості (редакція 4 від 11 грудня 2026 року)
+Версія для телевізорів Samsung і LG — особливості (редакція 5 від 24 грудня 2026 року)
 
 Нижченаведене стосується версії для ТБ і має перевагу над текстом вище там, де вони розходяться.
 
@@ -1045,12 +1189,28 @@ T5. Сторонні сервіси. Тест швидкості додатко�
 
 T6. Персональне посилання або код. Якщо ви користуєтеся персональним посиланням або кодом на телевізорі, застосовується розділ 4(а) Політики конфіденційності.
 
+Доповнення до Політики — редакція 5 від 24 грудня 2026 року
+
+Доповнення уточнює розділи вище й має перевагу там, де вони розходяться.
+
+W1. Комп’ютер. Політика діє і для версій Програми для Windows та Linux. Вони перевіряють наявність нової версії на GitHub, завантажують її у фоні та встановлюють під час закриття або наступного запуску Програми, лише якщо підпис оператора правильний. GitHub бачить вашу IP-адресу. Плейлисти, логіни й паролі зберігаються на комп’ютері без додаткового шифрування.
+
+W2. Канали «Однокласників» і VK. Адресу такого каналу Програма отримує від ok.ru або vkvideo.ru; ці сайти бачать вашу IP-адресу та номер відео. На телевізорах Samsung і LG через сервер-посередник оператора в мережі Cloudflare проходять і адреса, і саме відео; посередник його не зберігає.
+
+W3. Другий посередник. У версіях для телевізорів і комп’ютера частина каналів ritsatv.ru та Europa Plus TV відкривається через посередника оператора в мережі Vercel. Vercel бачить вашу IP-адресу та адресу каналу.
+
+W4. YouTube, Twitch і Dailymotion. Такі канали показує плеєр самого сайту, відкритий на сторінці lupoplayer.com. Сайт бачить вашу IP-адресу та може використовувати файли cookie за своїми правилами.
+
+W5. Відгуки на сайті. Якщо ви залишаєте відгук на lupoplayer.com, ми зберігаємо ім’я, текст і оцінку, які ви вказали, а IP-адресу використовуємо для захисту від спаму. Відгук публікується після перевірки. Щоб видалити його, напишіть на support@lupoplayer.com.
+
+W6. Запис за розкладом (Android). Дозвіл «Будильники й нагадування» потрібен лише для того, щоб запис увімкнувся вчасно.
+
 ---
 
 <a id="bg"></a>  
 ## Български
 
-Политика за поверителност — редакция 4, 11 декември 2026 г.
+Политика за поверителност — редакция 5, 24 декември 2026 г.
 
 1. Кои сме ние и какво обхваща документът  
 Операторът на Lupo Player („Приложението“, „Програмата“) е Lupo Player, физическо лице в Израел („ние“, „операторът“). Контакт по въпроси на поверителността: support@lupoplayer.com. Тази Политика обхваща приложението за Android, приложението за телевизори Samsung и LG, уебсайта lupoplayer.com и услугите зад тях. Тя е част от Условията за ползване.
@@ -1133,7 +1293,7 @@ D10. Автоматизирани решения: няма. Профилиран
 
 D11. Жалби: първо пишете на support@lupoplayer.com; можете да се обърнете и към органа за защита на данните във вашата държава (в Израел — Органа за защита на неприкосновеността на личния живот; в ЕС — надзорния орган).
 
-Версия за телевизори Samsung и LG — особености (редакция 4, 11 декември 2026 г.)
+Версия за телевизори Samsung и LG — особености (редакция 5, 24 декември 2026 г.)
 
 Следното се отнася за версията за телевизори и има предимство пред текста по-горе, където се различават.
 
@@ -1149,12 +1309,28 @@ T5. Услуги на трети страни. Тестът на скорост�
 
 T6. Лична връзка или код. Ако използвате лична връзка или код на телевизора, прилага се раздел 4(а) от Политиката за поверителност.
 
+Допълнение към Политиката — редакция 5, 24 декември 2026 г.
+
+Допълнението уточнява разделите по-горе и има предимство при разлика.
+
+W1. Компютър. Политиката важи и за версиите на Приложението за Windows и Linux. Те проверяват за нова версия в GitHub, изтеглят я във фонов режим и я инсталират при затваряне или при следващото стартиране на Приложението, само ако подписът на оператора е валиден. GitHub вижда вашия IP адрес. Плейлистите, потребителските имена и паролите се съхраняват на компютъра без допълнително шифроване.
+
+W2. Канали на OK и VK. Приложението получава адреса на такъв канал от ok.ru или vkvideo.ru; тези сайтове виждат вашия IP адрес и номера на видеото. При телевизори Samsung и LG през сървъра посредник на оператора в мрежата на Cloudflare преминават и адресът, и самото видео; посредникът не го съхранява.
+
+W3. Втори посредник. Във версиите за телевизори и компютър част от каналите на ritsatv.ru и Europa Plus TV се отварят през посредник на оператора в мрежата на Vercel. Vercel вижда вашия IP адрес и адреса на канала.
+
+W4. YouTube, Twitch и Dailymotion. Такива канали се показват от плейъра на самия сайт, отворен на страница на lupoplayer.com. Сайтът вижда вашия IP адрес и може да използва бисквитки по свои правила.
+
+W5. Отзиви в сайта. Ако оставите отзив в lupoplayer.com, съхраняваме името, текста и оценката, които сте посочили, а IP адреса използваме за защита от спам. Отзивът се публикува след проверка. За да бъде изтрит, пишете на support@lupoplayer.com.
+
+W6. Запис по график (Android). Разрешението „Будилници и напомняния“ е нужно само за да започне записът навреме.
+
 ---
 
 <a id="cs"></a>  
 ## Čeština
 
-Zásady ochrany soukromí — vydání 4, 11. prosince 2026
+Zásady ochrany soukromí — vydání 5, 24. prosince 2026
 
 1. Kdo jsme a čeho se to týká  
 Provozovatelem Lupo Player (dále „Aplikace“, „Program“) je Lupo Player, fyzická osoba v Izraeli („my“, „provozovatel“). Kontakt pro otázky soukromí: support@lupoplayer.com. Tyto Zásady se vztahují na aplikaci pro Android, aplikaci pro televizory Samsung a LG, web lupoplayer.com a služby, které za nimi stojí. Jsou součástí Podmínek používání.
@@ -1237,7 +1413,7 @@ D10. Automatizovaná rozhodnutí: žádná. Profilování: žádné.
 
 D11. Stížnosti: nejprve napište na support@lupoplayer.com; můžete se obrátit také na orgán ochrany osobních údajů své země (v Izraeli Úřad pro ochranu soukromí; v EU dozorový úřad).
 
-Verze pro televizory Samsung a LG — zvláštnosti (vydání 4, 11. prosince 2026)
+Verze pro televizory Samsung a LG — zvláštnosti (vydání 5, 24. prosince 2026)
 
 Následující platí pro verzi pro TV a má přednost před textem výše, pokud se liší.
 
@@ -1253,12 +1429,28 @@ T5. Služby třetích stran. Test rychlosti navíc kontaktuje dns.google a obraz
 
 T6. Osobní odkaz nebo kód. Pokud na televizoru používáte osobní odkaz nebo kód, platí článek 4(a) Zásad ochrany soukromí.
 
+Doplněk k Zásadám — vydání 5, 24. prosince 2026
+
+Doplněk upřesňuje oddíly výše a má přednost tam, kde se liší.
+
+W1. Počítač. Zásady platí i pro verze Aplikace pro Windows a Linux. Ty kontrolují novou verzi na GitHubu, stahují ji na pozadí a instalují při zavření nebo příštím spuštění Aplikace, pouze pokud je podpis provozovatele platný. GitHub vidí vaši IP adresu. Seznamy, přihlašovací jména a hesla jsou v počítači uloženy bez dalšího šifrování.
+
+W2. Kanály OK a VK. Adresu takového kanálu získává Aplikace od ok.ru nebo vkvideo.ru; tyto weby vidí vaši IP adresu a číslo videa. Na televizorech Samsung a LG procházejí adresa i samotné video zprostředkujícím serverem provozovatele v síti Cloudflare; server video neukládá.
+
+W3. Druhý zprostředkující server. Ve verzích pro televizory a počítač se část kanálů ritsatv.ru a Europa Plus TV otevírá přes server provozovatele v síti Vercel. Vercel vidí vaši IP adresu a adresu kanálu.
+
+W4. YouTube, Twitch a Dailymotion. Takové kanály zobrazuje přehrávač samotného webu, otevřený na stránce lupoplayer.com. Web vidí vaši IP adresu a může používat soubory cookie podle vlastních pravidel.
+
+W5. Recenze na webu. Pokud na lupoplayer.com zanecháte recenzi, ukládáme jméno, text a hodnocení, které uvedete, a IP adresu používáme k ochraně proti spamu. Recenze se zveřejní po kontrole. O smazání napište na support@lupoplayer.com.
+
+W6. Plánované nahrávání (Android). Oprávnění „Budíky a připomenutí“ je potřeba jen k tomu, aby nahrávání začalo včas.
+
 ---
 
 <a id="pl"></a>  
 ## Polski
 
-Polityka prywatności — wydanie 4, 11 grudnia 2026
+Polityka prywatności — wydanie 5, 24 grudnia 2026
 
 1. Kim jesteśmy i czego dotyczy ta Polityka  
 Operatorem Lupo Player („Aplikacja”, „Program”) jest Lupo Player, osoba prywatna w Izraelu („my”, „operator”). Kontakt w sprawie prywatności: support@lupoplayer.com. Ta Polityka dotyczy aplikacji na Androida, aplikacji na telewizory Samsung i LG, strony lupoplayer.com oraz usług, które za nimi stoją. Stanowi część Warunków korzystania.
@@ -1341,7 +1533,7 @@ D10. Zautomatyzowane decyzje: brak. Profilowanie: brak.
 
 D11. Skargi: najpierw napisz na adres support@lupoplayer.com; możesz też zwrócić się do organu ochrony danych w swoim kraju (w Izraelu — Urząd Ochrony Prywatności, w UE — organ nadzorczy).
 
-Wersja na telewizory Samsung i LG — szczegóły (wydanie 4, 11 grudnia 2026)
+Wersja na telewizory Samsung i LG — szczegóły (wydanie 5, 24 grudnia 2026)
 
 Poniższe postanowienia dotyczą wersji na telewizory i mają pierwszeństwo przed powyższym tekstem tam, gdzie się różnią.
 
@@ -1357,12 +1549,28 @@ T5. Usługi stron trzecich. Test szybkości dodatkowo łączy się z dns.google,
 
 T6. Osobisty link lub kod. Jeśli korzystasz z osobistego linku lub kodu na telewizorze, zastosowanie ma punkt 4(a) Polityki prywatności.
 
+Uzupełnienie Polityki — wydanie 5, 24 grudnia 2026
+
+Uzupełnienie doprecyzowuje powyższe sekcje i ma pierwszeństwo tam, gdzie się różnią.
+
+W1. Komputer. Polityka obejmuje także wersje Aplikacji dla systemów Windows i Linux. Sprawdzają one na GitHubie, czy jest nowa wersja, pobierają ją w tle i instalują przy zamknięciu lub następnym uruchomieniu Aplikacji, tylko jeśli podpis operatora jest prawidłowy. GitHub widzi Twój adres IP. Playlisty, loginy i hasła są przechowywane na komputerze bez dodatkowego szyfrowania.
+
+W2. Kanały OK i VK. Adres takiego kanału Aplikacja otrzymuje od ok.ru lub vkvideo.ru; serwisy te widzą Twój adres IP i numer wideo. Na telewizorach Samsung i LG przez serwer pośredniczący operatora w sieci Cloudflare przechodzą zarówno adres, jak i samo wideo; serwer go nie zapisuje.
+
+W3. Drugi serwer pośredniczący. W wersjach na telewizory i komputer część kanałów ritsatv.ru i Europa Plus TV otwiera się przez serwer operatora w sieci Vercel. Vercel widzi Twój adres IP i adres kanału.
+
+W4. YouTube, Twitch i Dailymotion. Takie kanały pokazuje odtwarzacz samego serwisu, otwarty na stronie lupoplayer.com. Serwis widzi Twój adres IP i może używać plików cookie według własnych zasad.
+
+W5. Opinie na stronie. Jeśli zostawisz opinię na lupoplayer.com, przechowujemy podane imię, tekst i ocenę, a adresu IP używamy do ochrony przed spamem. Opinia jest publikowana po sprawdzeniu. Aby ją usunąć, napisz na support@lupoplayer.com.
+
+W6. Nagrywanie według harmonogramu (Android). Uprawnienie „Alarmy i przypomnienia” jest potrzebne tylko po to, by nagrywanie zaczęło się na czas.
+
 ---
 
 <a id="kk"></a>  
 ## Қазақша
 
-Құпиялылық саясаты — 4-басылым, 2026 жылғы 11 желтоқсан
+Құпиялылық саясаты — 5-басылым, 2026 жылғы 24 желтоқсан
 
 1. Біз кімбіз және бұл нені қамтиды  
 Lupo Player («Қолданба», «Бағдарлама») операторы — Израильдегі жеке тұлға Lupo Player («біз», «оператор»). Құпиялылық жөніндегі байланыс: support@lupoplayer.com. Бұл Саясат Android қолданбасын, Samsung және LG теледидар қолданбасын, lupoplayer.com веб-сайтын және олардың артындағы қызметтерді қамтиды. Ол Пайдалану шарттарының бөлігі болып табылады.
@@ -1445,7 +1653,7 @@ D10. Автоматтандырылған шешімдер: жоқ. Профил
 
 D11. Шағымдар: алдымен support@lupoplayer.com мекенжайына жазыңыз; сондай-ақ еліңіздің деректерді қорғау органына жүгінуіңізге болады (Израильде — Жеке өмірді қорғау органы; ЕО-да — қадағалаушы орган).
 
-Samsung және LG теледидар нұсқасы — ерекшеліктері (4-басылым, 2026 жылғы 11 желтоқсан)
+Samsung және LG теледидар нұсқасы — ерекшеліктері (5-басылым, 2026 жылғы 24 желтоқсан)
 
 Төмендегілер теледидар нұсқасына қолданылады және айырмашылық болған жерде жоғарыдағы мәтіннен басым болады.
 
@@ -1461,12 +1669,28 @@ T5. Үшінші тарап қызметтері. Жылдамдық сынағ�
 
 T6. Жеке сілтеме немесе код. Теледидарда жеке сілтемені немесе кодты пайдалансаңыз, Құпиялылық саясатының 4(a) бөлімі қолданылады.
 
+Саясатқа толықтыру — 5-басылым, 2026 жылғы 24 желтоқсан
+
+Толықтыру жоғарыдағы бөлімдерді нақтылайды және айырмашылық болса, басымдыққа ие.
+
+W1. Компьютер. Саясат Қолданбаның Windows және Linux нұсқаларына да қолданылады. Олар GitHub-тан жаңа нұсқаны тексереді, оны фонда жүктейді және оператордың қолтаңбасы дұрыс болса ғана Қолданба жабылғанда немесе келесі рет іске қосылғанда орнатады. GitHub сіздің IP мекенжайыңызды көреді. Плейлистер, логиндер мен құпиясөздер компьютерде қосымша шифрлаусыз сақталады.
+
+W2. OK және VK арналары. Мұндай арнаның мекенжайын Қолданба ok.ru немесе vkvideo.ru сайтынан алады; бұл сайттар сіздің IP мекенжайыңызды және бейне нөмірін көреді. Samsung және LG теледидарларында мекенжай да, бейненің өзі де оператордың Cloudflare желісіндегі делдал сервері арқылы өтеді; сервер бейнені сақтамайды.
+
+W3. Екінші делдал сервер. Теледидар мен компьютер нұсқаларында ritsatv.ru және Europa Plus TV арналарының бір бөлігі оператордың Vercel желісіндегі делдал сервері арқылы ашылады. Vercel сіздің IP мекенжайыңызды және арна мекенжайын көреді.
+
+W4. YouTube, Twitch және Dailymotion. Мұндай арналарды lupoplayer.com бетінде ашылған сайттың өз ойнатқышы көрсетеді. Сайт сіздің IP мекенжайыңызды көреді және өз ережелері бойынша cookie файлдарын пайдалана алады.
+
+W5. Сайттағы пікірлер. lupoplayer.com сайтында пікір қалдырсаңыз, біз сіз көрсеткен атты, мәтінді және бағаны сақтаймыз, ал IP мекенжайын спамнан қорғану үшін пайдаланамыз. Пікір тексерілгеннен кейін жарияланады. Оны жою үшін support@lupoplayer.com мекенжайына жазыңыз.
+
+W6. Кесте бойынша жазу (Android). «Оятқыштар мен еске салғыштар» рұқсаты жазу уақытында басталуы үшін ғана қажет.
+
 ---
 
 <a id="uz"></a>  
 ## Oʻzbekcha
 
-Maxfiylik siyosati — 4-tahrir, 2026-yil 11-dekabr
+Maxfiylik siyosati — 5-tahrir, 2026-yil 24-dekabr
 
 1. Biz kimmiz va bu nimani qamrab oladi  
 Lupo Player (“Ilova”, “Dastur”) operatori — Isroildagi jismoniy shaxs Lupo Player (“biz”, “operator”). Maxfiylik boʻyicha aloqa: support@lupoplayer.com. Ushbu Siyosat Android ilovasini, Samsung va LG televizorlari uchun ilovani, lupoplayer.com veb-saytini va ular ortidagi xizmatlarni qamrab oladi. U Foydalanish shartlarining bir qismi hisoblanadi.
@@ -1549,7 +1773,7 @@ D10. Avtomatlashtirilgan qarorlar: yoʻq. Profillash: yoʻq.
 
 D11. Shikoyatlar: avval support@lupoplayer.com manziliga yozing; shuningdek, mamlakatingizning maʼlumotlarni himoya qilish organiga murojaat qilishingiz mumkin (Isroilda — Shaxsiy hayot daxlsizligini himoya qilish organi, Yevropa Ittifoqida — nazorat organi).
 
-Samsung va LG TV versiyasi — xususiyatlar (4-tahrir, 2026-yil 11-dekabr)
+Samsung va LG TV versiyasi — xususiyatlar (5-tahrir, 2026-yil 24-dekabr)
 
 Quyidagilar TV versiyasiga tegishli va farq qilgan hollarda yuqoridagi matndan ustun turadi.
 
@@ -1564,3 +1788,19 @@ T4. Relay. ritsatv.ru va gtrkvainah.ru saytlarining kanallari hamda radio qoʻsh
 T5. Uchinchi tomon xizmatlari. Tezlik sinovi qoʻshimcha ravishda dns.google ga, radio ekrani esa qoʻshiq nomi va muqovasi uchun stansiya saytlari, Apple iTunes Search va meta.hostingradio.ru ga murojaat qiladi. Ular IP-manzilingizni oladi.
 
 T6. Shaxsiy havola yoki kod. Agar televizorda shaxsiy havola yoki koddan foydalansangiz, Maxfiylik siyosatining 4(a)-boʻlimi qoʻllanadi.
+
+Siyosatga qoʻshimcha — 5-tahrir, 2026-yil 24-dekabr
+
+Qoʻshimcha yuqoridagi boʻlimlarga aniqlik kiritadi va farq boʻlsa, ustunlikka ega.
+
+W1. Kompyuter. Siyosat Ilovaning Windows va Linux versiyalariga ham amal qiladi. Ular GitHub’da yangi versiyani tekshiradi, uni fonda yuklab oladi va faqat operator imzosi toʻgʻri boʻlsa, Ilova yopilganda yoki keyingi safar ishga tushirilganda oʻrnatadi. GitHub IP manzilingizni koʻradi. Pleylistlar, loginlar va parollar kompyuterda qoʻshimcha shifrlashsiz saqlanadi.
+
+W2. OK va VK kanallari. Bunday kanal manzilini Ilova ok.ru yoki vkvideo.ru saytidan oladi; bu saytlar IP manzilingiz va video raqamini koʻradi. Samsung va LG televizorlarida manzil ham, videoning oʻzi ham operatorning Cloudflare tarmogʻidagi vositachi serveri orqali oʻtadi; server videoni saqlamaydi.
+
+W3. Ikkinchi vositachi server. Televizor va kompyuter versiyalarida ritsatv.ru va Europa Plus TV kanallarining bir qismi operatorning Vercel tarmogʻidagi vositachi serveri orqali ochiladi. Vercel IP manzilingiz va kanal manzilini koʻradi.
+
+W4. YouTube, Twitch va Dailymotion. Bunday kanallarni lupoplayer.com sahifasida ochilgan saytning oʻz pleyeri koʻrsatadi. Sayt IP manzilingizni koʻradi va oʻz qoidalariga koʻra cookie fayllaridan foydalanishi mumkin.
+
+W5. Saytdagi sharhlar. lupoplayer.com saytida sharh qoldirsangiz, siz koʻrsatgan ism, matn va bahoni saqlaymiz, IP manzildan esa spamdan himoyalanish uchun foydalanamiz. Sharh tekshirilgach eʼlon qilinadi. Uni oʻchirish uchun support@lupoplayer.com manziliga yozing.
+
+W6. Jadval boʻyicha yozib olish (Android). “Budilniklar va eslatmalar” ruxsati faqat yozib olish oʻz vaqtida boshlanishi uchun kerak.
