@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lupo Player — مشغّل لقوائم التشغيل الخاصة بك · IPTV · OTT · M3U · Player</title>
+<meta name="description" content="يشغّل Lupo Player قوائم M3U وحسابات Xtream Codes التي تضيفها بنفسك — مع دليل البرامج والمفضلة وتصميم مناسب للريموت.">
+<meta property="og:title" content="Lupo Player — مشغّل لقوائم التشغيل الخاصة بك · IPTV · OTT · M3U · Player">
+<meta property="og:description" content="يشغّل Lupo Player قوائم M3U وحسابات Xtream Codes التي تضيفها بنفسك — مع دليل البرامج والمفضلة وتصميم مناسب للريموت.">
+<meta name="theme-color" content="#04051A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lupo Player">
+<meta property="og:url" content="https://lupoplayer.com/ar">
+<link rel="canonical" href="https://lupoplayer.com/ar">
+<link rel="alternate" hreflang="en" href="https://lupoplayer.com/">
+<link rel="alternate" hreflang="ru" href="https://lupoplayer.com/ru">
+<link rel="alternate" hreflang="uk" href="https://lupoplayer.com/uk">
+<link rel="alternate" hreflang="bg" href="https://lupoplayer.com/bg">
+<link rel="alternate" hreflang="cs" href="https://lupoplayer.com/cs">
+<link rel="alternate" hreflang="pl" href="https://lupoplayer.com/pl">
+<link rel="alternate" hreflang="kk" href="https://lupoplayer.com/kk">
+<link rel="alternate" hreflang="uz" href="https://lupoplayer.com/uz">
+<link rel="alternate" hreflang="fr" href="https://lupoplayer.com/fr">
+<link rel="alternate" hreflang="it" href="https://lupoplayer.com/it">
+<link rel="alternate" hreflang="ja" href="https://lupoplayer.com/ja">
+<link rel="alternate" hreflang="ko" href="https://lupoplayer.com/ko">
+<link rel="alternate" hreflang="zh" href="https://lupoplayer.com/zh">
+<link rel="alternate" hreflang="ar" href="https://lupoplayer.com/ar">
+<link rel="alternate" hreflang="he" href="https://lupoplayer.com/he">
+<link rel="alternate" hreflang="x-default" href="https://lupoplayer.com/">
+<script>(function(){if(location.pathname!=='/'||location.hash==='#en')return;var o=["en", "ru", "uk", "bg", "cs", "pl", "kk", "uz", "fr", "it", "ja", "ko", "zh", "ar", "he"],l='';try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}if(o.indexOf(l)<0){l=(navigator.language||'en').toLowerCase().slice(0,2);if(l==='iw')l='he';}if(l!=='en'&&o.indexOf(l)>=0)location.replace('/'+l+location.hash);})();</script>
+<link rel="icon" type="image/png" href="/s/favicon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lupo Player","applicationCategory":"MultimediaApplication","operatingSystem":"Android, Windows, Linux","description":"Free IPTV and OTT player for your own M3U playlists and Xtream Codes, with TV guide (EPG). No channels included.","keywords":"IPTV player, OTT player, M3U player, M3U playlist player, player, Xtream Codes, Android TV, EPG","softwareVersion":"3.12","url":"https://lupoplayer.com/ar","inLanguage":"ar"}</script>
+<style>
+:root{color-scheme:dark;--bg:#04051A;--bg2:#080A26;--card:rgba(255,255,255,.045);--stroke:rgba(255,255,255,.11);--text:#F4F5FF;--dim:#BCC0DE;--cyan:#22E6FF;--blue:#3B6BFF;--violet:#8F3DFF;--grad:linear-gradient(135deg,#22E6FF,#3B6BFF 48%,#8F3DFF);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth}
+body{font:400 18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+a:focus-visible,summary:focus-visible,button:focus-visible,li:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:20;background:rgba(4,5,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{flex:none}
+.brand img{height:40px;width:auto;display:block}
+.hr{display:flex;align-items:center;gap:12px}
+.lang{position:relative}
+#lb{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--stroke);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer}
+#lb img,#ll img{width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18);display:block}
+.chev{width:8px;height:8px;border-inline-end:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);margin-top:-4px}
+#ll{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:220px;max-height:72vh;overflow:auto;list-style:none;padding:6px;margin:0;background:#0d0f33;border:1px solid var(--stroke);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+#ll li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:16px}
+#ll li:hover{background:rgba(255,255,255,.08)}
+#ll li[aria-selected=true]{background:rgba(34,230,255,.18)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:14px;background:linear-gradient(135deg,#2F6BFF,#7A35FF);color:#fff;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 10px 30px rgba(70,80,255,.38),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s var(--ease),filter .2s var(--ease),box-shadow .2s var(--ease)}
+a.btn:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 14px 36px rgba(70,80,255,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+a.btn:active{transform:none}
+a.btn.alt{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--stroke);font-weight:700;font-size:18px}
+a.btn.alt:hover{background:rgba(255,255,255,.11)}
+a.btn.sm{min-height:42px;padding:0 18px;font-size:16px;border-radius:11px;box-shadow:none}
+.sec{position:relative;padding:104px 0}
+.sec h2{font-size:clamp(30px,4.6vw,50px);margin-bottom:14px}
+.sub{color:var(--dim);font-size:19px;max-width:42em;margin-bottom:44px}
+.hero{position:relative;overflow:hidden;padding:72px 0 96px;background:radial-gradient(60% 55% at 78% 30%,rgba(110,70,255,.28),transparent 70%),radial-gradient(45% 45% at 12% 8%,rgba(34,230,255,.14),transparent 70%),var(--bg)}
+.hero .wrap{display:grid;gap:56px;align-items:center}
+@media(min-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-weight:800;font-size:22px;letter-spacing:.04em;direction:ltr;justify-content:flex-start}
+.eyebrow img{width:46px;height:auto;display:block}
+h1{font-size:clamp(38px,6.4vw,68px);margin-bottom:20px}
+.lead{font-size:clamp(18px,2.4vw,21px);color:var(--dim);max-width:33em;margin-bottom:34px}
+.btns{display:flex;gap:14px 16px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;margin-top:26px;border:1px solid var(--stroke);background:rgba(255,255,255,.05);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:700;color:var(--dim);direction:ltr}
+.tv{position:relative;border-radius:20px;padding:10px;background:linear-gradient(145deg,#222550,#0b0c24);border:1px solid rgba(255,255,255,.14);box-shadow:0 50px 100px rgba(0,0,0,.65),0 0 140px rgba(100,70,255,.3)}
+.tv img{display:block;width:100%;height:auto;border-radius:10px}
+.tv::after{content:"";position:absolute;left:50%;bottom:-18px;width:30%;height:10px;transform:translateX(-50%);border-radius:0 0 10px 10px;background:linear-gradient(#262a55,#12142f)}
+.hero .tv{margin-bottom:22px}
+.tvw{position:relative}.famimg{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(100,70,255,.28)}
+#features{background:linear-gradient(var(--bg),var(--bg2))}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:24px;transition:transform .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease)}
+.card:hover{transform:translateY(-3px);border-color:rgba(120,160,255,.45);background:rgba(255,255,255,.065)}
+.ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,rgba(34,230,255,.28),rgba(143,61,255,.38));border:1px solid rgba(160,190,255,.3)}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:19px;margin-bottom:6px;line-height:1.25}
+.card p{color:var(--dim);font-size:16px;line-height:1.5}
+.foot{color:var(--dim);margin-top:26px;font-size:16px}
+#experience{background:var(--bg2)}
+.tvc{max-width:940px;margin:0 auto 60px}.tabw{max-width:940px;margin:0 auto 60px}.dvm{max-width:940px;margin:0 auto 60px}.dvm img{display:block;width:100%;height:auto}.tabw img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(100,70,255,.28)}
+.phones{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px;max-width:1100px;margin:0 auto}
+.pf{flex:0 0 calc(50% - 11px);border-radius:34px;padding:9px;background:linear-gradient(145deg,#262a55,#0b0c24);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+@media(min-width:900px){.pf{flex-basis:calc(16.66% - 19px)}}
+.pf img{display:block;width:100%;height:auto;border-radius:26px}
+.devs{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:860px){.devs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dev{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:30px 16px;background:var(--card);border:1px solid var(--stroke);border-radius:20px}
+.dev .ic{width:60px;height:60px;border-radius:16px;margin:0}
+.dev .ic svg{width:30px;height:30px}
+.dev b{font-size:18px;font-weight:700;line-height:1.3}
+button.dev{font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
+button.dev:hover,button.dev:focus-visible{transform:translateY(-3px);border-color:rgba(120,160,255,.55);background:rgba(90,110,255,.12)}
+.dev .soon{font-style:normal;font-size:13px;font-weight:700;color:#cfd4ff;background:rgba(122,53,255,.35);border:1px solid rgba(160,140,255,.45);border-radius:999px;padding:3px 10px}
+.dm{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,4,18,.72);backdrop-filter:blur(6px)}
+.dm[hidden]{display:none}
+.dmb{position:relative;width:min(620px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#0d0f33;border:1px solid var(--stroke);border-radius:22px;padding:26px 24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.dmb h3{font-size:24px;margin:0 110px 14px 0}
+html[dir=rtl] .dmb h3{margin:0 0 14px 110px}
+.dmb h4{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:18px 0 8px}
+.dmx{position:absolute;top:16px;inset-inline-end:16px;min-height:40px;border-radius:12px;border:1px solid var(--stroke);background:rgba(255,255,255,.08);color:var(--text);font:inherit;font-size:15px;padding:0 14px;cursor:pointer}
+.dmf,.dmr{list-style:none;margin:0;padding:0}
+.dmf li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px}
+.dmf li b{flex:none;font-weight:700;color:#5ee39a;text-align:end}
+.dmf li.no b{color:#ff8f8f}
+.dmf li.part b{color:#ffd36b;font-weight:600;max-width:55%;flex:0 1 auto}
+.dmr li{padding:6px 0;font-size:16px;color:var(--text)}
+.dmr li::before{content:"• ";color:var(--cyan)}
+#dm-a{margin-top:18px}
+.dnote{margin-top:22px;display:inline-block;border:1px dashed rgba(255,255,255,.28);border-radius:12px;padding:10px 18px;color:var(--dim);font-size:16px}
+#download{background:linear-gradient(var(--bg2),var(--bg))}
+.dlbox{display:grid;gap:44px;padding:clamp(26px,5vw,56px);border-radius:30px;background:radial-gradient(70% 90% at 0% 0%,rgba(34,230,255,.12),transparent 60%),radial-gradient(70% 90% at 100% 100%,rgba(143,61,255,.2),transparent 60%),#0b0d30;border:1px solid rgba(130,150,255,.32)}
+@media(min-width:940px){.dlbox{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}}
+.dlbox p{color:var(--dim);margin-bottom:28px}
+.verline{margin:16px 0 0;font-size:16px;color:var(--dim);direction:ltr}
+.verline b{color:var(--text)}
+.steps h3{font-size:22px;margin-bottom:10px}
+.step{display:grid;grid-template-columns:50px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--stroke)}
+.step>b{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--grad);color:#04051A;font-size:20px;font-weight:900;direction:ltr}
+.step h4{font-size:19px;margin-bottom:3px}
+.step p{margin:0;color:var(--dim);font-size:16px}
+.privacy{border-radius:22px;padding:clamp(24px,4vw,40px);background:linear-gradient(135deg,rgba(34,230,255,.07),rgba(143,61,255,.12));border:1px solid rgba(140,150,255,.3)}
+.privacy h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:10px}
+.privacy p{color:var(--dim);font-size:18px;max-width:46em;margin:0}
+.pvs{padding:0 0 10px}
+#faq{padding-top:70px}
+details{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:0 22px;margin-bottom:10px;max-width:880px}
+summary{cursor:pointer;padding:20px 0;font-weight:700;font-size:19px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:inline-end;color:var(--cyan);font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--dim);padding-bottom:20px}
+.b9{padding:20px 0 30px}
+.note{border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px 22px;color:var(--dim);font-size:16px;background:rgba(255,255,255,.03)}
+footer{border-top:1px solid rgba(255,255,255,.08);padding:30px 0 110px;color:var(--dim);font-size:15px}
+footer .row{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+footer a{color:#fff}
+footer .fl{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+footer img{height:34px;width:auto;display:block}
+.skip{position:absolute;inset-inline-start:12px;top:8px;transform:translateY(-300%);background:#fff;color:#04051A;padding:10px 16px;border-radius:10px;z-index:50;font-weight:700;text-decoration:none}
+.skip:focus{transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#main:focus,#a11y-statement:focus{outline:none}
+#features,#download{scroll-margin-top:60px}
+#a11y-statement{padding:0 0 30px}
+#a11y-statement h2{font-size:clamp(24px,4vw,32px)}
+#a11y-statement h3{font-size:18px;margin:18px 0 4px}
+#a11y-statement p{color:var(--dim)}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.atb{position:fixed;left:18px;bottom:18px;z-index:30;direction:ltr}
+#ab{width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#ap{position:absolute;left:0;bottom:66px;width:min(330px,calc(100vw - 36px));background:#0d0f33;border:1px solid var(--stroke);border-radius:18px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.aph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.apg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ap button{min-height:44px;font:inherit;font-size:15px;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--stroke);border-radius:12px;padding:8px 10px;cursor:pointer}
+#ap button[aria-pressed=true]{background:rgba(34,230,255,.28);border-color:var(--cyan)}
+html.a-fs1 body{zoom:1.12}html.a-fs2 body{zoom:1.25}html.a-fs3 body{zoom:1.4}
+html.a-gs{filter:grayscale(1)}
+html.a-ul a{text-decoration:underline!important;text-underline-offset:3px}
+html.a-rf body,html.a-rf button,html.a-rf summary{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.02em}
+html.a-hc{--dim:#fff;--stroke:#fff}
+html.a-hc .hero,html.a-hc .sec,html.a-hc header,html.a-hc footer,html.a-hc #features,html.a-hc #experience,html.a-hc #download{background:#000!important}
+html.a-hc .card,html.a-hc details,html.a-hc .privacy,html.a-hc .note,html.a-hc #ll,html.a-hc #ap,html.a-hc #lb,html.a-hc .badge,html.a-hc .dev,html.a-hc .dlbox,html.a-hc .tv,html.a-hc .pf,html.a-hc .dnote{background:#000;border-color:#fff;box-shadow:none}
+html.a-hc .card h3,html.a-hc .card p,html.a-hc .note,html.a-hc .foot,html.a-hc details p,html.a-hc .step p,html.a-hc .dlbox p{color:#fff}
+html.a-hc .step>b{background:#ffea00;color:#000}
+html.a-hc a{color:#ffea00}
+html.a-hc #ap button[aria-pressed=true]{background:#ffea00;color:#000;border-color:#ffea00}
+html.a-hc a.btn{background:#ffea00;color:#000;box-shadow:none}
+html.a-hc a.btn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
+@media(max-width:560px){.sec{padding:76px 0}.hero{padding-top:44px}}
+@media(max-width:720px){a.btn.hdl{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.js .rv{opacity:1;transform:none}}
+.ckb{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:rgba(8,10,38,.96);border:1px solid var(--stroke);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:16px;color:var(--dim)}.ckb p{flex:1;margin:0}.ckb button{flex:none;font:700 16px/1 inherit;color:#fff;background:var(--grad);border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+/* 20.12 (Марк): отзывы — карточки плывут по кругу, отзыв появляется после одобрения в админке */
+.brv{background:var(--bg2)}
+.rvs{overflow:hidden;margin:6px 0 30px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rvt{display:flex;gap:18px;width:max-content;direction:ltr;animation:rvm var(--rvd,40s) linear infinite}
+.rvs:hover .rvt,.rvs:focus-within .rvt{animation-play-state:paused}
+@keyframes rvm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rvc{width:300px;flex:none;background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:18px 20px}
+.rvc b{display:block;font-size:18px;margin-bottom:4px}
+.rvc .st{color:#FFC93C;font-size:20px;letter-spacing:2px;direction:ltr;unicode-bidi:isolate}
+.rvc p{color:var(--dim);font-size:16px;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.rvbtn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;background:linear-gradient(135deg,#2F6BFF,#7A35FF);color:#fff;font:inherit;font-weight:800;font-size:19px;box-shadow:0 10px 30px rgba(70,80,255,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.rvbtn.alt{background:transparent;color:var(--text);box-shadow:none;border:1px solid var(--stroke);font-size:18px;font-weight:700;min-height:52px}
+.rvbtn:disabled{opacity:.5;cursor:default}
+#rvd{max-width:560px;margin-top:22px;background:#0d0f33;border:1px solid var(--stroke);border-radius:18px;padding:22px}
+#rvd h3{font-size:24px;margin-bottom:14px}
+#rvd label{display:block;margin-bottom:14px;font-weight:700}
+#rvd input,#rvd textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:10px;padding:10px 12px}
+#rvd textarea{resize:vertical;min-height:110px}
+#rvd input:focus-visible,#rvd textarea:focus-visible,.rvst button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.rvst{margin-bottom:14px}.rvst span{display:block;font-weight:700;margin-bottom:4px}
+.rvst button{background:none;border:0;cursor:pointer;font-size:36px;line-height:1;color:rgba(255,255,255,.3);padding:2px 4px}
+.rvst button.on{color:#FFC93C}
+.rvb{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+#rvm{margin-top:12px;font-weight:700}
+html.a-hc .rvc{background:#000;border:2px solid #fff}html.a-hc .rvbtn.alt{background:#000;color:#ffea00;border:2px solid #ffea00}
+@media(prefers-reduced-motion:reduce){.rvt{animation:none}.rvs{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
+html.a-rf .rvt{animation:none}html.a-rf .rvs{overflow-x:auto}
+html.a-hc .brv{background:#000!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-k="skip">انتقل إلى المحتوى الرئيسي</a>
+<header><div class="wrap">
+  <a class="brand" href="/ar"><img src="/s/logo.png" alt="Lupo Player" width="107" height="40"></a>
+  <div class="hr">
+    <a class="btn sm hdl" href="#download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20h16"/></svg><span data-k="get">تنزيل</span></a>
+    <div class="lang"><button type="button" id="lb" aria-haspopup="listbox" aria-expanded="false" aria-label="Language: العربية"><img id="lf" src="/s/flags/ae.svg" alt="" width="24" height="18"><span id="ln">العربية</span><i class="chev"></i></button><ul id="ll" role="listbox" tabindex="-1" hidden><li role="option" tabindex="-1" data-l="en" aria-selected="false"><img src="/s/flags/gb.svg" alt="" width="24" height="18"><span lang="en">English</span></li><li role="option" tabindex="-1" data-l="ru" aria-selected="false"><img src="/s/flags/ru.svg" alt="" width="24" height="18"><span lang="ru">Русский</span></li><li role="option" tabindex="-1" data-l="uk" aria-selected="false"><img src="/s/flags/ua.svg" alt="" width="24" height="18"><span lang="uk">Українська</span></li><li role="option" tabindex="-1" data-l="bg" aria-selected="false"><img src="/s/flags/bg.svg" alt="" width="24" height="18"><span lang="bg">Български</span></li><li role="option" tabindex="-1" data-l="cs" aria-selected="false"><img src="/s/flags/cz.svg" alt="" width="24" height="18"><span lang="cs">Čeština</span></li><li role="option" tabindex="-1" data-l="pl" aria-selected="false"><img src="/s/flags/pl.svg" alt="" width="24" height="18"><span lang="pl">Polski</span></li><li role="option" tabindex="-1" data-l="kk" aria-selected="false"><img src="/s/flags/kz.svg" alt="" width="24" height="18"><span lang="kk">Қазақша</span></li><li role="option" tabindex="-1" data-l="uz" aria-selected="false"><img src="/s/flags/uz.svg" alt="" width="24" height="18"><span lang="uz">Oʻzbekcha</span></li><li role="option" tabindex="-1" data-l="fr" aria-selected="false"><img src="/s/flags/fr.svg" alt="" width="24" height="18"><span lang="fr">Français</span></li><li role="option" tabindex="-1" data-l="it" aria-selected="false"><img src="/s/flags/it.svg" alt="" width="24" height="18"><span lang="it">Italiano</span></li><li role="option" tabindex="-1" data-l="ja" aria-selected="false"><img src="/s/flags/jp.svg" alt="" width="24" height="18"><span lang="ja">日本語</span></li><li role="option" tabindex="-1" data-l="ko" aria-selected="false"><img src="/s/flags/kr.svg" alt="" width="24" height="18"><span lang="ko">한국어</span></li><li role="option" tabindex="-1" data-l="zh" aria-selected="false"><img src="/s/flags/cn.svg" alt="" width="24" height="18"><span lang="zh">中文</span></li><li role="option" tabindex="-1" data-l="ar" aria-selected="true"><img src="/s/flags/ae.svg" alt="" width="24" height="18"><span lang="ar">العربية</span></li><li role="option" tabindex="-1" data-l="he" aria-selected="false"><img src="/s/flags/il.svg" alt="" width="24" height="18"><span lang="he">עברית</span></li></ul></div>
+  </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="hero">
+ <div class="wrap">
+  <div>
+    <div class="eyebrow"><img src="/s/wolf.png" alt="" width="46" height="41"><span>Lupo Player</span></div>
+    <h1 data-k="h1">المشغّل السريع والبسيط لقوائم التشغيل الخاصة بك</h1>
+    <p class="lead" data-k="lead">يشغّل Lupo Player قوائم M3U وحسابات Xtream Codes التي تضيفها بنفسك — مع دليل البرامج والمفضلة وتصميم مناسب للريموت.</p>
+    <div class="btns"><a class="btn" href="/app"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 10.5a1.5 1.5 0 0 0-3 0v6a1.5 1.5 0 0 0 3 0zM21 10.5a1.5 1.5 0 0 0-3 0v6a1.5 1.5 0 0 0 3 0zM7 9h10v8.5a1.5 1.5 0 0 1-1.5 1.5H15v2.5a1.5 1.5 0 0 1-3 0V19h0v2.5a1.5 1.5 0 0 1-3 0V19h-.5A1.5 1.5 0 0 1 7 17.5zM7 8a5 5 0 0 1 2.6-4.38L8.7 2.1a.4.4 0 0 1 .7-.4l.93 1.6a5.1 5.1 0 0 1 3.34 0l.93-1.6a.4.4 0 0 1 .7.4l-.9 1.52A5 5 0 0 1 17 8zm3-2.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zm4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z"/></svg><span data-k="dl">تنزيل لأجهزة أندرويد</span></a><a class="btn" href="/win"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 4.3 10 3.2v7.9H2zM11 3.05 22 1.5v9.6H11zM2 12.1h8v7.9l-8-1.1zM11 12.1h11v9.6L11 20.15z"/></svg><span data-k="dlw">تنزيل لنظام Windows</span></a><a class="btn" href="/linux"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 9.5 10 12l-3 2.5M12.5 15H17"/></svg><span data-k="dll">تنزيل لنظام لينكس</span></a><a class="btn alt" href="#features" data-k="cta2">استكشف الميزات</a></div>
+  </div>
+  <div class="tvw fam"><img class="famimg" src="/s/family.jpg?v=2" alt="عائلة على الأريكة تشاهد التلفاز وعلى الشاشة Lupo Player" width="1672" height="941"></div>
+ </div>
+</div>
+<section class="sec" id="features"><div class="wrap">
+  <h2 class="rv" data-k="feat_t">كل ما تحتاجه لمشاهدة مريحة</h2>
+  <p class="sub rv" data-k="feat_sub">Lupo Player مشغّل لقنواتكم التلفزيونية. القنوات تضيفونها أنتم بأنفسكم.</p>
+  <div class="grid" id="fg"><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 14v6l4-3z"/></svg></span><h3>قوائم التشغيل</h3><p>أضيفوا رابط M3U أو ملفًا أو Xtream Codes أو سجّلوا الدخول برمز. يمكنكم الاحتفاظ بعدة قوائم وتشغيل كل واحدة أو إيقافها.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><h3>المجلدات والمفضلة</h3><p>قنوات في مجلدات ومفضلة خاصة بكم وبحث عن قناة بالاسم.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span><h3>دليل البرامج</h3><p>ما يُعرض الآن وما بعده، والجدول الكامل ووصف البرامج.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span><h3>أرشيف البرامج</h3><p>إذا وفّره المزوّد، يمكنكم تشغيل برنامج مضى وإرجاعه إلى الخلف.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span><h3>شريط ينبّهكم عند بدء برنامج جديد، وتذكيرات بالبرامج، والبحث عن برنامج بعنوانه</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h2M12 15h5"/></svg></span><h3>الصوت والترجمة</h3><p>اختيار المسار الصوتي والترجمة، ويُحفظ الاختيار لكل قناة.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></span><h3>أفلام ومسلسلات من Xtream Codes مع متابعة المشاهدة</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l11-5"/><circle cx="8" cy="14.5" r="2"/><path d="M14 13h4M14 16h4"/></svg></span><h3>راديو مع اسم الأغنية وغلافها؛ وعلى الهاتف يستمر الصوت والشاشة مطفأة</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/></svg></span><h3>مشاهدة جنبًا إلى جنب</h3><p>قناتان على شاشة واحدة (على التلفزيونات المناسبة).</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><h3>حجم الشاشة لكل قناة، عرض بالصفوف أو بالبلاطات، ساعة وشفافية النوافذ</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg></span><h3>مؤقت النوم</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg></span><h3>تسجيل البث في ملف (على أندرويد)</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></svg></span><h3>مصدر احتياطي</h3><p>إذا لم تُفتح قناة، يجرّب Lupo بنفسه مصدرًا آخر للقناة نفسها.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>الرقابة الأبوية</h3><p>رمز PIN للقنوات والمجلدات وإخفاء محتوى +18.</p></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.3"/></svg></span><h3>اختبار سرعة الإنترنت وفحص القنوات</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18z"/><path d="M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5"/></svg></span><h3>نسخ احتياطي واستعادة</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0-3.5 3.5M12 8l3.5 3.5"/></svg></span><h3>تحديثات البرنامج</h3></div><div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><h3>15 لغة للواجهة</h3></div></div>
+  <p class="foot rv" data-k="feat_foot">بعض الميزات تعتمد على جهازكم.</p>
+</div></section>
+<section class="sec" id="experience"><div class="wrap">
+  <h2 class="rv" data-k="shots_t">مصمّم للريموت</h2><p class="sub rv" data-k="shots_p">شاشات كبيرة وواضحة وتنقّل سريع بالأسهم وزر OK. كل تغيير تجريه يُحفظ فورًا.</p>
+  <div class="tv tvc rv"><img src="/s/tvguide.jpg?v=2" alt="شاشة دليل البرامج في تطبيق Lupo Player" width="1280" height="720" loading="lazy"></div>
+  <div class="tabw rv"><img src="/s/tablet.jpg" alt="رجل على الأريكة يحمل جهازًا لوحيًا يعرض تطبيق Lupo Player" width="1672" height="941" loading="lazy"></div>
+  <div class="dvm rv"><img src="/s/settings_pc.png" alt="شاشة الإعدادات في تطبيق Lupo Player" width="1208" height="894" loading="lazy"></div>
+  <div class="dvm rv"><img src="/s/speed_tablet.png?v=4" alt="اختبار سرعة الإنترنت في Lupo Player على التلفزيون" width="1248" height="904" loading="lazy"></div>
+  <div class="phones">
+    <div class="pf rv"><img src="/s/phone1.jpg?v=4" alt="Lupo Player على هاتف Android ذكي" width="720" height="1656" loading="lazy"></div>
+    <div class="pf rv"><img src="/s/phone3.jpg?v=4" alt="Lupo Player على هاتف Android ذكي" width="720" height="1656" loading="lazy"></div>
+    <div class="pf rv"><img src="/s/phone4.jpg?v=4" alt="Lupo Player على هاتف Android ذكي" width="720" height="1656" loading="lazy"></div>
+    <div class="pf rv"><img src="/s/phone7.jpg?v=4" alt="Lupo Player على هاتف Android ذكي" width="720" height="1656" loading="lazy"></div>
+    <div class="pf rv"><img src="/s/phone8.jpg?v=4" alt="Lupo Player على هاتف Android ذكي" width="720" height="1656" loading="lazy"></div>
+  </div>
+</div></section>
+<section class="sec" id="devices"><div class="wrap">
+  <h2 class="rv" data-k="dev_t">الأجهزة المدعومة</h2>
+  <div class="devs">
+    <button type="button" class="dev rv" data-dev="tv"><span class="ic" data-i="tv"></span><b data-k="dev_tv">Android TV</b></button>
+    <button type="button" class="dev rv" data-dev="box"><span class="ic" data-i="box"></span><b data-k="dev_box">أجهزة Android TV Box والستريمر</b></button>
+    <button type="button" class="dev rv" data-dev="ph"><span class="ic" data-i="phone"></span><b data-k="dev_ph">هواتف Android الذكية</b></button>
+    <button type="button" class="dev rv" data-dev="tab"><span class="ic" data-i="tablet"></span><b data-k="dev_tab">أجهزة Android اللوحية</b></button>
+    <button type="button" class="dev rv" data-dev="pc"><span class="ic" data-i="pc"></span><b data-k="dev_pc">حاسوب Windows</b></button>
+    <button type="button" class="dev rv" data-dev="sam"><span class="ic" data-i="tv"></span><b data-k="dev_sam">تلفزيونات Samsung</b><i class="soon" data-k="dev_soon">قريبًا</i></button>
+    <button type="button" class="dev rv" data-dev="lg"><span class="ic" data-i="tv"></span><b data-k="dev_lg">تلفزيونات LG</b><i class="soon" data-k="dev_soon">قريبًا</i></button>
+  </div>
+  <p class="dnote rv" data-k="dev_note">اضغط على جهاز لمعرفة ما يعمل عليه وما يحتاجه.</p>
+</div></section>
+<section class="sec brv" id="reviews" aria-labelledby="rv-h"><div class="wrap">
+  <h2 class="rv" id="rv-h" data-k="rv_t">آراء المستخدمين</h2>
+  <div class="rvs" id="rvs" hidden><div class="rvt" id="rvt"></div></div>
+  <button type="button" class="rvbtn" id="rva" aria-expanded="false" aria-controls="rvd" data-k="rv_add">اكتب رأيك</button>
+  <div id="rvd" role="dialog" aria-labelledby="rvh" hidden>
+    <h3 id="rvh" data-k="rv_add">اكتب رأيك</h3>
+    <label><span data-k="rv_name">اسمك</span><input id="rvn" maxlength="40" autocomplete="name"></label>
+    <div class="rvst"><span id="rvsl" data-k="rv_stars">التقييم</span><div role="radiogroup" aria-labelledby="rvsl" id="rvsg"><button type="button" role="radio" data-s="1">★</button><button type="button" role="radio" data-s="2">★</button><button type="button" role="radio" data-s="3">★</button><button type="button" role="radio" data-s="4">★</button><button type="button" role="radio" data-s="5">★</button></div></div>
+    <label><span data-k="rv_text">رأيك</span><textarea id="rvx" maxlength="600" rows="4"></textarea></label>
+    <input id="rvw" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="rvb"><button type="button" class="rvbtn" id="rvgo" data-k="rv_send">إرسال</button><button type="button" class="rvbtn alt" id="rvc" data-k="rv_cancel">إلغاء</button></div>
+    <p id="rvm" role="status" aria-live="polite"></p>
+  </div>
+</div></section>
+<section class="sec" id="download"><div class="wrap">
+  <div class="dlbox rv">
+    <div>
+      <h2 data-k="dl_t">نزّل Lupo Player</h2>
+      <p data-k="dl_p">ملف تثبيت APK لأجهزة Android. يستغرق التثبيت بضع دقائق.</p>
+      <div class="btns"><a class="btn" href="/app"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 10.5a1.5 1.5 0 0 0-3 0v6a1.5 1.5 0 0 0 3 0zM21 10.5a1.5 1.5 0 0 0-3 0v6a1.5 1.5 0 0 0 3 0zM7 9h10v8.5a1.5 1.5 0 0 1-1.5 1.5H15v2.5a1.5 1.5 0 0 1-3 0V19h0v2.5a1.5 1.5 0 0 1-3 0V19h-.5A1.5 1.5 0 0 1 7 17.5zM7 8a5 5 0 0 1 2.6-4.38L8.7 2.1a.4.4 0 0 1 .7-.4l.93 1.6a5.1 5.1 0 0 1 3.34 0l.93-1.6a.4.4 0 0 1 .7.4l-.9 1.52A5 5 0 0 1 17 8zm3-2.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zm4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z"/></svg><span data-k="dl">تنزيل لأجهزة أندرويد</span></a><a class="btn" href="/win"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2 4.3 10 3.2v7.9H2zM11 3.05 22 1.5v9.6H11zM2 12.1h8v7.9l-8-1.1zM11 12.1h11v9.6L11 20.15z"/></svg><span data-k="dlw">تنزيل لنظام Windows</span></a><a class="btn" href="/linux"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 9.5 10 12l-3 2.5M12.5 15H17"/></svg><span data-k="dll">تنزيل لنظام لينكس</span></a></div>
+      <p class="verline"><span data-k="ver">الإصدار</span> <b id="appver">3.12</b></p>
+    </div>
+    <div class="steps">
+      <h3 data-k="steps_t">ابدأ في ثلاث خطوات</h3>
+      <div class="step"><b>1</b><div><h4 data-k="s1t">ثبّت</h4><p data-k="s1">ثبّت Lupo Player على التلفزيون أو الهاتف أو اللوحي.</p></div></div>
+      <div class="step"><b>2</b><div><h4 data-k="s2t">أضف قائمتك</h4><p data-k="s2">الصق رابطًا أو اختر ملفًا أو أدخل بيانات Xtream Codes.</p></div></div>
+      <div class="step"><b>3</b><div><h4 data-k="s3t">شاهد</h4><p data-k="s3">افتح القنوات وتصفّح الدليل واحفظ مفضلتك.</p></div></div>
+    </div>
+  </div>
+</div></section>
+<section class="pvs"><div class="wrap">
+  <div class="privacy rv"><h2 data-k="priv_t">خصوصية افتراضيًا</h2><p data-k="priv">بلا حسابات ولا إعلانات ولا تتبّع. قوائمك وكلمات مرورك وإعداداتك تبقى على جهازك فقط.</p></div>
+</div></section>
+<section class="sec" id="faq"><div class="wrap">
+  <h2 class="rv" data-k="faq_t">أسئلة</h2>
+  <details class="rv"><summary data-k="q1">هل يتضمن Lupo Player قنوات؟</summary><p data-k="a1">لا. هو مشغّل فقط. تضيف قائمتك أو اشتراكك الخاص من مزوّد.</p></details>
+  <details class="rv"><summary data-k="q2">هل هو مجاني؟</summary><p data-k="a2">نعم، التطبيق مجاني.</p></details>
+  <details class="rv"><summary data-k="q3">ما الأجهزة المدعومة؟</summary><p data-k="a3">Android TV وGoogle TV وهواتف أندرويد واللوحيات. تختلف بعض الميزات بين الإصدارات.</p></details>
+  <details class="rv"><summary data-k="q4">هل تجمعون بياناتي؟</summary><p data-k="a4">لا. لا توجد حسابات أو إعلانات أو تحليلات. التفاصيل في سياسة الخصوصية.</p></details>
+</div></section>
+<div class="b9"><div class="wrap">
+<div class="note" data-k="note">Lupo Player مشغّل وسائط فقط. لا يحتوي على أي قنوات أو قوائم تشغيل أو محتوى. تحتاج إلى قائمة تشغيل أو اشتراك خاص بك لدى مزوّد. استخدم التطبيق فقط مع المحتوى الذي يحق لك مشاهدته.</div>
+</div></div>
+</main>
+<footer><div class="wrap row">
+  <div class="fl"><img src="/s/logo.png" alt="" width="90" height="34"><span><span data-k="ct">التواصل</span>: <a href="mailto:support@lupoplayer.com">support@lupoplayer.com</a></span><a href="/privacy/ar" data-k="pr">سياسة الخصوصية</a><a href="/accessibility/ar" id="stl" data-k="a_stmt">بيان إمكانية الوصول</a></div>
+  <div class="cp" dir="ltr">© Lupo Player</div>
+</div></footer>
+<div class="ckb" id="ckb" role="region" aria-label="Cookies" hidden><p id="ckt" data-k="ck">لا يستخدم هذا الموقع ملفات تعريف الارتباط (cookies) ولا أدوات تتبّع. يحفظ متصفحك فقط اللغة وإعدادات إمكانية الوصول.</p><button type="button" id="cko" data-k="ck_ok">حسنًا</button></div>
+<div id="dm" class="dm" hidden><div class="dmb" role="dialog" aria-modal="true" aria-labelledby="dm-h">
+  <button type="button" id="dm-x" class="dmx"></button>
+  <h3 id="dm-h"></h3>
+  <h4 id="dm-ft"></h4><ul id="dm-f" class="dmf"></ul>
+  <h4 id="dm-rt"></h4><ul id="dm-r" class="dmr"></ul>
+  <div id="dm-a"></div>
+</div></div>
+<div class="atb">
+  <button id="ab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ap"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="2.2" fill="currentColor"/><path d="M4.5 8.5h15M12 8.5v5.5m0 0-3.5 6.5M12 14l3.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span class="sr" data-k="a11y">إمكانية الوصول</span></button>
+  <div id="ap" role="dialog" aria-labelledby="apt" hidden>
+    <div class="aph"><strong id="apt" data-k="a_title">أدوات إمكانية الوصول</strong><button id="ax" type="button" data-k="a_close">إغلاق</button></div>
+    <div class="apg">
+      <button type="button" data-a="fs+" data-k="a_plus">تكبير النص</button>
+      <button type="button" data-a="fs-" data-k="a_minus">تصغير النص</button>
+      <button type="button" data-a="hc" data-k="a_contrast" aria-pressed="false">تباين عالٍ</button>
+      <button type="button" data-a="gs" data-k="a_gray" aria-pressed="false">تدرّج رمادي</button>
+      <button type="button" data-a="ul" data-k="a_links" aria-pressed="false">تسطير الروابط</button>
+      <button type="button" data-a="rf" data-k="a_font" aria-pressed="false">خط مقروء</button>
+      <button type="button" data-a="reset" data-k="a_reset">إعادة ضبط</button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="lt">{"l":"ar","t":{"DV":{"feat":"ما يعمل","req":"الحد الأدنى من المتطلبات","close":"إغلاق","y":"نعم","n":"لا","F":["قوائم M3U وXtream Codes","دليل البرامج","أرشيف البرامج","أفلام ومسلسلات","مشاهدة جنبًا إلى جنب","صورة داخل صورة","ملفات شخصية ووضع الأطفال","قائمة من الهاتف (رمز QR)","تسجيل البث","تنزيل الأفلام والحلقات","الصوت والشاشة مطفأة","الرقابة الأبوية","اختبار سرعة الإنترنت","نسخ احتياطي واستعادة"],"s4dev":"حتى 4 نوافذ، بقدر ما يتحمل الجهاز","s4pc":"حتى 4 نوافذ","s2sam":"نافذتان، في الطرازات التي تدعم Multi View","R":{"pc":["Windows 10 أو 11، إصدار 64 بت","ذاكرة 4 GB (‏8 GB لأربع نوافذ)"],"ph":["Android 7.0 أو أحدث (صورة داخل صورة: Android 8.0 أو أحدث)","ذاكرة 2 GB أو أكثر"],"tv":["Android TV أو Google TV 7.0 أو أحدث","ذاكرة 2 GB أو أكثر؛ لـ 4K تلفزيون يدعم 4K"],"box":["جهاز TV Box أو ستريمر بنظام Android 7.0 أو أحدث","ذاكرة 2 GB أو أكثر؛ لـ 4K جهاز يدعم 4K وHEVC"],"sam":["Samsung Smart TV بنظام Tizen 4.0 أو أحدث (من 2018)","المشاهدة جنبًا إلى جنب: Tizen 7 أو أحدث، طرازات Multi View"],"lg":["LG Smart TV بنظام webOS 4.0 أو أحدث (من 2018)","قناة واحدة على الشاشة"]},"net":"الإنترنت: 10 Mbit/s لـ HD، و25 Mbit/s لـ 4K","prov":"المشاهدة جنبًا إلى جنب: كل نافذة اتصال منفصل بمزوّد الخدمة. كثير من المزوّدين يسمحون باتصال أو اتصالين فقط في الوقت نفسه وقد يحظرون الحساب عند تجاوز ذلك. تحقّق من حدّ مزوّدك مسبقًا."},"dl":"تنزيل لأجهزة أندرويد","dlw":"تنزيل لنظام Windows","dev_soon":"قريبًا","dev_tv":"Android TV","dev_box":"أجهزة Android TV Box والستريمر","dev_ph":"هواتف Android الذكية","dev_tab":"أجهزة Android اللوحية","dev_pc":"حاسوب Windows","dev_sam":"تلفزيونات Samsung","dev_lg":"تلفزيونات LG","rv_of":"{n} من 5","rv_ok":"شكرًا لك! سيظهر رأيك على الموقع بعد مراجعته.","rv_err":"تعذّر الإرسال. يُرجى المحاولة لاحقًا."}}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('lt').textContent),cur=D.l,T={};T[cur]=D.t;T.en=T.en||D.t;
+document.documentElement.classList.add('js');
+var DI={pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',tv:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',box:'<rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 13h.01M10 13h.01M15 13h3"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',tablet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 18h2"/>'};
+var DM=document.getElementById('dm'),dmLast=null,dmDev=null;
+var MX={pc:['y','y','y','y','s4pc','y','y','y','n','y','n','y','y','y'],ph:['y','y','y','y','n','y','y','y','y','y','y','y','y','y'],tv:['y','y','y','y','s4dev','n','y','y','y','y','n','y','y','y'],sam:['y','y','y','y','s2sam','n','y','y','n','n','n','y','y','y'],lg:['y','y','y','y','n','n','y','y','n','n','n','y','y','n']};
+MX.tab=MX.ph;MX.box=MX.tv;
+function dmFill(){
+  if(!dmDev)return;
+  var t=T[cur],v=t.DV||T.en.DV,dev=dmDev,key={tv:'dev_tv',box:'dev_box',ph:'dev_ph',tab:'dev_tab',pc:'dev_pc',sam:'dev_sam',lg:'dev_lg'}[dev];
+  document.getElementById('dm-h').textContent=t[key]+((dev==='sam'||dev==='lg')?' — '+t.dev_soon:'');
+  document.getElementById('dm-x').textContent=v.close;
+  document.getElementById('dm-ft').textContent=v.feat;
+  document.getElementById('dm-rt').textContent=v.req;
+  var f=document.getElementById('dm-f');while(f.firstChild)f.removeChild(f.firstChild);
+  MX[dev].forEach(function(m,i){
+    var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');
+    a.textContent=v.F[i];b.textContent=m==='y'?'✓ '+v.y:m==='n'?'— '+v.n:'✓ '+v[m];
+    if(m==='n')li.className='no';else if(m!=='y')li.className='part';
+    li.appendChild(a);li.appendChild(b);f.appendChild(li);
+  });
+  var r=document.getElementById('dm-r');while(r.firstChild)r.removeChild(r.firstChild);
+  var rk=(dev==='tab')?'ph':dev;
+  (v.R[rk]||[]).concat(MX[dev][4]!=='n'?[v.net,v.prov||T.en.DV.prov]:[v.net]).forEach(function(x){var li=document.createElement('li');li.textContent=x;r.appendChild(li);});
+  var a=document.getElementById('dm-a');while(a.firstChild)a.removeChild(a.firstChild);
+  if(dev!=='sam'&&dev!=='lg'){var l=document.createElement('a');l.className='btn';l.href=dev==='pc'?'/win':'/app';l.textContent=dev==='pc'?t.dlw:t.dl;a.appendChild(l);}
+}
+function dmOpen(dev,from){dmDev=dev;dmLast=from;dmFill();DM.hidden=false;document.getElementById('dm-x').focus();}
+function dmClose(){DM.hidden=true;dmDev=null;if(dmLast)dmLast.focus();}
+[].forEach.call(document.querySelectorAll('button.dev'),function(b){b.onclick=function(){dmOpen(b.getAttribute('data-dev'),b);};});
+document.getElementById('dm-x').onclick=dmClose;
+DM.onclick=function(e){if(e.target===DM)dmClose();};
+document.addEventListener('keydown',function(e){if(!DM.hidden&&e.key==='Escape')dmClose();});
+function svg(inner){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+inner+'</svg>';}
+[].forEach.call(document.querySelectorAll('[data-i]'),function(e){e.innerHTML=svg(DI[e.getAttribute('data-i')]);});
+var btn=document.getElementById('lb'),list=document.getElementById('ll');
+// 24.12 (Марк): у каждого языка свой адрес — выбор языка открывает его страницу
+function go(l){openL(false);if(l===cur){btn.focus();return;}var ok=false;try{localStorage.setItem('lupo-site-lang',l);ok=localStorage.getItem('lupo-site-lang')===l;}catch(e){}location.href=l==='en'?(ok?'/':'/#en'):'/'+l;}
+function openL(o){list.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');if(o){var c=list.querySelector('[aria-selected=true]');if(c)c.focus();}}
+btn.onclick=function(){openL(list.hidden);};
+btn.onkeydown=function(e){if(e.key==='ArrowDown'){e.preventDefault();openL(true);}};
+list.onclick=function(e){var li=e.target.closest('li');if(li)go(li.getAttribute('data-l'));};
+list.onkeydown=function(e){
+  var it=[].slice.call(list.children),i=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();it[Math.min(i+1,it.length-1)].focus();}
+  else if(e.key==='ArrowUp'){e.preventDefault();it[Math.max(i-1,0)].focus();}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>=0)go(it[i].getAttribute('data-l'));}
+  else if(e.key==='Escape'||e.key==='Tab'){openL(false);btn.focus();}
+};
+document.addEventListener('click',function(e){if(!list.hidden&&!e.target.closest('.lang'))openL(false);});
+var io=null;
+if('IntersectionObserver' in window){io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -6% 0px',threshold:.08});}
+function reveal(e){if(io)io.observe(e);else e.classList.add('in');}
+[].forEach.call(document.querySelectorAll('.rv'),reveal);
+var ab=document.getElementById('ab'),ap=document.getElementById('ap'),root=document.documentElement,S={fs:0,hc:0,gs:0,ul:0,rf:0};
+function applyA(){
+  root.classList.remove('a-fs1','a-fs2','a-fs3');if(S.fs)root.classList.add('a-fs'+S.fs);
+  root.classList.toggle('a-hc',!!S.hc);root.classList.toggle('a-gs',!!S.gs);root.classList.toggle('a-ul',!!S.ul);root.classList.toggle('a-rf',!!S.rf);
+  [].forEach.call(ap.querySelectorAll('[aria-pressed]'),function(b){b.setAttribute('aria-pressed',S[b.getAttribute('data-a')]?'true':'false');});
+  try{localStorage.setItem('lupo-a11y',JSON.stringify(S));}catch(e){}
+}
+try{var sv=JSON.parse(localStorage.getItem('lupo-a11y')||'null');if(sv&&typeof sv==='object'){['fs','hc','gs','ul','rf'].forEach(function(k){if(typeof sv[k]==='number')S[k]=sv[k];});if(S.fs<0||S.fs>3)S.fs=0;}}catch(e){}
+function openA(o){ap.hidden=!o;ab.setAttribute('aria-expanded',o?'true':'false');if(o)ap.querySelector('button[data-a]').focus();}
+ab.onclick=function(){openA(ap.hidden);};
+document.getElementById('ax').onclick=function(){openA(false);ab.focus();};
+ap.onkeydown=function(e){if(e.key==='Escape'){openA(false);ab.focus();}};
+ap.onclick=function(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+  if(a==='fs+')S.fs=Math.min(3,S.fs+1);else if(a==='fs-')S.fs=Math.max(0,S.fs-1);else if(a==='reset'){S={fs:0,hc:0,gs:0,ul:0,rf:0};}else S[a]=S[a]?0:1;applyA();};
+applyA();
+// 13.12 (Марк): декларация доступности — отдельная страница на языке сайта; старая ссылка с #a11y-statement ведёт туда же
+if(location.hash==='#a11y-statement')location.replace('/accessibility/'+cur);
+// 13.12 (Марк): сообщение о файлах cookie — один раз, пока не нажмут «Понятно»
+(function(){var k='lupo-cookie-ok',ok=false;try{ok=!!localStorage.getItem(k);}catch(e){}
+var bar=document.getElementById('ckb');if(!ok)bar.hidden=false;
+document.getElementById('cko').addEventListener('click',function(){bar.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}});})();
+// 20.12 (Марк): отзывы — показываем только одобренные (с /api/reviews), новый отзыв уходит на проверку
+var RV={l:cur,s:0,list:[]},rvs=document.getElementById('rvs'),rvt=document.getElementById('rvt'),rva=document.getElementById('rva'),rvd=document.getElementById('rvd'),rvm=document.getElementById('rvm'),rvgo=document.getElementById('rvgo');
+function rvCard(r){var c=document.createElement('div');c.className='rvc';c.dir='auto';var b=document.createElement('b');b.textContent=r.name;var st=document.createElement('div');st.className='st';var n=Math.max(1,Math.min(5,r.stars|0));st.textContent='★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);st.setAttribute('aria-label',(T[RV.l].rv_of||T.en.rv_of).replace('{n}',n));var p=document.createElement('p');p.textContent=r.text;c.appendChild(b);c.appendChild(st);c.appendChild(p);return c;}
+function rvDraw(){while(rvt.firstChild)rvt.removeChild(rvt.firstChild);var L=RV.list;if(!L.length){rvs.hidden=true;return;}
+  var k=Math.max(1,Math.ceil(8/L.length));for(var rep=0;rep<2;rep++)for(var j=0;j<k;j++)L.forEach(function(r,i){var c=rvCard(r);if(rep)c.setAttribute('aria-hidden','true');rvt.appendChild(c);});
+  rvt.style.setProperty('--rvd',(L.length*k*7)+'s');rvs.hidden=false;}
+function rvL(t,l){RV.l=l;[].forEach.call(document.querySelectorAll('#rvsg button'),function(b){b.setAttribute('aria-label',(t.rv_of||T.en.rv_of).replace('{n}',b.getAttribute('data-s')));});rvDraw();}
+function rvStars(n){RV.s=n;[].forEach.call(document.querySelectorAll('#rvsg button'),function(b){var v=+b.getAttribute('data-s');b.classList.toggle('on',v<=n);b.setAttribute('aria-checked',v===n?'true':'false');b.tabIndex=(v===(n||1))?0:-1;});}
+document.getElementById('rvsg').onclick=function(e){var b=e.target.closest('button');if(b)rvStars(+b.getAttribute('data-s'));};
+document.getElementById('rvsg').onkeydown=function(e){var n=RV.s||1;if(e.key==='ArrowRight'||e.key==='ArrowUp')n=Math.min(5,n+1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')n=Math.max(1,n-1);else return;e.preventDefault();rvStars(n);document.querySelector('#rvsg button[data-s="'+n+'"]').focus();};
+function rvOpen(o){rvd.hidden=!o;rva.setAttribute('aria-expanded',o?'true':'false');if(o){rvm.textContent='';rvgo.disabled=false;document.getElementById('rvn').focus();}}
+rva.onclick=function(){rvOpen(rvd.hidden);};
+document.getElementById('rvc').onclick=function(){rvOpen(false);rva.focus();};
+rvd.onkeydown=function(e){if(e.key==='Escape'){rvOpen(false);rva.focus();}};
+rvgo.onclick=function(){var t=T[RV.l],n=document.getElementById('rvn'),x=document.getElementById('rvx');
+  if(!n.value.trim()){n.focus();return;}if(!RV.s){document.querySelector('#rvsg button').focus();return;}if(x.value.trim().length<3){x.focus();return;}
+  rvgo.disabled=true;
+  fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value.trim(),stars:RV.s,text:x.value.trim(),lang:RV.l,web:document.getElementById('rvw').value})})
+  .then(function(r){if(!r.ok)throw 0;rvm.textContent=t.rv_ok;n.value='';x.value='';rvStars(0);})
+  .catch(function(){rvm.textContent=t.rv_err;rvgo.disabled=false;});};
+rvStars(0);rvL(T[cur],cur);
+fetch('/api/reviews').then(function(r){return r.ok?r.json():[];}).then(function(a){if(Array.isArray(a)){RV.list=a.filter(function(r){return r&&r.name&&r.text;}).slice(0,40);rvDraw();}}).catch(function(){});
+})();
+</script>
+</body>
+</html>

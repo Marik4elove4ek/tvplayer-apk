@@ -1,13 +1,10 @@
 # Страницы «Декларация доступности»: отдельная страница на каждом языке сайта (13.12, Марк).
-# Текст берётся из index.html (T[язык].ST); где перевода нет — английский текст, как было на сайте.
-import json, html, hashlib, base64, os, subprocess, sys
+# Текст берётся из texts.json (T[язык].ST); где перевода нет — английский текст, как было на сайте.
+import json, html, hashlib, base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-src = subprocess.run(['node', '-e', r"""
-const s=require('fs').readFileSync(process.argv[1],'utf8');const js=s.match(/<script>([\s\S]*?)<\/script>/)[1];
-const T=eval('('+js.match(/var T=(\{[\s\S]*?\});\n/)[1]+')');const o={};for(const l in T)o[l]={st:T[l].ST||null,d:T[l].d};
-process.stdout.write(JSON.stringify({en:T.en.ST,L:o}));""", os.path.join(HERE, 'index.html')], capture_output=True, text=True, check=True).stdout
-D = json.loads(src)
+X = json.load(open(os.path.join(HERE, 'texts.json'), encoding='utf-8'))['T']
+D = {'en': X['en']['ST'], 'L': {l: {'st': t.get('ST'), 'd': t['d']} for l, t in X.items()}}
 from privacy_build import CSS, BACK  # тот же вид, что у политики конфиденциальности
 meta = {}
 for l, v in D['L'].items():
