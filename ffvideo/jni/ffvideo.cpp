@@ -237,6 +237,8 @@ Java_com_iptv_player_ffvideo_FfVideoDecoder_ffmpegReceiveFrame(JNIEnv *env, jobj
             jni->yuvFrame->width = outW;
             jni->yuvFrame->height = outH;
             if (av_frame_get_buffer(jni->yuvFrame, 32) < 0) {
+                // Памяти не хватило: пустой кадр не оставляем — следующий копировался бы в никуда
+                av_frame_free(&jni->yuvFrame);
                 av_frame_free(&frame);
                 return VIDEO_DECODER_ERROR_OTHER;
             }

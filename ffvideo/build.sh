@@ -2,8 +2,8 @@
 # Сборка видеодекодера FFmpeg (H.264, HEVC, MPEG-2) для ExoPlayer.
 # FFmpeg собирается статически и прячется внутри liblupovideo.so,
 # поэтому не мешает FFmpeg, который есть внутри MPV.
-set -e
-FF_VERSION=6.1.2
+set -eo pipefail
+FF_VERSION=6.1.7   # 24.12: было 6.1.2 — вошли исправления безопасности ветки 6.1
 ROOT=$(cd "$(dirname "$0")" && pwd)
 OUT=$ROOT/out
 NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
@@ -12,7 +12,15 @@ API=23
 mkdir -p "$ROOT/build"
 cd "$ROOT/build"
 if [ ! -d "ffmpeg-$FF_VERSION" ]; then
-  curl -sSfL "https://ffmpeg.org/releases/ffmpeg-$FF_VERSION.tar.xz" | tar xJ
+  # 24.12: исходники берём только с подлинной подписью выпусков FFmpeg
+  F=ffmpeg-$FF_VERSION.tar.xz
+  curl -sSfL "https://ffmpeg.org/releases/$F" -o "$F"
+  curl -sSfL "https://ffmpeg.org/releases/$F.asc" -o "$F.asc"
+  curl -sSfL "https://ffmpeg.org/ffmpeg-devel.asc" -o ffmpeg-devel.asc
+  export GNUPGHOME=$(mktemp -d)
+  gpg --batch -q --import ffmpeg-devel.asc
+  gpg --batch --status-fd 1 --verify "$F.asc" "$F" | grep -q "VALIDSIG FCF986EA15E6E293A5644F10B4322F04D67658D8"
+  tar xJf "$F"
 fi
 for ABI in arm64-v8a armeabi-v7a; do
   case $ABI in

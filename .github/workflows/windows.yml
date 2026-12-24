@@ -6,14 +6,20 @@ on:
     branches: [main]
     paths: ['win/src/**']
   workflow_dispatch:
+# 24.12: сборка (она запускает чужие пакеты npm) — только с правом чтения; право записи — лишь у шага «Выпуск», который
+# чужой код не запускает. Готовые действия закреплены по точной версии: подменить их по метке нельзя
 permissions:
-  contents: write
+  contents: read
 concurrency: windows-build
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      short: ${{ steps.v.outputs.short }}
+      yes: ${{ steps.exists.outputs.yes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       - name: Номер версии
         id: v
         run: |
@@ -25,7 +31,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           if gh release view "win-${{ steps.v.outputs.short }}" >/dev/null 2>&1; then echo "yes=1" >> $GITHUB_OUTPUT; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.exists.outputs.yes != '1'
         with: { node-version: 22 }
       - name: Сборка
@@ -34,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq nsis >/dev/null
           npm install --no-audit --no-fund
-          npx electron-packager . "Lupo Player" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico \
+          npx --yes electron-packager@17.1.2 . "Lupo Player" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico \
             --ignore="^/dist" --ignore="^/icon.ico" --ignore="^/setup" --ignore="\.exe$" --ignore="\.nsi$" --ignore="^/README" \
             --app-version=${{ steps.v.outputs.full }}
           mv "dist/Lupo Player-win32-x64" "dist/Lupo Player"
@@ -42,11 +48,21 @@ jobs:
           cd "dist/Lupo Player/locales" && for f in *.pak; do case "$f" in ru.pak|en-US.pak|en-GB.pak|he.pak|ar.pak|fr.pak|it.pak|ja.pak|ko.pak|zh-CN.pak|zh-TW.pak|uk.pak|bg.pak|cs.pak|pl.pak) ;; *) rm -f "$f";; esac; done; cd - >/dev/null
           makensis -V2 -DVER=${{ steps.v.outputs.short }} setup.nsi
           sha512sum Lupo-Player-Setup.exe
-      - name: Выпуск
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.exists.outputs.yes != '1'
-        env: { GH_TOKEN: '${{ github.token }}' }
-        working-directory: win/src
+        with: { name: setup, path: win/src/Lupo-Player-Setup.exe, retention-days: 1 }
+  release:
+    needs: build
+    if: needs.build.outputs.yes != '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: setup }
+      - name: Выпуск
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', V: '${{ needs.build.outputs.short }}' }
         run: |
-          gh release create "win-${{ steps.v.outputs.short }}" Lupo-Player-Setup.exe \
-            --title "Lupo Player for Windows ${{ steps.v.outputs.short }}" \
+          gh release create "win-$V" Lupo-Player-Setup.exe \
+            --title "Lupo Player for Windows $V" \
             --notes "Lupo Player for Windows (64-bit). Download Lupo-Player-Setup.exe and run it." --latest=false
