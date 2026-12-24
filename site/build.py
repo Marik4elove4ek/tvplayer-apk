@@ -17,8 +17,8 @@ HEAD = {'en': ('Lupo Player — IPTV and OTT player for M3U playlists | Android 
 IC = json.load(open('icons.json', encoding='utf-8'))
 HREF = '\n'.join('<link rel="alternate" hreflang="%s" href="%s">' % (l, url(l)) for l in ORDER) + '\n<link rel="alternate" hreflang="x-default" href="https://lupoplayer.com/">'
 # На главном адресе: выбранный раньше язык или язык браузера открывает свою страницу
-# 24.12 (Марк): новогодняя ёлка наверху — сама исчезает после 1 января 2027. Убрать совсем: куски «елка» в template.html и эта строка
-XMAS = "if(Date.now()<Date.UTC(2027,0,1,22))document.documentElement.classList.add('xm');"
+# 24.12 (Марк): новогодняя ёлка наверху — сама исчезает после 8 января 2027. Убрать совсем: куски «елка» в template.html и эта строка
+XMAS = "if(Date.now()<Date.UTC(2027,0,8,22))document.documentElement.classList.add('xm');"
 HEADJS = (XMAS + "(function(){if(location.pathname!=='/'||location.hash==='#en')return;var o=" + json.dumps(ORDER) +
           ",l='';try{l=localStorage.getItem('lupo-site-lang')||'';}catch(e){}if(o.indexOf(l)<0){l=(navigator.language||'en').toLowerCase().slice(0,2);if(l==='iw')l='he';}"
           "if(l!=='en'&&o.indexOf(l)>=0)location.replace('/'+l+location.hash);})();")
