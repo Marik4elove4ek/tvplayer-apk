@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1,AAC
+http://127.0.0.1:8123/a.m3u8
+#EXTINF:-1,AC3
+http://127.0.0.1:8123/b.m3u8
+#EXTINF:-1,TS
+http://127.0.0.1:8123/live.ts

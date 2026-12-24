@@ -1,0 +1,29 @@
+name: wintest
+on: { push: { branches: [win-test-1.53] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'
+          $b='https://github.com/Marik4elove4ek/tvplayer-apk/releases/download'
+          foreach($v in '1.52','1.53'){ for($i=0;$i -lt 20;$i++){ curl.exe -sfL "$b/win-$v/Lupo-Player-Setup.exe" -o "s$v.exe"; if($LASTEXITCODE -eq 0){break}; Start-Sleep 10 } }
+          Get-ChildItem *.exe | Select Name,Length
+          Start-Process python -ArgumentList 'srv.py' -WindowStyle Hidden
+          mkdir shots | Out-Null
+          $d="$env:LOCALAPPDATA\Programs\Lupo Player"; $exe="$d\Lupo Player.exe"
+          Start-Process ".\s1.52.exe" -ArgumentList '/S','/norun' -Wait; echo "1.52: $((Get-Item $exe).VersionInfo.FileVersion)"
+          echo '--- 1.52'; node t.js $exe x 1 old_
+          Stop-Process -Name 'Lupo Player' -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+          # как обновление у людей: программа открыта, установщик закрывает её сам
+          Start-Process $exe; Start-Sleep 6
+          Start-Process ".\s1.53.exe" -ArgumentList '/S','/norun' -Wait; echo "1.53: $((Get-Item $exe).VersionInfo.FileVersion) running: $(@(Get-Process 'Lupo Player' -ErrorAction SilentlyContinue).Count)"
+          (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\com.lupoplayer.desktop').DisplayVersion
+          echo '--- 1.53, старый профиль'; node t.js $exe x 0 new_
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 1 }
