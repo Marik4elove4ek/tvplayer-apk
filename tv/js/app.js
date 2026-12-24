@@ -934,7 +934,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.48';
+  const VERSION = '1.49';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");

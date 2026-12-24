@@ -191,11 +191,14 @@ const Epg = (() => {
               if (!keys && ids.has(ch)) keys = [ids.get(ch)];
               if (!keys) continue;
               const s = time((/start="([^"]*)"/.exec(block) || [])[1]);
-              const e = time((/stop="([^"]*)"/.exec(block) || [])[1]);
+              let e = time((/stop="([^"]*)"/.exec(block) || [])[1]);
+              const open2 = s > 0 && !e;
+              if (open2) e = s + 4 * 36e5;
               if (!(e > from && s < to)) continue;
               const t = unxml((/<title[^>]*>([\s\S]*?)<\/title>/.exec(block) || [])[1]).trim();
               const d = unxml((/<desc[^>]*>([\s\S]*?)<\/desc>/.exec(block) || [])[1]).trim().slice(0, DESC);
               const item = JSON.parse(JSON.stringify({ s, e, t, d }));
+              if (open2) item.o = 1;
               keys.forEach((k) => {
                 if (e <= near && !deep.has(k)) return;
                 if (!map.has(k)) map.set(k, []);
@@ -212,7 +215,18 @@ const Epg = (() => {
         report2.push({ url, ok: false, err: e && (e.message || e.name) || String(e) });
       }
     }
-    map.forEach((list2) => list2.sort((a, b) => a.s - b.s));
+    map.forEach((list2) => {
+      list2.sort((a, b) => a.s - b.s);
+      let next = 0;
+      for (let i = list2.length - 1; i >= 0; i--) {
+        const p = list2[i], after = list2[i + 1];
+        if (after && after.s > p.s) next = after.s;
+        if (p.o && next > p.s && next < p.e) p.e = next;
+      }
+    });
+    map.forEach((list2) => list2.forEach((p) => {
+      if (p.o) delete p.o;
+    }));
     map.forEach((list2, k) => {
       const out = [];
       list2.forEach((p) => {

@@ -163,7 +163,7 @@ ipcMain.on('lupo:probe', async (e, o) => {
     if (!o || !/^https?:\/\//i.test(String(o.url))) return;
     const chrome = session.defaultSession.getUserAgent();
     const a = await probeOnce(o.url, chrome);
-    const b = await probeOnce(o.url, 'Electron/33');
+    const b = await probeOnce(o.url, 'Electron/' + process.versions.electron.split('.')[0]);
     const line = 'no sound in 15 s\n' + String(o.url) + '\nplayer: readyState ' + o.rs + ', network ' + o.ns + (o.err ? ', error ' + o.err : '') + '\nserver (Chrome): ' + a + '\nserver (Electron): ' + b;
     if (!e.sender.isDestroyed()) e.sender.send('lupo:log', line);
   } catch (x) { }
@@ -269,8 +269,15 @@ app.whenReady().then(() => {
   // Серверы отказывают «чужим» программам: представляемся обычным браузером Chrome (как на телевизоре — обычным браузером)
   session.defaultSession.setUserAgent(app.userAgentFallback.replace(/\s*Electron\/\S+/g, '').replace(/\s*lupo[-\w]*\/\S+/gi, ''));
   // 24.12: только то, что нужно просмотру; камера, микрофон, местоположение и прочее — нет, кто бы ни просил
-  const ALLOW = ['fullscreen', 'mediaKeySystem', 'screen-wake-lock', 'speaker-selection', 'clipboard-sanitized-write'];
+  const ALLOW = ['fullscreen', 'mediaKeySystem', 'screen-wake-lock', 'speaker-selection', 'clipboard-sanitized-write',
+    // Новый Chromium спрашивает разрешение на адреса домашней сети (приставка-раздатчик каналов, свой сервер)
+    'local-network-access', 'local-network', 'loopback-network'];
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(ALLOW.includes(p)));
+  // Запрос — это ещё не всё: на вопрос «уже разрешено?» без этой проверки ответ был «да» для камеры, микрофона и прочего
+  const DENY = ['media', 'geolocation', 'geolocation-approximate', 'notifications', 'midi', 'midiSysex', 'hid', 'serial', 'usb',
+    'display-capture', 'clipboard-read', 'deprecated-sync-clipboard-read', 'idle-detection', 'local-fonts', 'sensors', 'nfc', 'fileSystem', 'openExternal'];
+  session.defaultSession.setPermissionCheckHandler((_w, p) => !DENY.includes(p));
+  session.defaultSession.setDevicePermissionHandler(() => false);
   dlHook(session.defaultSession);
   create();
   setTimeout(checkUpdate, 20000);

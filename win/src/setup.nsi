@@ -1,5 +1,5 @@
 Unicode true
-; Номер версии: makensis -DVER=1.52.0 setup.nsi
+; Номер версии: makensis -DVER=1.53.0 setup.nsi
 !ifndef VER
   !error "VER is not set: makensis -DVER=<version> setup.nsi"
 !endif

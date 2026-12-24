@@ -1,7 +1,7 @@
 {
   "name": "lupo-player-desktop",
   "productName": "Lupo Player",
-  "version": "1.52.0",
+  "version": "1.53.0",
   "description": "Lupo Player для Windows и Linux",
   "main": "main.js",
   "author": "Lupo Player",
@@ -12,7 +12,7 @@
   "build": {
     "appId": "com.lupoplayer.desktop",
     "productName": "Lupo Player",
-    "electronVersion": "33.2.1",
+    "electronVersion": "45.8.2",
     "asar": true,
     "files": [
       "**/*",
