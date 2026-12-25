@@ -1,0 +1,54 @@
+/* CSS перед ^button.c1{ */
+.mpl{background:#262626;border-radius:12px;padding:12px;margin:10px 0}.mpl small{display:block;color:#aaa;font-size:17px;word-break:break-all}.mpl label{display:block;padding:7px 0;cursor:pointer}#modal .mpl input{width:26px;height:26px;margin:0 8px 0 0;vertical-align:middle}
+/* CSS вместо «#top #selbar #fpick{grid-column:1/-1;font-size:18px}» */
+#top #selbar #fpick{font-size:18px}
+#top #selbar{grid-template-columns:repeat(6,1fr)}
+#top #selbar button{grid-column:span 3}
+#top #selbar #fpick{grid-column:span 4}
+#top #selbar #mypl{grid-column:span 2}
+// HTML после кнопки #fpick: <button class="small c3" id="mypl" onclick="mpDlg()">📋 Мои плейлисты</button>
+// JS перед function fpGo(k)
+// «Мои плейлисты» (25.12): каналы, добавленные кнопкой «Добавить плейлист», узнаются по общему началу номера (время добавления) — удалить можно весь плейлист сразу
+function plBase(k) { var m = /^add[|]([0-9a-z]{8})([0-9a-z]{1,4})$/.exec(k); return m && parseInt(m[2], 36) < 6000 ? m[1] : ''; }
+function plLists() {
+  var G = {};
+  F.forEach(function (x) { x.ch.forEach(function (c) {
+    var b = plBase(c.k); if (!b) return;
+    var g = G[b] || (G[b] = { b: b, t: parseInt(b, 36), n: 0, fo: {}, h: {} }), m = /^[a-z]+:[/][/]([^/:|?#]+)/i.exec(c.url || '');
+    g.n++; g.fo[x.f] = (g.fo[x.f] || 0) + 1; if (m) g.h[m[1]] = (g.h[m[1]] || 0) + 1;
+  }); });
+  return Object.keys(G).map(function (b) { return G[b]; }).filter(function (g) { return g.n > 1; }).sort(function (a, b) { return b.t - a.t; });
+}
+function mpDlg() {
+  var L = plLists(), size = {}; F.forEach(function (x) { size[x.f] = x.ch.length; });
+  $('mbox').innerHTML = '<h2 style="color:#eee;margin-top:0">Мои плейлисты</h2>' + (L.length ? '<p style="font-size:18px;color:#aaa;margin:0 0 8px">Отмеченные папки удалятся вместе с каналами этого плейлиста. Чужие каналы в папке останутся.</p>' : '<p>Добавленных плейлистов нет.</p>') +
+    L.map(function (g) {
+      var hs = Object.keys(g.h).sort(function (a, b) { return g.h[b] - g.h[a]; });
+      return '<div class="mpl" data-b="' + g.b + '"><b>Плейлист от ' + new Date(g.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' — каналов: ' + g.n + '</b><small>' + esc(hs.slice(0, 2).join(', ')) + (hs.length > 2 ? ' и ещё серверов: ' + (hs.length - 2) : '') + '</small>' +
+        Object.keys(g.fo).sort(function (a, b) { return g.fo[b] - g.fo[a]; }).map(function (f) { return '<label><input type="checkbox" data-f="' + esc(f) + '"' + (g.fo[f] === size[f] ? ' checked' : '') + ' onchange="mpCnt(this)"> ' + esc(f) + ' (' + g.fo[f] + ')</label>'; }).join('') +
+        '<button class="gray small" onclick="mpAll(this)">Отметить все папки</button><button class="red small mpdel" onclick="mpDel(this)">Удалить</button></div>';
+    }).join('') + '<br><button class="gray" onclick="closeM()">Закрыть</button>';
+  document.querySelectorAll('.mpl').forEach(mpCnt);
+  $('modal').style.display = 'flex'; $('mbox').scrollTop = 0;
+}
+function mpPick(el) {
+  var d = el.closest('.mpl'), fs = [].slice.call(d.querySelectorAll('input:checked')).map(function (i) { return i.dataset.f; }), n = 0;
+  F.forEach(function (x) { if (fs.indexOf(x.f) >= 0) x.ch.forEach(function (c) { if (plBase(c.k) === d.dataset.b) n++; }); });
+  return { b: d.dataset.b, fs: fs, n: n, btn: d.querySelector('.mpdel') };
+}
+function mpCnt(el) { var p = mpPick(el); p.btn.disabled = !p.n; p.btn.textContent = 'Удалить каналов: ' + p.n; }
+function mpAll(el) { el.closest('.mpl').querySelectorAll('input').forEach(function (i) { i.checked = true; }); mpCnt(el); }
+function mpDel(el) {
+  var p = mpPick(el); if (!p.n) return;
+  if (!confirm('Удалить каналов: ' + p.n + '? Папки: ' + p.fs.join(', ') + '.')) return;
+  var open = F[cur], gone = [];
+  F.forEach(function (x) {
+    if (p.fs.indexOf(x.f) < 0) return;
+    x.ch = x.ch.filter(function (c) { if (plBase(c.k) !== p.b) return true; delete SEL[c.k]; DEL.push({ k: c.k, n: c.n0, l: c.l, f0: c.f0, back: c }); return false; });
+    if (!x.ch.length) gone.push(x);
+  });
+  F = F.filter(function (x) { return gone.indexOf(x) < 0; });
+  if (!F.length) F.push({ f: open.f, ch: [] });
+  cur = Math.max(0, F.indexOf(open)); closeM(); changed();
+  $('status').innerHTML = '<span class="warn">Удалено каналов: ' + p.n + (gone.length ? ', пустых папок: ' + gone.length : '') + '. Нажмите «Сохранить и обновить плейлист». Передумали — «Отменить изменения».</span>';
+}
