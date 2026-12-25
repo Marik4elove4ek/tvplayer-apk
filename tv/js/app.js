@@ -934,7 +934,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     ["kk", "Қазақша"],
     ["uz", "Oʻzbekcha"]
   ];
-  const VERSION = '1.49';
+  const VERSION = '1.50';
   const DESK = window.lupoDesktop || null;
   if (DESK && DESK.onPip) {
     const inPip = () => document.documentElement.classList.contains("pip");
@@ -1090,9 +1090,10 @@ const DvbSub = /* @__PURE__ */ (() => {
       ["profile", t("st_profile"), profileName(activeProfile()), () => chooseProfile(again("profile"))],
       ["backup", t("set_backup"), t("st_backup_value"), () => pick(
         t("set_backup"),
-        [{ label: t("backup_save") }, { label: t("backup_restore") }],
+        [{ label: t("backup_save") }, { label: t("backup_restore") }, { label: t("backup_send") }, { label: t("backup_receive") }],
         // LG не даёт программам доступ к файлам — честно говорим об этом, а не «сохраняем» в никуда
-        (i) => Player.lg ? doc(t("set_backup"), t("backup_tv_none"), again("backup")) : i === 0 ? saveBackup() : restoreBackup(),
+        // 26.12: передача по коду через lupoplayer.com файлов не требует — работает и на LG
+        (i) => i === 2 ? sendBackup() : i === 3 ? receiveBackup() : Player.lg ? doc(t("set_backup"), t("backup_tv_none"), again("backup")) : i === 0 ? saveBackup() : restoreBackup(),
         again("backup")
       )],
       // 10.12 (Марк): проверка каналов — здесь, а не на папке
@@ -1226,37 +1227,98 @@ const DvbSub = /* @__PURE__ */ (() => {
     });
     return o;
   }
+  function collectBackup() {
+    const web = {};
+    const getters = { fav: Store.favorites, audio: Store.audio, subs: Store.subs, view: Store.view, barSec: Store.barSec, transp: Store.transp, buffer: Store.buffer };
+    WEB_PREFS.forEach((k) => {
+      web[k] = getters[k]();
+    });
+    return {
+      playlists: Store.playlists().filter((p) => !isPersonalUrl(p.url)).map((p) => ({
+        id: p.id,
+        name: p.name,
+        type: p.type,
+        url: p.url || "",
+        server: p.server || "",
+        user: p.user || "",
+        pass: p.pass || "",
+        epg: p.epg || "",
+        vod: false
+      })),
+      // lupo_all — все настройки Лупо на телевизоре (свои названия, PIN-коды, замки, отключённые плейлисты, часы…);
+      // Android-версия эту запись не читает и берёт только плейлисты
+      prefs: { lupo_web: web, lupo_all: backupKeys(), lupo_off: Store.playlists().filter((p) => p.off).map((p) => p.id) },
+      language: LANG
+    };
+  }
   async function saveBackup() {
     try {
-      const web = {};
-      const getters = { fav: Store.favorites, audio: Store.audio, subs: Store.subs, view: Store.view, barSec: Store.barSec, transp: Store.transp, buffer: Store.buffer };
-      WEB_PREFS.forEach((k) => {
-        web[k] = getters[k]();
-      });
-      const data = {
-        playlists: Store.playlists().filter((p) => !isPersonalUrl(p.url)).map((p) => ({
-          id: p.id,
-          name: p.name,
-          type: p.type,
-          url: p.url || "",
-          server: p.server || "",
-          user: p.user || "",
-          pass: p.pass || "",
-          epg: p.epg || "",
-          vod: false
-        })),
-        // lupo_all — все настройки Лупо на телевизоре (свои названия, PIN-коды, замки, отключённые плейлисты, часы…);
-        // Android-версия эту запись не читает и берёт только плейлисты
-        prefs: { lupo_web: web, lupo_all: backupKeys(), lupo_off: Store.playlists().filter((p) => p.off).map((p) => p.id) },
-        language: LANG
-      };
-      const name = Backup.save(Backup.fileName(), await Backup.pack(data));
+      const name = Backup.save(Backup.fileName(), await Backup.pack(collectBackup()));
       toast(t("backup_saved", name));
     } catch (e) {
       toast(t("backup_failed"));
       Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — backup\n" + (e && (e.message || e.name) || e));
     }
     openSettings("backup");
+  }
+  let bkGen = 0;
+  async function bkPost(act, body) {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 3e4);
+    try {
+      return await (await fetch("https://lupoplayer.com/bk/" + act, { method: "POST", body, cache: "no-store", signal: ac.signal })).json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+  async function sendBackup() {
+    const gen = ++bkGen;
+    const back = () => {
+      bkGen++;
+      openSettings("backup");
+    };
+    doc(t("backup_send"), t("checking"), back, [[t("cancel"), back]]);
+    let text = null;
+    try {
+      text = await Backup.pack(collectBackup());
+    } catch (e) {
+      Store.addLog((/* @__PURE__ */ new Date()).toLocaleString(LANG) + " — backup\n" + (e && (e.message || e.name) || e));
+    }
+    const r = text && await bkPost("put", text);
+    if (gen !== bkGen) return;
+    const box = $("doc-text");
+    if (!r || !/^\d{8}$/.test(r.code || "")) {
+      box.textContent = t(!text ? "backup_failed" : r && r.error === "many" ? "code_err_limit" : "code_err_net");
+      return;
+    }
+    box.textContent = "";
+    const code2 = document.createElement("div");
+    code2.style.cssText = "text-align:center;font-size:64px;letter-spacing:10px;font-weight:700;direction:ltr;margin:10px 0 24px";
+    code2.textContent = r.code.slice(0, 4) + " " + r.code.slice(4);
+    box.appendChild(code2);
+    const hint = document.createElement("div");
+    hint.textContent = t("backup_send_hint", t("set_backup"), t("backup_receive"));
+    box.appendChild(hint);
+  }
+  function receiveBackup() {
+    const back = () => {
+      bkGen++;
+      openSettings("backup");
+    };
+    inputDialog(t("backup_code_title"), "", "pin", async (v) => {
+      const gen = ++bkGen;
+      doc(t("backup_receive"), t("checking"), back, [[t("cancel"), back]]);
+      const r = /^\d{8}$/.test(v) ? await bkPost("get", v) : { error: "bad" };
+      if (gen !== bkGen) return;
+      if (!r || !r.data) {
+        $("doc-text").textContent = t(!r ? "code_err_net" : r.error === "many" ? "code_err_limit" : "backup_code_bad");
+        return;
+      }
+      $("doc").classList.add("hidden");
+      restoreText(String(r.data), true);
+    }, back, 8, true);
   }
   function foreignRestore(bytes) {
     const back = () => openSettings("backup");
@@ -1358,6 +1420,9 @@ const DvbSub = /* @__PURE__ */ (() => {
     } catch (e) {
     }
     if (!own) return foreignRestore(bytes);
+    return restoreText(text);
+  }
+  async function restoreText(text, byCode) {
     if (!await new Promise((res) => ask(t("backup_replace_q"), t("backup_restore"), () => res(true), () => res(false)))) {
       openSettings("backup");
       return;
@@ -1390,6 +1455,8 @@ const DvbSub = /* @__PURE__ */ (() => {
         pass: o.pass || "",
         epg: o.epg || ""
       }));
+      const mine = byCode ? Store.playlists().filter((p) => isPersonalUrl(p.url) && !list.some((x) => x.id === p.id)) : [];
+      const mineFav = Store.favorites().filter((f) => mine.some((p) => f.startsWith(p.id + "|")));
       const all = data.prefs && data.prefs.lupo_all;
       Object.keys(backupKeys()).forEach((k) => {
         if (!/^(size|lupo\.(lang|pin|appPin|parental))$/.test(k)) {
@@ -1404,6 +1471,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       list.forEach((p) => {
         if (offIds.includes(p.id)) p.off = true;
       });
+      list.push(...mine);
       Store.savePlaylists(list);
       importAndroid(data.prefs && data.prefs.playlists, list);
       const web = data.prefs && data.prefs.lupo_web;
@@ -1413,6 +1481,7 @@ const DvbSub = /* @__PURE__ */ (() => {
           if (k in web) setters[k](web[k]);
         });
       }
+      if (mineFav.length) Store.saveFavorites([...new Set(Store.favorites().concat(mineFav))]);
       const lang = (data.language || "").toLowerCase().split(/[-_,]/)[0].replace("iw", "he");
       if (LANGS.some((l) => l[0] === lang)) Store.saveLang(lang);
       Store.saveLast(null);
@@ -5673,6 +5742,7 @@ const DvbSub = /* @__PURE__ */ (() => {
     cur = next;
     jumped = false;
     const c = shown[cur];
+    const auto = !arch && (c !== playingCh || barAuto);
     playingCh = c;
     notePlay(c);
     show("player");
@@ -5683,6 +5753,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       Radio.hide();
       Store.saveLast({ pl: pl.id, group, name: c.name, url: c.url });
       archResume(0);
+      barAuto = auto;
       return;
     }
     const url = streamUrl(c);
@@ -5692,11 +5763,14 @@ const DvbSub = /* @__PURE__ */ (() => {
     armRetry(c, url);
     Store.saveLast({ pl: pl.id, group, name: c.name, url: c.url });
     showBar();
+    barAuto = auto;
   }
   let ytBarAt = 0;
+  let barAuto = false;
   function showBar() {
     const c = shown[cur];
     if (!c) return;
+    barAuto = false;
     if (!arch && OkLive.embedQuery(c.url)) {
       $("bar").classList.add("hidden");
       ytBarAt = Date.now();
@@ -6683,7 +6757,7 @@ const DvbSub = /* @__PURE__ */ (() => {
       toast((k === 37 ? "⏪  " : "⏩  ") + t("seek_seconds", k === 37 ? "−30" : "+30"));
       return;
     }
-    if (k === 37 && !vod && !arch && !$("bar").classList.contains("hidden") && liveRewind()) return;
+    if (k === 37 && !vod && !arch && !barAuto && !$("bar").classList.contains("hidden") && liveRewind()) return;
     if (k === 13) {
       if (Yt.on()) {
         if (Date.now() - ytBarAt < 5e3) Yt.cmd("pause", 0);
@@ -6721,7 +6795,11 @@ const DvbSub = /* @__PURE__ */ (() => {
       Yt.cmd("close", 0);
       return;
     }
-    $("bar").classList.add("hidden");
+    if (!$("bar").classList.contains("hidden")) {
+      clearTimeout(barTimer);
+      $("bar").classList.add("hidden");
+      return;
+    }
     openGuide(pl);
   }
   let sayTimer = null;
