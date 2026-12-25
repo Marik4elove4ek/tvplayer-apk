@@ -1,0 +1,17 @@
+name: rel
+on:
+  push:
+    branches: [linux-upload-1.54]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat upload/part.* > "upload/Lupo-Player.AppImage"
+          echo "113d0585afbc10213f0e3872ef50d11140652d788e5cc0de9fbd16ddeaa67e2aab822adcca4f882ca9a23c616db2b9c7ae6a366a91ddfde1087cf30b6dd17148  upload/Lupo-Player.AppImage" | sha512sum -c
+          gh release create linux-1.54 "upload/Lupo-Player.AppImage" --title "Linux 1.54" --notes "Lupo Player для Linux 1.54" --target "$GITHUB_SHA" --latest=false
