@@ -1,7 +1,7 @@
 {
   "name": "lupo-player-desktop",
   "productName": "Lupo Player",
-  "version": "1.53.0",
+  "version": "1.54.0",
   "description": "Lupo Player для Windows и Linux",
   "main": "main.js",
   "author": "Lupo Player",

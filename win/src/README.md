@@ -1,6 +1,4 @@
-# Lupo Player для Windows — исходники оболочки
-
-Оболочка (Electron) вокруг веб-версии Lupo (папка app/ — копия tvweb из tvplayer).
-Сборка и выпуск — автоматически, .github/workflows/windows.yml: при изменении win/src (новый номер в package.json)
-собирается установщик и выкладывается выпуск win-<версия> с файлом Lupo-Player-Setup.exe.
-Файл обновлений win/version.json подписывается отдельно ключом владельца (ключа здесь нет).
+Исходники Windows-оболочки Lupo (восстановлены 15.12.2026 из установленной программы).
+Папка `app` (веб-часть) — копия `tvweb` соответствующей версии, в репозитории не дублируется.
+Сборка: скопировать `tvweb` в `app`, `npm i -D electron-builder`, `electron-builder --win dir --x64 -c.electronVersion=45.8.2`,
+затем `makensis setup.nsi` (нужен пакет nsis) → `dist/Lupo-Player-Setup.exe`. Подробности и порядок выкладки — в конце NEXT.md (запись от 15.12.2026).
