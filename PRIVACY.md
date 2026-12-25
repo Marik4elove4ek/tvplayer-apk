@@ -31,6 +31,7 @@ Playlist addresses and the logins and passwords you enter; favourites, order, yo
 (d) Messages to us. If you write to us, we receive your email address and message, and use them only to reply and to handle your request.  
 (e) Cloudflare and GitHub may keep their own technical logs under their own policies.  
 (f) Playlist from your phone by QR code. If you add a playlist from your phone using a QR code, the playlist name and address (or the Xtream Codes server, login and password) are sent from your phone to our server and kept there only until your device collects them, and never longer than 15 minutes; then they are deleted at once. Our server and Cloudflare see the IP addresses of the phone and the device. We do not use this data for anything else.
+(g) Sending a backup by code. If you send a backup to another device using a code, the encrypted backup (playlists with logins and passwords, favourites, settings) is kept on our server until the other device collects it, and never longer than 10 minutes; then it is deleted. Our server and Cloudflare see the IP addresses of both devices. We do not use this data for anything else.
 
 5. Website  
 lupoplayer.com is a static information page. It sets no cookies, uses no analytics or advertising tools, and stores in your browser only your chosen language and accessibility settings (local storage), which stay on your device. Our hosting provider (Cloudflare) processes your IP address and request to deliver the page.
@@ -151,6 +152,7 @@ W6. Scheduled recording (Android). The “Alarms & reminders” permission is ne
 г) Письма нам. Если вы пишете нам, мы получаем ваш адрес электронной почты и текст письма и используем их только для ответа и обработки вашего обращения.  
 д) Cloudflare и GitHub могут вести собственные технические журналы по своим правилам.  
 е) Плейлист с телефона по QR-коду. Если вы добавляете плейлист с телефона по QR-коду, название и адрес плейлиста (или сервер, логин и пароль Xtream Codes) передаются с телефона на наш сервер и хранятся там, пока ваше устройство их не заберёт, но не дольше 15 минут, после чего сразу удаляются. Наш сервер и Cloudflare видят IP-адреса телефона и устройства. Мы не используем эти данные ни для чего другого.
+ж) Передача резервной копии по коду. Если вы передаёте резервную копию на другое устройство по коду, зашифрованная копия (плейлисты с логинами и паролями, избранное, настройки) хранится на нашем сервере, пока другое устройство её не заберёт, но не дольше 10 минут, после чего удаляется. Наш сервер и Cloudflare видят IP-адреса обоих устройств. Мы не используем эти данные ни для чего другого.
 
 5. Сайт  
 lupoplayer.com — статичная информационная страница. Она не устанавливает cookie, не использует средства аналитики и рекламы и сохраняет в вашем браузере только выбранный вами язык и настройки доступности (локальное хранилище); они остаются на вашем устройстве. Наш хостинг-провайдер (Cloudflare) обрабатывает ваш IP-адрес и запрос, чтобы отдать страницу.
@@ -271,6 +273,7 @@ W6. Запись по расписанию (Android). Разрешение «Б�
 (ד) הודעות אלינו. אם אתם כותבים לנו, אנו מקבלים את כתובת הדוא"ל שלכם ואת ההודעה, ומשתמשים בהן רק כדי להשיב ולטפל בפנייתכם.  
 (ה) ייתכן ש-Cloudflare ו-GitHub שומרים יומנים טכניים משלהם לפי מדיניותם.  
 (ו) רשימת השמעה מהטלפון באמצעות קוד QR. אם אתם מוסיפים רשימת השמעה מהטלפון באמצעות קוד QR, שם רשימת ההשמעה וכתובתה (או השרת, שם המשתמש והסיסמה של Xtream Codes) נשלחים מהטלפון לשרת שלנו ונשמרים בו רק עד שהמכשיר שלכם אוסף אותם, ולא יותר מ-15 דקות; לאחר מכן הם נמחקים מיד. השרת שלנו ו-Cloudflare רואים את כתובות ה-IP של הטלפון ושל המכשיר. איננו משתמשים בנתונים אלה לשום מטרה אחרת.
+(ז) העברת גיבוי באמצעות קוד. אם אתם מעבירים גיבוי למכשיר אחר באמצעות קוד, הגיבוי המוצפן (רשימות השמעה עם שמות משתמש וסיסמאות, מועדפים והגדרות) נשמר בשרת שלנו רק עד שהמכשיר האחר אוסף אותו, ולא יותר מ-10 דקות; לאחר מכן הוא נמחק. השרת שלנו ו-Cloudflare רואים את כתובות ה-IP של שני המכשירים. איננו משתמשים בנתונים אלה לשום מטרה אחרת.
 
 5. אתר האינטרנט  
 lupoplayer.com הוא עמוד מידע סטטי. הוא אינו מציב עוגיות, אינו משתמש בכלי ניתוח שימוש או פרסום, ושומר בדפדפן שלכם רק את השפה שבחרתם ואת הגדרות הנגישות (אחסון מקומי), והם נשארים במכשיר שלכם. ספק האחסון שלנו (Cloudflare) מעבד את כתובת ה-IP ואת הבקשה שלכם כדי להציג את העמוד.
@@ -391,6 +394,7 @@ c) Relais TV. Sur les téléviseurs Samsung et LG, les chaînes de ritsatv.ru et
 d) Messages qui nous sont adressés. Si vous nous écrivez, nous recevons votre adresse e-mail et votre message, et nous les utilisons uniquement pour répondre et traiter votre demande.  
 e) Cloudflare et GitHub peuvent conserver leurs propres journaux techniques conformément à leurs propres politiques.  
 f) Playlist depuis le téléphone par code QR. Si vous ajoutez une playlist depuis votre téléphone à l’aide d’un code QR, le nom et l’adresse de la playlist (ou le serveur, l’identifiant et le mot de passe Xtream Codes) sont envoyés du téléphone à notre serveur et n’y sont conservés que jusqu’à ce que votre appareil les récupère, et jamais plus de 15 minutes ; ils sont ensuite supprimés immédiatement. Notre serveur et Cloudflare voient les adresses IP du téléphone et de l’appareil. Nous n’utilisons ces données à aucune autre fin.
+g) Envoi d’une sauvegarde par code. Si vous envoyez une sauvegarde vers un autre appareil à l’aide d’un code, la sauvegarde chiffrée (playlists avec identifiants et mots de passe, favoris, paramètres) est conservée sur notre serveur jusqu’à ce que l’autre appareil la récupère, et jamais plus de 10 minutes ; elle est ensuite supprimée. Notre serveur et Cloudflare voient les adresses IP des deux appareils. Nous n’utilisons ces données à aucune autre fin.
 
 5. Site web  
 lupoplayer.com est une page d’information statique. Elle ne dépose aucun cookie, n’utilise aucun outil d’analyse ou de publicité, et ne stocke dans votre navigateur que la langue choisie et vos réglages d’accessibilité (stockage local), qui restent sur votre appareil. Notre hébergeur (Cloudflare) traite votre adresse IP et votre requête afin de fournir la page.
@@ -511,6 +515,7 @@ W6. Enregistrement programmé (Android). L’autorisation « Alarmes et rappels 
 (د) الرسائل الموجّهة إلينا. إذا راسلتنا، فإننا نستقبل عنوان بريدك الإلكتروني ورسالتك، ونستخدمهما فقط للرد ولمعالجة طلبك.  
 (هـ) قد تحتفظ Cloudflare وGitHub بسجلاتها التقنية الخاصة وفق سياساتها الخاصة.  
 (و) قائمة التشغيل من الهاتف عبر رمز QR. إذا أضفت قائمة تشغيل من هاتفك باستخدام رمز QR، يُرسَل اسم قائمة التشغيل وعنوانها (أو خادم Xtream Codes واسم المستخدم وكلمة المرور) من الهاتف إلى خادمنا ويُحتفظ بها هناك فقط إلى أن يستلمها جهازك، ولمدة لا تزيد على 15 دقيقة، ثم تُحذف فورًا. يرى خادمنا وCloudflare عناوين IP للهاتف والجهاز. لا نستخدم هذه البيانات لأي غرض آخر.
+(ز) إرسال نسخة احتياطية عبر رمز. إذا أرسلت نسخة احتياطية إلى جهاز آخر باستخدام رمز، تُحفظ النسخة المشفّرة (قوائم التشغيل مع أسماء المستخدمين وكلمات المرور، والمفضلة، والإعدادات) على خادمنا فقط إلى أن يستلمها الجهاز الآخر، ولمدة لا تزيد على 10 دقائق، ثم تُحذف. يرى خادمنا وCloudflare عناوين IP للجهازين. لا نستخدم هذه البيانات لأي غرض آخر.
 
 5. الموقع الإلكتروني  
 lupoplayer.com صفحة معلومات ثابتة. لا تضع ملفات تعريف ارتباط (كوكيز)، ولا تستخدم أدوات تحليل أو إعلان، ولا تخزّن في متصفحك سوى لغتك المختارة وإعدادات إمكانية الوصول (التخزين المحلي)، وتبقى هذه على جهازك. تعالج شركة الاستضافة لدينا (Cloudflare) عنوان IP الخاص بك وطلبك لتسليم الصفحة.
@@ -631,6 +636,7 @@ Indirizzi delle playlist e nomi utente e password che inserisci; preferiti, ordi
 (d) Messaggi a noi. Se ci scrivi, riceviamo il tuo indirizzo e-mail e il tuo messaggio e li usiamo solo per risponderti e gestire la tua richiesta.  
 (e) Cloudflare e GitHub possono conservare propri registri tecnici secondo le proprie informative.  
 (f) Playlist dal telefono tramite codice QR. Se aggiungi una playlist dal telefono tramite codice QR, il nome e l’indirizzo della playlist (oppure il server, il nome utente e la password Xtream Codes) vengono inviati dal telefono al nostro server e vi restano solo finché il tuo dispositivo non li ritira, e mai più di 15 minuti; poi vengono cancellati subito. Il nostro server e Cloudflare vedono gli indirizzi IP del telefono e del dispositivo. Non usiamo questi dati per nient’altro.
+(g) Invio di un backup tramite codice. Se invii un backup a un altro dispositivo tramite un codice, il backup cifrato (playlist con nomi utente e password, preferiti, impostazioni) resta sul nostro server solo finché l’altro dispositivo non lo ritira, e mai più di 10 minuti; poi viene cancellato. Il nostro server e Cloudflare vedono gli indirizzi IP di entrambi i dispositivi. Non usiamo questi dati per nient’altro.
 
 5. Sito web  
 lupoplayer.com è una pagina informativa statica. Non imposta cookie, non usa strumenti di analisi o pubblicitari e salva nel tuo browser soltanto la lingua scelta e le impostazioni di accessibilità (archiviazione locale), che restano sul tuo dispositivo. Il nostro fornitore di hosting (Cloudflare) tratta il tuo indirizzo IP e la tua richiesta per consegnare la pagina.
@@ -751,6 +757,7 @@ Lupo Player（以下「本アプリ」「本プログラム」）の運営者は
 (d) 当社へのメッセージ。利用者が当社に書き送った場合、当社は利用者のメールアドレスとメッセージを受信し、返信と依頼への対応のためにのみ使用します。  
 (e) Cloudflare と GitHub は、それぞれ独自のポリシーに基づき、独自の技術ログを保持することがあります。  
 (f) QR コードによるスマホからのプレイリスト追加。QR コードを使ってスマホからプレイリストを追加すると、プレイリストの名前とアドレス（または Xtream Codes のサーバー、ログイン、パスワード）がスマホから当社サーバーに送られ、お使いの端末が受け取るまでの間、最長 15 分だけ保存され、その後すぐに削除されます。当社サーバーと Cloudflare はスマホと端末の IP アドレスを知ることができます。当社はこのデータを他の目的には使用しません。
+(g) コードによるバックアップの転送。コードを使ってバックアップを別の端末に送ると、暗号化されたバックアップ（ログインとパスワードを含むプレイリスト、お気に入り、設定）は、別の端末が受け取るまでの間、最長 10 分だけ当社サーバーに保存され、その後削除されます。当社サーバーと Cloudflare は両方の端末の IP アドレスを知ることができます。当社はこのデータを他の目的には使用しません。
 
 5. ウェブサイト  
 lupoplayer.com は静的な情報ページです。Cookie を設定せず、分析ツールや広告ツールを使用せず、利用者が選んだ言語とアクセシビリティの設定のみをブラウザ（ローカルストレージ）に保存します。これらは利用者の端末内にとどまります。当社のホスティング事業者（Cloudflare）は、ページを配信するために利用者の IP アドレスとリクエストを処理します。
@@ -871,6 +878,7 @@ Lupo Player(이하 “앱” 또는 “프로그램”)의 운영자는 이스�
 (d) 저희에게 보내는 메시지. 저희에게 글을 보내시면 저희는 사용자의 이메일 주소와 메시지를 받으며, 이를 답변과 요청 처리에만 사용합니다.  
 (e) Cloudflare와 GitHub는 각자의 정책에 따라 자체 기술 로그를 보관할 수 있습니다.  
 (f) QR 코드로 휴대폰에서 재생목록 추가. QR 코드를 사용해 휴대폰에서 재생목록을 추가하면, 재생목록 이름과 주소(또는 Xtream Codes 서버, 로그인, 비밀번호)가 휴대폰에서 당사 서버로 전송되며, 기기가 가져갈 때까지만, 최대 15분 동안 보관된 뒤 즉시 삭제됩니다. 당사 서버와 Cloudflare는 휴대폰과 기기의 IP 주소를 봅니다. 당사는 이 데이터를 다른 용도로 사용하지 않습니다.
+(g) 코드로 백업 보내기. 코드를 사용해 백업을 다른 기기로 보내면, 암호화된 백업(로그인과 비밀번호가 포함된 재생목록, 즐겨찾기, 설정)은 다른 기기가 가져갈 때까지만, 최대 10분 동안 당사 서버에 보관된 뒤 삭제됩니다. 당사 서버와 Cloudflare는 두 기기의 IP 주소를 봅니다. 당사는 이 데이터를 다른 용도로 사용하지 않습니다.
 
 5. 웹사이트  
 lupoplayer.com은 정적 안내 페이지입니다. 쿠키를 설정하지 않고, 분석 또는 광고 도구를 사용하지 않으며, 사용자가 선택한 언어와 접근성 설정만 브라우저(로컬 저장소)에 저장하고, 이 정보는 사용자의 기기에 남습니다. 저희의 호스팅 제공업체(Cloudflare)는 페이지를 전달하기 위해 사용자의 IP 주소와 요청을 처리합니다.
@@ -991,6 +999,7 @@ Lupo Player（以下称“应用”“本程序”）的运营者是 Lupo Player
 (d) 发送给我们的消息。如果您给我们写信，我们会收到您的电子邮件地址和消息，并仅将其用于答复和处理您的请求。  
 (e) Cloudflare 和 GitHub 可能会按其自身政策保存各自的技术日志。  
 (f) 通过二维码从手机添加播放列表。如果您用二维码从手机添加播放列表，播放列表的名称和地址（或 Xtream Codes 的服务器、登录名和密码）会从手机发送到我们的服务器，并只保存到您的设备取走为止，最长不超过 15 分钟，随后立即删除。我们的服务器和 Cloudflare 能看到手机和设备的 IP 地址。我们不会将这些数据用于任何其他目的。
+(g) 通过代码发送备份。如果您使用代码将备份发送到其他设备，加密的备份（含登录名和密码的播放列表、收藏、设置）仅在另一台设备取走之前保存在我们的服务器上，最长不超过 10 分钟，随后即被删除。我们的服务器和 Cloudflare 会看到两台设备的 IP 地址。我们不会将这些数据用于任何其他用途。
 
 5. 网站  
 lupoplayer.com 是静态信息页面。它不设置 Cookie，不使用分析或广告工具，仅在您的浏览器中保存您选择的语言和无障碍设置（本地存储），这些设置保留在您的设备上。我们的托管服务提供商（Cloudflare）会处理您的 IP 地址和请求，以便提供页面。
@@ -1111,6 +1120,7 @@ W6. 预约录制（Android）。“闹钟和提醒”权限仅用于让录制准
 (г) Повідомлення нам. Якщо ви нам пишете, ми отримуємо вашу адресу електронної пошти й повідомлення та використовуємо їх лише для відповіді й обробки вашого запиту.  
 (ґ) Cloudflare і GitHub можуть вести власні технічні журнали відповідно до власних політик.  
 (д) Плейлист з телефона за QR-кодом. Якщо ви додаєте плейлист з телефона за QR-кодом, назва й адреса плейлиста (або сервер, логін і пароль Xtream Codes) передаються з телефона на наш сервер і зберігаються там, доки ваш пристрій їх не забере, але не довше 15 хвилин, після чого одразу видаляються. Наш сервер і Cloudflare бачать IP-адреси телефона та пристрою. Ми не використовуємо ці дані ні для чого іншого.
+(е) Передавання резервної копії за кодом. Якщо ви передаєте резервну копію на інший пристрій за кодом, зашифрована копія (плейлисти з логінами й паролями, обране, налаштування) зберігається на нашому сервері, доки інший пристрій її не забере, але не довше 10 хвилин, після чого видаляється. Наш сервер і Cloudflare бачать IP-адреси обох пристроїв. Ми не використовуємо ці дані ні для чого іншого.
 
 5. Сайт  
 lupoplayer.com — це статична інформаційна сторінка. Вона не встановлює cookie, не використовує засобів аналітики чи реклами й зберігає у вашому браузері лише вибрану вами мову та налаштування доступності (локальне сховище), які залишаються на вашому пристрої. Наш хостинг-провайдер (Cloudflare) обробляє вашу IP-адресу та запит, щоб доставити сторінку.
@@ -1231,6 +1241,7 @@ W6. Запис за розкладом (Android). Дозвіл «Будильн�
 (г) Съобщения до нас. Ако ни пишете, получаваме вашия имейл адрес и съобщение и ги използваме само за да отговорим и да обработим вашето искане.  
 (д) Cloudflare и GitHub могат да водят свои технически дневници съгласно собствените си политики.  
 (е) Плейлист от телефона чрез QR код. Ако добавите плейлист от телефона чрез QR код, името и адресът на плейлиста (или сървърът, потребителското име и паролата за Xtream Codes) се изпращат от телефона към нашия сървър и се пазят там само докато устройството ви ги вземе, но не повече от 15 минути, след което веднага се изтриват. Нашият сървър и Cloudflare виждат IP адресите на телефона и на устройството. Не използваме тези данни за нищо друго.
+(ж) Прехвърляне на резервно копие с код. Ако изпратите резервно копие към друго устройство с код, шифрованото копие (плейлисти с потребителски имена и пароли, любими, настройки) се пази на нашия сървър само докато другото устройство го вземе, но не повече от 10 минути, след което се изтрива. Нашият сървър и Cloudflare виждат IP адресите на двете устройства. Не използваме тези данни за нищо друго.
 
 5. Уебсайт  
 lupoplayer.com е статична информационна страница. Тя не задава бисквитки, не използва средства за анализ или реклама и съхранява във вашия браузър само избрания от вас език и настройките за достъпност (локално хранилище), които остават на вашето устройство. Нашият хостинг доставчик (Cloudflare) обработва вашия IP адрес и заявката, за да достави страницата.
@@ -1351,6 +1362,7 @@ Adresy playlistů a přihlašovací jména a hesla, která zadáte; oblíbené, 
 (d) Zprávy nám. Pokud nám napíšete, obdržíme vaši e-mailovou adresu a zprávu a použijeme je pouze k odpovědi a k vyřízení vaší žádosti.  
 (e) Cloudflare a GitHub mohou uchovávat vlastní technické protokoly podle svých zásad.  
 (f) Seznam z telefonu pomocí QR kódu. Pokud přidáte seznam z telefonu pomocí QR kódu, název a adresa seznamu (nebo server, přihlašovací jméno a heslo Xtream Codes) se odešlou z telefonu na náš server a uchovávají se tam jen do chvíle, než si je vaše zařízení vyzvedne, nejdéle však 15 minut; poté se ihned smažou. Náš server a Cloudflare vidí IP adresy telefonu a zařízení. Tyto údaje nepoužíváme k ničemu jinému.
+(g) Odeslání zálohy pomocí kódu. Pokud odešlete zálohu do jiného zařízení pomocí kódu, zašifrovaná záloha (seznamy s přihlašovacími jmény a hesly, oblíbené, nastavení) se uchovává na našem serveru jen do chvíle, než si ji druhé zařízení vyzvedne, nejdéle však 10 minut; poté se smaže. Náš server a Cloudflare vidí IP adresy obou zařízení. Tyto údaje nepoužíváme k ničemu jinému.
 
 5. Web  
 lupoplayer.com je statická informační stránka. Nenastavuje žádné cookies, nepoužívá žádnou analytiku ani reklamní nástroje a ve vašem prohlížeči ukládá pouze zvolený jazyk a nastavení přístupnosti (místní úložiště), která zůstávají ve vašem zařízení. Náš poskytovatel hostingu (Cloudflare) zpracovává vaši IP adresu a požadavek, aby stránku doručil.
@@ -1471,6 +1483,7 @@ Adresy playlist oraz loginy i hasła, które wpisujesz; ulubione, kolejność, w
 (d) Wiadomości do nas. Jeśli do nas piszesz, otrzymujemy Twój adres e-mail i wiadomość i używamy ich wyłącznie do odpowiedzi i obsługi Twojej sprawy.  
 (e) Cloudflare i GitHub mogą prowadzić własne dzienniki techniczne zgodnie ze swoimi politykami.  
 (f) Playlista z telefonu za pomocą kodu QR. Jeśli dodajesz playlistę z telefonu za pomocą kodu QR, nazwa i adres playlisty (albo serwer, login i hasło Xtream Codes) są wysyłane z telefonu na nasz serwer i przechowywane tam tylko do chwili, gdy Twoje urządzenie je odbierze, ale nie dłużej niż 15 minut; potem są natychmiast usuwane. Nasz serwer i Cloudflare widzą adresy IP telefonu i urządzenia. Nie używamy tych danych do niczego innego.
+(g) Przesyłanie kopii zapasowej za pomocą kodu. Jeśli wysyłasz kopię zapasową na inne urządzenie za pomocą kodu, zaszyfrowana kopia (playlisty z loginami i hasłami, ulubione, ustawienia) jest przechowywana na naszym serwerze tylko do chwili, gdy drugie urządzenie ją odbierze, ale nie dłużej niż 10 minut; potem jest usuwana. Nasz serwer i Cloudflare widzą adresy IP obu urządzeń. Nie używamy tych danych do niczego innego.
 
 5. Strona internetowa  
 lupoplayer.com jest statyczną stroną informacyjną. Nie ustawia plików cookie, nie używa narzędzi analitycznych ani reklamowych i zapisuje w Twojej przeglądarce tylko wybrany język i ustawienia dostępności (pamięć lokalna), które pozostają na Twoim urządzeniu. Nasz dostawca hostingu (Cloudflare) przetwarza Twój adres IP i żądanie w celu dostarczenia strony.
@@ -1591,6 +1604,7 @@ Lupo Player («Қолданба», «Бағдарлама») операторы 
 (d) Бізге хабарламалар. Бізге жазсаңыз, электрондық пошта мекенжайыңызды және хабарламаңызды аламыз және оларды тек жауап беру және сұрауыңызды өңдеу үшін пайдаланамыз.  
 (e) Cloudflare және GitHub өздерінің техникалық журналдарын өз саясатына сәйкес сақтауы мүмкін.  
 (f) Телефоннан QR-код арқылы плейлист қосу. Плейлистті телефоннан QR-код арқылы қоссаңыз, плейлист атауы мен мекенжайы (немесе Xtream Codes сервері, логині мен құпиясөзі) телефоннан біздің серверге жіберіледі және құрылғыңыз оларды алғанша ғана, бірақ 15 минуттан аспай сақталады, содан кейін бірден жойылады. Біздің сервер мен Cloudflare телефон мен құрылғының IP мекенжайларын көреді. Біз бұл деректерді басқа ешнәрсеге пайдаланбаймыз.
+(g) Сақтық көшірмені код арқылы жіберу. Сақтық көшірмені басқа құрылғыға код арқылы жіберсеңіз, шифрланған көшірме (логиндері мен құпиясөздері бар плейлисттер, таңдаулылар, баптаулар) басқа құрылғы оны алғанша ғана, бірақ 10 минуттан аспай біздің серверде сақталады, содан кейін жойылады. Біздің сервер мен Cloudflare екі құрылғының да IP мекенжайларын көреді. Біз бұл деректерді басқа ешнәрсеге пайдаланбаймыз.
 
 5. Веб-сайт  
 lupoplayer.com — статикалық ақпараттық бет. Ол cookie-файлдарды орнатпайды, аналитика немесе жарнама құралдарын пайдаланбайды және браузеріңізде тек таңдаған тіліңізді және қолжетімділік баптауларыңызды (жергілікті сақтау) сақтайды, олар құрылғыңызда қалады. Біздің хостинг провайдеріміз (Cloudflare) бетті жеткізу үшін IP мекенжайыңызды және сұрауыңызды өңдейді.
@@ -1711,6 +1725,7 @@ Pleylist manzillari hamda siz kiritgan login va parollar; sevimlilar, tartib, ka
 (d) Bizga xabarlar. Bizga yozsangiz, elektron pochta manzilingiz va xabaringizni olamiz hamda ulardan faqat javob berish va soʻrovingizni koʻrib chiqish uchun foydalanamiz.  
 (e) Cloudflare va GitHub oʻz siyosatlariga koʻra oʻzlarining texnik jurnallarini yuritishi mumkin.  
 (f) Telefondan QR-kod orqali pleylist qoʻshish. Agar pleylistni telefondan QR-kod orqali qoʻshsangiz, pleylist nomi va manzili (yoki Xtream Codes serveri, login va paroli) telefondan bizning serverga yuboriladi va qurilmangiz ularni olguncha, lekin 15 daqiqadan oshmagan muddat saqlanadi, soʻngra darhol oʻchiriladi. Bizning server va Cloudflare telefon va qurilmaning IP manzillarini koʻradi. Biz bu maʼlumotlardan boshqa hech narsa uchun foydalanmaymiz.
+(g) Zaxira nusxani kod orqali yuborish. Agar zaxira nusxani boshqa qurilmaga kod orqali yuborsangiz, shifrlangan nusxa (login va parollari bilan pleylistlar, sevimlilar, sozlamalar) boshqa qurilma uni olguncha, lekin 10 daqiqadan oshmagan muddat bizning serverda saqlanadi, soʻngra oʻchiriladi. Bizning server va Cloudflare ikkala qurilmaning IP manzillarini koʻradi. Biz bu maʼlumotlardan boshqa hech narsa uchun foydalanmaymiz.
 
 5. Veb-sayt  
 lupoplayer.com — statik axborot sahifasi. U cookie-fayllarni oʻrnatmaydi, analitika yoki reklama vositalaridan foydalanmaydi va brauzeringizda faqat tanlagan tilingiz hamda qulaylik sozlamalaringizni (local storage) saqlaydi, ular qurilmangizda qoladi. Hosting provayderimiz (Cloudflare) sahifani yetkazib berish uchun IP-manzilingiz va soʻrovingizni qayta ishlaydi.
