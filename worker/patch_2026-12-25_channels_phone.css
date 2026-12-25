@@ -1,0 +1,15 @@
+/* Телефон: ровная сетка кнопок (25.12) */
+@media (max-width:700px){
+#top #acts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#top #acts button{grid-column:span 2;margin:0;padding:4px 3px;min-height:46px;font-size:15px;line-height:1.15;white-space:normal}
+#top #acts #save{grid-column:span 4}
+#top #selbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#top #selbar button{margin:0;padding:4px 6px;min-height:44px;font-size:15px;line-height:1.15}
+#top #selbar #fpick{grid-column:1/-1;font-size:18px}
+.row .btns{display:grid;grid-template-columns:repeat(20,1fr);gap:5px}
+.row .btns button{grid-column:span 4;margin:0;padding:0 2px;min-height:40px;font-size:clamp(13.5px,3.8vw,15px);white-space:nowrap}
+.row .btns button:nth-child(-n+4){grid-column:span 3}
+.row .btns button:nth-child(5){grid-column:span 8}
+.row .btns button:nth-child(7){grid-column:span 7}
+.row .btns button:nth-child(8){grid-column:span 5}
+}
