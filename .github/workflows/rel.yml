@@ -1,0 +1,17 @@
+name: rel
+on:
+  push:
+    branches: [win-upload-1.55]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat upload/part.* > "upload/Lupo-Player-Setup.exe"
+          echo "f6ad0f07a15fcecd1e9413ef5455d832352f81208a8e37a78e9cb487c318ceda782d6575e00d5786b1c85a0cf3512e8ff251709bdd901e0b6d32607033056457  upload/Lupo-Player-Setup.exe" | sha512sum -c
+          gh release create win-1.55 "upload/Lupo-Player-Setup.exe" --title "Windows 1.55" --notes "Lupo Player для Windows 1.55" --target "$GITHUB_SHA" --latest=false
