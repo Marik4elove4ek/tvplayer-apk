@@ -1,4 +1,4 @@
 {
- "manifest": "{\"v\":\"1.54.0\",\"url\":\"https://github.com/Marik4elove4ek/tvplayer-apk/releases/download/linux-1.54/Lupo-Player.AppImage\",\"sha512\":\"113d0585afbc10213f0e3872ef50d11140652d788e5cc0de9fbd16ddeaa67e2aab822adcca4f882ca9a23c616db2b9c7ae6a366a91ddfde1087cf30b6dd17148\"}",
- "sig": "a5de5ea6c7ebbe37c421d271d268f7b0884c6896b14f8cccb4fc7f17b421d7c089fe2624e3acb1a0269edc7a8b7fe2a0d18eff7477b7cbcf787bf924fd54c10e"
+ "manifest": "{\"v\":\"1.55.0\",\"url\":\"https://github.com/Marik4elove4ek/tvplayer-apk/releases/download/linux-1.55/Lupo-Player.AppImage\",\"sha512\":\"14e5b4e05f705af508d8f7fd29f9451dc0f3e118b4d0d8e7af1c11d1dd345d94fb100326ae7cae5bfe89e2df38740b22aa1780c02cafd6a9eb5ec222b921f5c2\"}",
+ "sig": "814d9c30de37a675b9576f776838b560a544a016469c3ed036d84ae88d8162796ecd179062619e6429b107888d380a84a7334fb15ee0eb8d872df70845945802"
 }

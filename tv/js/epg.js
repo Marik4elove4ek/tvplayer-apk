@@ -83,8 +83,8 @@ const Epg = (() => {
       const main = typeof window !== "undefined";
       let since = Date.now();
       for (; ; ) {
-        const { value, done } = await reader.read();
-        if (done) break;
+        const { value, done: done2 } = await reader.read();
+        if (done2) break;
         onText(dec2.decode(value, { stream: true }));
         if (main && Date.now() - since > 50) {
           await new Promise((r2) => setTimeout(r2, 0));
@@ -130,17 +130,25 @@ const Epg = (() => {
   const DESC = 300;
   function want(channels) {
     const { ids, names } = wanted(channels);
-    const deep = /* @__PURE__ */ new Set();
+    const deep = /* @__PURE__ */ new Map();
     let archDays = 0;
     channels.forEach((c) => {
       if (typeof Catchup !== "undefined" && Catchup.has(c)) {
-        deep.add(keyOf(c));
-        archDays = Math.max(archDays, Catchup.days(c));
+        const k = keyOf(c), d = Catchup.days(c), f = Date.now() - d * 864e5;
+        deep.set(k, Math.min(f, deep.has(k) ? deep.get(k) : f));
+        archDays = Math.max(archDays, d);
       }
     });
     const near = Date.now() - 3 * 36e5;
     const from = Math.min(near, Date.now() - archDays * 864e5), to = Date.now() + 4 * 864e5;
     return { ids, names, deep, near, from, to };
+  }
+  function noRepeats(list2) {
+    const out = [];
+    list2.forEach((p) => {
+      if (!out.length || p.s >= out[out.length - 1].e - 6e4) out.push(p);
+    });
+    return out;
   }
   async function parseAll(urls, ctx) {
     const { ids, names, deep, near, from, to } = ctx;
@@ -196,11 +204,11 @@ const Epg = (() => {
               if (open2) e = s + 4 * 36e5;
               if (!(e > from && s < to)) continue;
               const t = unxml((/<title[^>]*>([\s\S]*?)<\/title>/.exec(block) || [])[1]).trim();
-              const d = unxml((/<desc[^>]*>([\s\S]*?)<\/desc>/.exec(block) || [])[1]).trim().slice(0, DESC);
+              const d = e <= near ? "" : unxml((/<desc[^>]*>([\s\S]*?)<\/desc>/.exec(block) || [])[1]).trim().slice(0, DESC);
               const item = JSON.parse(JSON.stringify({ s, e, t, d }));
               if (open2) item.o = 1;
               keys.forEach((k) => {
-                if (e <= near && !deep.has(k)) return;
+                if (e <= near && !(deep.has(k) && e > deep.get(k))) return;
                 if (!map.has(k)) map.set(k, []);
                 map.get(k).push(item);
               });
@@ -227,13 +235,7 @@ const Epg = (() => {
     map.forEach((list2) => list2.forEach((p) => {
       if (p.o) delete p.o;
     }));
-    map.forEach((list2, k) => {
-      const out = [];
-      list2.forEach((p) => {
-        if (!out.length || p.s >= out[out.length - 1].e - 6e4) out.push(p);
-      });
-      map.set(k, out);
-    });
+    map.forEach((list2, k) => map.set(k, noRepeats(list2)));
     return { map, report: report2 };
   }
   let workerSrc = null;
@@ -243,7 +245,7 @@ const Epg = (() => {
       if (!workerSrc) {
         workerSrc = URL.createObjectURL(new Blob([
           "const DESC = " + DESC + ";\n",
-          [norm, time, unxml, textChunks, parseAll].map((f) => f.toString()).join("\n"),
+          [norm, time, unxml, textChunks, noRepeats, parseAll].map((f) => f.toString()).join("\n"),
           "\nself.onmessage = async e => { try { const r = await parseAll(e.data.urls, e.data.ctx); self.postMessage({ ok: true, list: [...r.map], report: r.report }); } catch (x) { self.postMessage({ ok: false, err: String((x && (x.message || x.name)) || x) }); } };"
         ], { type: "text/javascript" }));
       }
@@ -257,16 +259,16 @@ const Epg = (() => {
         w.terminate();
         rej(new Error("worker timeout"));
       }, 10 * 6e4);
-      const done = () => {
+      const done2 = () => {
         clearTimeout(timer);
         w.terminate();
       };
       w.onmessage = (e) => {
-        done();
+        done2();
         e.data.ok ? res({ map: new Map(e.data.list), report: e.data.report }) : rej(new Error(e.data.err));
       };
       w.onerror = (e) => {
-        done();
+        done2();
         e.preventDefault && e.preventDefault();
         rej(new Error(e && e.message || "worker error"));
       };
@@ -279,29 +281,31 @@ const Epg = (() => {
       }), ctx });
     });
   }
-  async function load(urls, channels) {
-    const ctx = want(channels);
-    let r;
+  async function loadOne(url, ctx) {
+    if (typeof DecompressionStream === "undefined" && /\.gz(\?|$)/i.test(url)) return parseAll([url], ctx);
     try {
-      const here = typeof DecompressionStream === "undefined" ? urls.filter((u) => /\.gz(\?|$)/i.test(u)) : [];
-      const there = urls.filter((u) => !here.includes(u));
-      r = there.length ? await inWorker(there, ctx) : { map: /* @__PURE__ */ new Map(), report: [] };
-      const again = here.concat(r.report.filter((x) => !x.ok).map((x) => x.url));
-      r.report = r.report.concat(here.map((u) => ({ url: u, ok: false, err: "main" })));
-      if (again.length) {
-        const h = await parseAll(again, ctx);
-        h.map.forEach((list2, k) => {
-          if (!r.map.has(k)) r.map.set(k, list2);
-        });
-        r.report = r.report.map((x) => h.report.find((y) => y.url === x.url) || x);
-      }
+      const r = await inWorker([url], ctx);
+      return r.report.every((x) => x.ok) ? r : parseAll([url], ctx);
     } catch (e) {
       console.warn("EPG worker", e);
-      r = await parseAll(urls, ctx);
+      return parseAll([url], ctx);
     }
-    report = r.report;
+  }
+  async function load(urls, channels, onPart) {
+    const ctx = want(channels), map = /* @__PURE__ */ new Map();
+    let rep = [];
+    for (let i = 0; i < urls.length; i++) {
+      const r = await loadOne(urls[i], ctx);
+      rep = rep.concat(r.report);
+      r.map.forEach((list2, k) => {
+        const had = map.get(k);
+        map.set(k, had ? noRepeats(had.concat(list2).sort((a, b) => a.s - b.s)) : list2);
+      });
+      if (onPart && r.map.size && i < urls.length - 1) onPart(map);
+    }
+    report = rep;
     lastLoad = { time: Date.now(), report };
-    return r.map;
+    return map;
   }
   function db() {
     return new Promise((res, rej) => {
@@ -312,7 +316,7 @@ const Epg = (() => {
     });
   }
   let tight = false;
-  async function saveCache(id, map) {
+  async function saveCache(id, map, sig) {
     if (tight && id !== current) return;
     try {
       const from = Date.now() - 3 * 36e5, to = Date.now() + 36 * 36e5;
@@ -322,7 +326,7 @@ const Epg = (() => {
         if (l.length) data.push([k, l]);
       });
       const d = await db();
-      d.transaction("epg", "readwrite").objectStore("epg").put({ time: Date.now(), data, v: 2 }, id);
+      d.transaction("epg", "readwrite").objectStore("epg").put({ time: Date.now(), data, v: 2, src: sig }, id);
     } catch (e) {
     }
   }
@@ -366,6 +370,7 @@ const Epg = (() => {
       const k = others.shift();
       maps.delete(k);
       fetched.delete(k);
+      sigs.delete(k);
     }
   }
   const MARK = "lupo.epgLoading";
@@ -407,6 +412,29 @@ const Epg = (() => {
     } catch (e) {
     }
   }
+  const sigs = /* @__PURE__ */ new Map();
+  const sigOf = (urls) => urls.join("\n");
+  function withOld(id, map) {
+    const old = maps.get(id);
+    if (!old) return new Map(map);
+    const m = new Map(old);
+    map.forEach((list2, k) => m.set(k, list2));
+    return m;
+  }
+  function done(playlistId, urls, fresh) {
+    try {
+      localStorage.setItem("epgrep." + playlistId, JSON.stringify(lastLoad));
+    } catch (e) {
+    }
+    if (!fresh.size) return false;
+    const map = lastLoad.report.every((x) => x.ok) ? fresh : withOld(playlistId, fresh);
+    put(playlistId, map);
+    fetched.set(playlistId, Date.now());
+    sigs.set(playlistId, sigOf(urls));
+    saveCache(playlistId, map, sigOf(urls));
+    listeners.forEach((f) => f());
+    return true;
+  }
   async function fetchFresh(playlistId, urls, channels) {
     if (blocked(playlistId)) {
       log("EPG: TV guide download skipped for 6 h (" + playlistId + ")");
@@ -414,7 +442,10 @@ const Epg = (() => {
     }
     mark(playlistId);
     try {
-      return await load(urls, channels);
+      return await load(urls, channels, (part) => {
+        put(playlistId, withOld(playlistId, part));
+        listeners.forEach((f) => f());
+      });
     } finally {
       unmark();
     }
@@ -426,17 +457,7 @@ const Epg = (() => {
     } catch (e) {
     }
     const fresh = await queued(() => fetchFresh(playlistId, urls, channels));
-    if (!fresh) return;
-    try {
-      localStorage.setItem("epgrep." + playlistId, JSON.stringify(lastLoad));
-    } catch (e) {
-    }
-    if (fresh.size) {
-      put(playlistId, fresh);
-      fetched.set(playlistId, Date.now());
-      saveCache(playlistId, fresh);
-      listeners.forEach((f) => f());
-    }
+    if (fresh) done(playlistId, urls, fresh);
   }
   function lastReport(playlistId) {
     try {
@@ -446,39 +467,43 @@ const Epg = (() => {
     }
   }
   const fetched = /* @__PURE__ */ new Map();
+  const later = /* @__PURE__ */ new Map();
+  const skipped = /* @__PURE__ */ new Set();
   async function ensure(playlistId, urls, channels) {
-    if (loading.has(playlistId)) return;
-    if (maps.has(playlistId) && Date.now() - (fetched.get(playlistId) || 0) < 6 * 36e5) return;
+    const sig = sigOf(urls);
+    if (loading.has(playlistId)) {
+      if (urls.length) later.set(playlistId, [urls, channels]);
+      return;
+    }
+    if (maps.has(playlistId) && Date.now() - (fetched.get(playlistId) || 0) < 6 * 36e5 && (sigs.get(playlistId) === sig || !urls.length || skipped.has(playlistId) && playlistId !== current)) return;
     loading.add(playlistId);
     try {
       const cached = await readCache(playlistId);
-      if (cached) {
+      if (cached && !maps.has(playlistId)) {
         put(playlistId, new Map(cached.data));
         fetched.set(playlistId, cached.time);
+        sigs.set(playlistId, cached.src);
         listeners.forEach((f) => f());
       }
-      if (!urls.length || cached && cached.v === 2 && Date.now() - cached.time < 6 * 36e5) return;
+      if (!urls.length || cached && cached.v === 2 && cached.src === sig && Date.now() - cached.time < 6 * 36e5) return;
       if (tight && playlistId !== current) {
         if (!maps.has(playlistId)) put(playlistId, /* @__PURE__ */ new Map());
         fetched.set(playlistId, Date.now());
+        skipped.add(playlistId);
         return;
       }
+      skipped.delete(playlistId);
       const fresh = await queued(() => fetchFresh(playlistId, urls, channels));
-      if (fresh) try {
-        localStorage.setItem("epgrep." + playlistId, JSON.stringify(lastLoad));
-      } catch (e) {
-      }
-      if (fresh && fresh.size) {
-        put(playlistId, fresh);
-        fetched.set(playlistId, Date.now());
-        saveCache(playlistId, fresh);
-        listeners.forEach((f) => f());
-      } else {
+      if (!fresh || !done(playlistId, urls, fresh)) {
         if (!maps.has(playlistId)) put(playlistId, /* @__PURE__ */ new Map());
         fetched.set(playlistId, Date.now() - 6 * 36e5 + 6e5);
+        sigs.set(playlistId, sig);
       }
     } finally {
       loading.delete(playlistId);
+      const ask = later.get(playlistId);
+      later.delete(playlistId);
+      if (ask && sigOf(ask[0]) !== sig) ensure(playlistId, ask[0], ask[1]);
     }
   }
   async function open(playlistId, urls, channels) {
@@ -497,6 +522,8 @@ const Epg = (() => {
   async function forget(id) {
     maps.delete(id);
     fetched.delete(id);
+    sigs.delete(id);
+    skipped.delete(id);
     try {
       const d = await db();
       d.transaction("epg", "readwrite").objectStore("epg").delete(id);

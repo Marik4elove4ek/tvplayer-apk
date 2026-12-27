@@ -432,7 +432,8 @@ const Player = (() => {
     const isHls = /m3u8/i.test(url) || mem === "hls" || !mem && fmtGuessHls(url);
     const isTs = !isHls && (mem === "ts" || /\.ts(\?|$)/i.test(url) || /\/live\/[^/]+\/[^/]+\/\d+(\?|$)/i.test(url));
     const sec = BUF[buffer];
-    const slowEdge = /:\/\/(live\.uspeh\.my|[^/]*brdgstealth\.online)\//i.test(url);
+    const oneView = /:\/\/(live\.uspeh\.my|[^/]*brdgstealth\.online)\//i.test(url);
+    const slowEdge = oneView || /:\/\/([^/]*\.)?(usp11|wallantis)\.com\//i.test(url);
     if (isHls && window.Hls && Hls.isSupported()) {
       hls = new Hls({
         liveSyncDurationCount: slowEdge ? 3 : Math.max(2, Math.round(sec / 2)),
@@ -463,7 +464,7 @@ const Player = (() => {
         else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) fail("HLS: " + (d.details || d.type));
         else if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netRetries++ < 5) setTimeout(() => {
           if (my === token && hls) hls.startLoad();
-        }, slowEdge ? 15e3 : 1e3);
+        }, oneView ? 15e3 : 1e3);
         else if (guessedFmt === url && !everPlayed) {
           if (/ParsingError/i.test(d.details || "")) {
             fmtSet(url, "ts");
