@@ -59,6 +59,8 @@ def label(key, who, t):
     if key == 'ovr':
         t = re.sub(r'^овр(?: шоу)?\s*:\s*', '', t, flags=re.I)
         t = t[:1].upper() + t[1:]
+    if key == 'tnt':   # номер выпуска — ближе к началу, иначе на экране обрезается
+        t = re.sub(r'^([^:|]+): ([^|]+?) \| (\d+ выпуск)', r'\1: \3 | \2', t)
     return who + ' · ' + t if who and who not in t else t
 
 
