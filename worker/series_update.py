@@ -36,7 +36,9 @@ def feed(pl):
     u = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + pl
     for n in range(4):
         try:
-            return parse(urllib.request.urlopen(u, timeout=30).read())
+            r = parse(urllib.request.urlopen(u, timeout=30).read())
+            print('лента', pl, len(r))
+            return r
         except Exception as e:
             err = e
             time.sleep(5 * (n + 1))
